@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dyy3hybnsv20d"]
 
 [ext_resource type="Script" uid="uid://bbewkrn2kkxqb" path="res://scripts/player.gd" id="1_vlfc1"]
+[ext_resource type="Script" uid="uid://1yry8xmigiqh" path="res://scripts/interactable.gd" id="2_tnwad"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_tnwad"]
 size = Vector3(50, 0.2, 50)
@@ -11,6 +12,13 @@ size = Vector3(50, 0.2, 50)
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_4encw"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_4encw"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_4encw"]
+radius = 1.2
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b2s6y"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_07w2k"]
 
 [node name="Main" type="Node3D" unique_id=757415652]
 
@@ -37,6 +45,12 @@ shape = SubResource("CapsuleShape3D_4encw")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="player/Model" unique_id=769698423]
 mesh = SubResource("CapsuleMesh_4encw")
 
+[node name="InteractArea" type="Area3D" parent="player/Model" unique_id=1110672692]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="player/Model/InteractArea" unique_id=871636168]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.8)
+shape = SubResource("SphereShape3D_4encw")
+
 [node name="CameraPivot" type="Node3D" parent="player" unique_id=1571999635]
 
 [node name="SpringArm3D" type="SpringArm3D" parent="player/CameraPivot" unique_id=1543102519]
@@ -46,6 +60,38 @@ margin = 0.2
 
 [node name="Camera3D" type="Camera3D" parent="player/CameraPivot/SpringArm3D" unique_id=1962058238]
 
+[node name="CanvasLayer" type="CanvasLayer" parent="player" unique_id=1777415021]
+
+[node name="PromptLabel" type="Label" parent="player/CanvasLayer" unique_id=944104889]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -23.0
+offset_right = 20.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "Inspect cctv terminal
+"
+horizontal_alignment = 1
+
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1520280487]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1663916016]
+
+[node name="TestTerminal" type="Area3D" parent="." unique_id=1480053188]
+script = ExtResource("2_tnwad")
+prompt_text = "Inspect CCTV terminal"
+inspect_text = "yeh terminal 2:17 am pe band hua tha 
+"
+metadata/_custom_type_script = "uid://1yry8xmigiqh"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TestTerminal" unique_id=1438410710]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -4)
+shape = SubResource("BoxShape3D_b2s6y")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="TestTerminal/CollisionShape3D" unique_id=302689565]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -4)
+mesh = SubResource("BoxMesh_07w2k")

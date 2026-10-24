@@ -8,6 +8,10 @@ extends CharacterBody3D
 @onready var pivot: Node3D = $CameraPivot
 @onready var spring: SpringArm3D = $CameraPivot/SpringArm3D
 @onready var model: Node3D = $Model
+@onready var interact_area: Area3D = $Model/InteractArea
+@onready var prompt_label: Label = $CanvasLayer/PromptLabel
+
+var current_interactable: Interactable = null
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -16,6 +20,9 @@ func _ready() -> void:
 	_setup_inputs()
 	spring.add_excluded_object(get_rid())
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	interact_area.collision_layer = 0
+	interact_area.collision_mask = 2
+	prompt_label.text = ""
 
 
 func _setup_inputs() -> void:
@@ -25,6 +32,7 @@ func _setup_inputs() -> void:
 		"move_left": KEY_A,
 		"move_right": KEY_D,
 		"sprint": KEY_SHIFT,
+		"interact": KEY_E,
 	}
 	for action in keys:
 		if not InputMap.has_action(action):
@@ -41,6 +49,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			pivot.rotation.x - event.relative.y * mouse_sens,
 			deg_to_rad(-60), deg_to_rad(40)
 		)
+		
+	if event.is_action_pressed("interact") and current_interactable:
+		current_interactable.interact(self)
+		
 	if event.is_action_pressed("ui_cancel"):  # Esc = mouse free/capture
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -67,3 +79,19 @@ func _physics_process(delta: float) -> void:
 		velocity.z = lerp(velocity.z, 0.0, accel * delta)
 
 	move_and_slide()
+	
+func _process(_delta: float) -> void:
+	_update_interactable()
+
+
+func _update_interactable() -> void:
+	var closest: Interactable = null
+	var best := INF
+	for a in interact_area.get_overlapping_areas():
+		if a is Interactable:
+			var d := global_position.distance_to(a.global_position)
+			if d < best:
+				best = d
+				closest = a as Interactable
+	current_interactable = closest
+	prompt_label.text = ("[E] " + closest.prompt_text) if closest else ""
