@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" uid="uid://bbewkrn2kkxqb" path="res://scripts/player.gd" id="1_vlfc1"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_4encw"]
+[sub_resource type="BoxMesh" id="BoxMesh_tnwad"]
+size = Vector3(50, 0.2, 50)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_4encw"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_07w2k"]
+size = Vector3(50, 0.2, 50)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_4encw"]
 
@@ -15,14 +17,15 @@
 [node name="Floor" type="StaticBody3D" parent="." unique_id=1760984639]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=1564186738]
-transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, 0, 0, 0)
-mesh = SubResource("BoxMesh_4encw")
+transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, 0, -0.1, 0)
+mesh = SubResource("BoxMesh_tnwad")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=52831849]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0, 0, 0)
-shape = SubResource("BoxShape3D_4encw")
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0, -0.1, 0)
+shape = SubResource("BoxShape3D_07w2k")
 
 [node name="player" type="CharacterBody3D" parent="." unique_id=962479359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 script = ExtResource("1_vlfc1")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="player" unique_id=1126603038]
