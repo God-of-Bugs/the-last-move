@@ -49,6 +49,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	print(global_position)
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
