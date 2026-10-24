@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://dyy3hybnsv20d"]
+
+[ext_resource type="Script" uid="uid://bbewkrn2kkxqb" path="res://scripts/player.gd" id="1_vlfc1"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_4encw"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4encw"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_4encw"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_4encw"]
+
+[node name="Main" type="Node3D" unique_id=757415652]
+
+[node name="Floor" type="StaticBody3D" parent="." unique_id=1760984639]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=1564186738]
+transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, 0, 0, 0)
+mesh = SubResource("BoxMesh_4encw")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=52831849]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0, 0, 0)
+shape = SubResource("BoxShape3D_4encw")
+
+[node name="player" type="CharacterBody3D" parent="." unique_id=962479359]
+script = ExtResource("1_vlfc1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="player" unique_id=1126603038]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+shape = SubResource("CapsuleShape3D_4encw")
+
+[node name="Model" type="Node3D" parent="player" unique_id=965783037]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="player/Model" unique_id=769698423]
+mesh = SubResource("CapsuleMesh_4encw")
+
+[node name="Camerapivot" type="Node3D" parent="player" unique_id=1571999635]
+
+[node name="SpringArm3D" type="SpringArm3D" parent="player/Camerapivot" unique_id=1543102519]
+
+[node name="Camera3D" type="Camera3D" parent="player/Camerapivot/SpringArm3D" unique_id=1962058238]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1520280487]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1663916016]
