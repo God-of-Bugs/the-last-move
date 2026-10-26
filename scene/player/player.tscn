@@ -1,3 +1,91 @@
-[gd_scene format=3 uid="uid://uqxpnlmbofgw"]
+[gd_scene format=3]
 
-[node name="Player" type="Node3D" unique_id=745874212]
+[ext_resource path="res://scripts/player.gd" type="GDScript" id="1_player_script"]
+
+[node name="Player" type="CharacterBody3D" parent=""]:
+	collision_mask = 8
+	collision_layer = 1
+	
+	@ GDScript (gd_script: ExtResource) PlayerController
+		script = ExtResource(1_player_script)
+	
+	collision_shape3D:
+		collision_shape3D = CollisionShape3D
+			collision_shape = CapsuleShape3D
+			transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+	
+	visual:
+		visual = MeshInstance3D
+			mesh = CapsuleMesh
+	
+	camera_rig:
+		camera_rig = Node3D
+			rotation_degrees = Vector3(0.0, 0.0, 0.0)
+			scale = Vector3(1.0, 1.0, 1.0)
+			
+			spring_arm_3d:
+				spring_arm_3d = SpringArm3D
+					length = 3.0
+					up_direction = Vector3.UP
+					depth = 0.5
+					smoothness = 0.8
+					target_position = Vector3(0.0, 0.0, 0.0)
+					
+					camera_3d:
+						camera_3d = Camera3D
+							clear_mode = viewport
+							 exposure = 1.0
+							 fov = 75.0
+						 	transform = Transform3D(Basis(Vector3(1, 0, 0)), Vector3(0, 0, -10))
+	
+	model:
+		model = Node3D
+		
+			model/mesh_instance:
+				mesh_instance = MeshInstance3D
+					mesh = CapsuleMesh
+			
+			model/interact_area:
+				interact_area = Area3D
+					collision_layer = 2
+					collision_mask = 0
+					
+					model/collision_shape:
+						collision_shape = CollisionShape3D
+							shape = SphereShape3D
+							transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.8)
+				
+			model/camera_pivot:
+				camera_pivot = Node3D
+				
+					model/spring_arm_3d:
+						spring_arm_3d = SpringArm3D
+							length = 3.0
+							up_direction = Vector3.UP
+							depth = 0.5
+							smoothness = 0.8
+							target_position = Vector3(0.0, 0.0, 0.0)
+							
+							model/camera_3d:
+								camera_3d = Camera3D
+									clear_mode = viewport
+									 exposure = 1.0
+									 fov = 75.0
+								 	transform = Transform3D(Basis(Vector3(1, 0, 0)), Vector3(0, 0, -10))
+			
+			model/canvas_layer:
+				canvas_layer = CanvasLayer
+					prompt_label = Label
+						anchors_preset = 7
+						anchor_left = 0.5
+						anchor_top = 1.0
+						anchor_right = 0.5
+						anchor_bottom = 1.0
+						offset_left = -20.0
+						offset_top = -23.0
+						offset_right = 20.0
+						grow_horizontal = 2
+						grow_vertical = 0
+						text = "Inspect cctv terminal
+"
+						horizontal_alignment = 1
