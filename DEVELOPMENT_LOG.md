@@ -1,0 +1,245 @@
+# THE LAST MOVE — Development Log
+
+## Project
+- **Engine**: Godot 4.7.x (official stable)
+- **Language**: GDScript
+- **Genre**: Third-person narrative detective thriller / investigation / light stealth / puzzle
+- **Visual Direction**: Neo-Indian Noir (National Reserve facility at ~2:17 AM)
+- **Current Phase**: Environment Greybox Development
+
+---
+
+## Stable Baseline
+- **Stable Checkpoint Commit**: `ac7f127` ("Recover stable Ziva-free game foundation")
+- **Stable Systems**:
+  - Valid Godot 4 project configuration (`project.godot`)
+  - Functional prototype scene (`scene/levels/main.tscn`)
+  - Reusable player controller scene (`scene/player/player.tscn`)
+  - CharacterBody3D locomotion: WASD movement, Sprint, Gravity, Model rotation to movement direction
+  - Third-person camera rig: SpringArm3D + Camera3D with clamped mouse pitch/yaw
+  - Area3D interaction framework: Proximity detection, HUD prompt label, interaction signal trigger
+  - Zero active Ziva dependencies or stale cache hooks
+
+---
+
+## Development Rules
+1. **Log First**: Read this log before making any changes.
+2. **Inspect Truth**: Inspect actual project files on disk before implementation; never assume previous AI reports are correct.
+3. **Verify Claims**: Never claim a feature is complete without direct verification in Godot.
+4. **Valid Godot 4 Syntax**: Write only native Godot 4 syntax, standard resources, and proper scene hierarchies. Never use pseudo-code or hallucinated formats.
+5. **Incremental Progress**: Implement the smallest safe unit of work at each step.
+6. **Modular Architecture**: Keep greybox architecture modular and built with $(1, 1, 1)$ node scales.
+7. **No Scale Hacks**: Set dimensions directly on Mesh and Shape resources; avoid arbitrary node scaling.
+8. **Collision Parity**: Ensure every collision shape exactly matches its visible mesh dimensions and origin.
+9. **Regression Testing**: Validate and test after every development step.
+10. **Scope Protection**: Never modify unrelated files or systems.
+11. **Strict Git Discipline**: Do not commit or push unless explicitly instructed by the user.
+12. **Accurate Logging**: Record technical work, exact verifications, and deferred issues factually.
+
+---
+
+## Completed Work
+
+### Recovery — Ziva Removal and Stable Foundation
+- **Status**: COMPLETE
+- **Stable Commit**: `ac7f127`
+- **Summary**:
+  - Removed corrupted Ziva agent GDExtension, sidecar hooks, and sync conflicts.
+  - Cleared stale `.godot/` cache (`extension_list.cfg`, editor dock settings).
+  - Restored `project.godot` main scene to `res://scene/levels/main.tscn`.
+  - Reconstructed `scene/player/player.tscn` from the verified embedded player in `main.tscn`.
+  - Converted `main.tscn` to instance `player.tscn` with zero duplicate nodes.
+  - Verified WASD, Sprint, Camera, Gravity, Model rotation, and TestTerminal interaction.
+  - Confirmed zero Godot crashes or load errors.
+
+### Environment Step 1 — Foundation
+- **Date**: 2026-10-27
+- **Status**: COMPLETE
+- **Scene Created**: `res://scene/levels/blackout_environment.tscn`
+- **Actual Hierarchy**:
+  ```text
+  BlackoutEnvironment (Node3D)
+  ├── Environment (Node3D)
+  │   └── WorldEnvironment (WorldEnvironment)
+  ├── Architecture (Node3D)
+  │   └── Ground (StaticBody3D)
+  │       ├── MeshInstance3D (BoxMesh)
+  │       └── CollisionShape3D (BoxShape3D)
+  ├── Props (Node3D)
+  ├── Lighting (Node3D)
+  │   └── DirectionalLight3D (DirectionalLight3D)
+  └── Markers (Node3D)
+  ```
+- **Ground Specifications**:
+  - **Type**: `StaticBody3D`
+  - **Dimensions**: $90\text{m} \times 0.2\text{m} \times 70\text{m}$ (BoxMesh size = BoxShape3D size = `Vector3(90, 0.2, 70)`)
+  - **Position**: `Vector3(0, -0.1, 0)` (Center at $Y = -0.1$, Top walking surface at $Y = 0.0$)
+  - **Node Scale**: `Vector3(1, 1, 1)` on Ground, MeshInstance3D, and CollisionShape3D
+  - **Collision Validation**: Visual BoxMesh and BoxShape3D match dimensions and alignment exactly.
+- **Material**:
+  - `StandardMaterial3D` with neutral dark grey albedo `Color(0.2, 0.2, 0.2, 1)` and roughness `0.8`.
+- **Environment & Sky Setup**:
+  - `WorldEnvironment` with Godot 4 `Environment` resource.
+  - Background mode set to Sky (`background_mode = 2`).
+  - `Sky` with `ProceduralSkyMaterial` configured for dark nighttime greybox development (`ambient_light_source = 3`, `ambient_light_sky_contribution = 0.5`).
+- **Lighting Setup**:
+  - `DirectionalLight3D` elevated and angled to provide clear, predictable illumination across the $90\text{m} \times 70\text{m}$ footprint.
+  - `shadow_enabled = true`.
+- **Verification**:
+  - Scene parsed and loaded cleanly by Godot 4.7 engine (`ResourceLoader.load()` returns valid `PackedScene`).
+  - Instantiation into `SceneTree` verified with zero warnings, zero parser errors, and zero missing resource dependencies.
+  - Direct scene execution (`--scene res://scene/levels/blackout_environment.tscn`) verified: renders ground, sky, and directional light without errors.
+  - Confirmed `project.godot` and `main.tscn` were NOT modified.
+- **Git Commit Status**:
+  - Scene committed in `f5f62b1` and pushed to remote; current task updates `DEVELOPMENT_LOG.md` (uncommitted per review protocol).
+
+### Environment Step 2 — Main Hall Greybox
+- **Date**: 2026-10-27
+- **Status**: COMPLETE
+- **Exact World Position**: Center at `Vector3(0, 0, 8)`
+- **Exact Interior Footprint**: 30m (X: -15 to +15) × 24m (Z: -4 to +20)
+- **Wall Height**: 6.0m (Y: 0.0 to 6.0, segment centers at Y = 3.0)
+- **Wall Thickness**: 0.4m
+- **Floor Construction**: Dedicated floor slab `StaticBody3D` (BoxMesh & BoxShape3D: 30m × 0.04m × 24m) positioned at `Vector3(0, 0.02, 8)`. Distinct `StandardMaterial3D` (`Color(0.28, 0.28, 0.3, 1)`, roughness 0.6) prevents z-fighting with the underlying foundation.
+- **South Entrance**: 6.0m wide physical opening centered at `X = 0`, `Z = 20.2` (flanked by two 12.4m wall segments: `SouthWall_West` at `X = -9.2` and `SouthWall_East` at `X = +9.2`).
+- **North Corridor B Connection**: 5.0m wide physical opening centered at `X = 0`, `Z = -4.2` (flanked by two 12.9m wall segments: `NorthWall_West` at `X = -8.95` and `NorthWall_East` at `X = +8.95`).
+- **Vault Connection Opening**: 5.0m wide physical opening centered at `Z = 8.0`, `X = -15.2` on the **WEST** wall (flanked by two 9.5m wall segments: `WestWall_North` at `Z = 0.75` and `WestWall_South` at `Z = 15.25`).
+  - *Chosen Side Rationale*: West wall establishes a natural investigative loop on the left upon entering from the South, keeping the straight forward North axis open for deeper facility progression to Corridor B.
+- **East Wall**: Solid 24.0m wall comprised of two modular 12.0m segments (`EastWall_North` at `Z = 2.0`, `EastWall_South` at `Z = 14.0`, centered at `X = +15.2`).
+- **Ceiling**: Intentionally deferred as instructed to maintain overhead visibility during greybox layout.
+- **Hierarchy Summary**:
+  ```text
+  BlackoutEnvironment (Node3D)
+  ├── Environment (Node3D)
+  │   └── WorldEnvironment
+  ├── Architecture (Node3D)
+  │   ├── Ground (StaticBody3D: 90x0.2x70)
+  │   └── MainHall (Node3D)
+  │       ├── Floor (StaticBody3D: 30x0.04x24)
+  │       ├── SouthWall (Node3D)
+  │       │   ├── SouthWall_West (StaticBody3D: 12.4x6x0.4)
+  │       │   └── SouthWall_East (StaticBody3D: 12.4x6x0.4)
+  │       ├── NorthWall (Node3D)
+  │       │   ├── NorthWall_West (StaticBody3D: 12.9x6x0.4)
+  │       │   └── NorthWall_East (StaticBody3D: 12.9x6x0.4)
+  │       ├── WestWall (Node3D)
+  │       │   ├── WestWall_North (StaticBody3D: 0.4x6x9.5)
+  │       │   └── WestWall_South (StaticBody3D: 0.4x6x9.5)
+  │       ├── EastWall (Node3D)
+  │       │   ├── EastWall_North (StaticBody3D: 0.4x6x12)
+  │       │   └── EastWall_South (StaticBody3D: 0.4x6x12)
+  │       └── Markers (Node3D)
+  │           ├── SouthEntranceMarker (Marker3D: 0, 0, 20.2)
+  │           ├── CorridorBConnectionMarker (Marker3D: 0, 0, -4.2)
+  │           ├── VaultConnectionMarker (Marker3D: -15.2, 0, 8)
+  │           └── HallCenterMarker (Marker3D: 0, 0, 8)
+  ├── Props (Node3D)
+  ├── Lighting (Node3D)
+  │   └── DirectionalLight3D
+  └── Markers (Node3D)
+  ```
+- **Verification**:
+  - Direct Godot 4.7 engine verification script passed with zero errors.
+  - Scene parsed and instantiated without warnings.
+  - All collision shapes verified 1:1 with corresponding visual meshes.
+  - All node scales confirmed at `Vector3(1, 1, 1)`.
+  - Doorway openings mathematically verified against boundary coordinates.
+
+### Environment Inspection Camera
+- **Date**: 2026-10-27
+- **Status**: COMPLETE
+- **Issue**: Manual F6 direct run of `res://scene/levels/blackout_environment.tscn` displayed a black screen with no errors.
+- **Root Cause Identified**:
+  1. The environment scene baseline originally lacked an active `Camera3D` node, leaving Godot's viewport with no viewpoint to render 3D geometry when run standalone with F6.
+  2. Additionally, an initial camera pitch matrix had its sign inverted (+18.82° pitch), aiming up into the dark night sky rather than down into the facility.
+- **Resolution**:
+  - Added temporary development inspection camera: `Markers/InspectionCamera` (`Camera3D`).
+  - Set `current = true`.
+  - Position: `Vector3(0, 13, 33)` (elevated 7m above 6m walls, 12.8m South of entrance threshold).
+  - Target: `Vector3(0, 2.5, 8.0)` (Main Hall interior center).
+  - Pitch: $-22.78^\circ$ (downward perspective framing the entire $30\text{m} \times 24\text{m}$ Main Hall, entrance, floor, walls, and openings).
+- **Environment & Lighting Verification**:
+  - `WorldEnvironment`: PASS (valid night sky and ambient lighting contribution).
+  - `DirectionalLight3D`: PASS (angled key light at -45° pitch, 30° yaw providing clear surface illumination and shadows).
+- **Visual Validation**:
+  - 100% verified locally in Godot with full frame render capture (`scratch/final_scene_render.png`).
+  - Render confirmed visible: Ground, South entrance ($6\text{m}$), Main Hall floor, North Corridor B opening ($5\text{m}$), West Vault opening ($5\text{m}$), and East solid wall are clearly visible.
+- **Important Note**:
+  - This camera is **DEVELOPMENT / INSPECTION ONLY** for F6 environment evaluation.
+  - Production player and gameplay camera integration remain strictly deferred.
+  - Environment Step 3 (Vault Wing) remains **NOT STARTED**.
+
+### Manual Review — Environment Foundation & Main Hall
+- **Date**: 2026-10-27
+- **Status**: APPROVED
+- **Review Summary**:
+  - Main Hall manually reviewed and approved by user in Godot editor and running scene.
+  - Environment renders correctly through F6 with full visibility.
+  - Previous black-screen issue resolved: confirmed cause was missing active Camera3D in baseline scene plus inverted pitch in initial camera attempt.
+  - Development-only InspectionCamera confirmed functional, well-positioned, and approved for continuing visual inspection during environment construction.
+  - Main Hall geometry remains unchanged by camera fix.
+  - Current environment checkpoint approved for Git commit and push.
+  - Full National Reserve facility expansion is the next planned environment task.
+  - No Vault / Corridor / Security / Server / Control Room expansion has started yet.
+
+---
+
+## Environment Plan
+
+**Overall Playable Footprint**: $90\text{m} \times 70\text{m}$
+
+**Master Layout Concept**:
+```text
+                         CONTROL ROOM
+                              |
+                         CORRIDOR B
+                         /          \
+               SECURITY OFFICE    SERVER ACCESS
+                         \          /
+                           MAIN HALL
+                               |
+                        VAULT / CRIME SCENE
+```
+
+**Planned Major Implementation Steps**:
+1. Foundation / Ground ($90\text{m} \times 70\text{m}$) — *Complete*
+2. Main Hall Greybox (central investigation hub) — *Complete*
+3. Vault Wing (crime scene / security breach area) — *Next*
+4. Corridor B (connecting artery)
+5. Security Office (monitoring station / CCTV logs)
+6. Restricted Server Wing (data core / power relays)
+7. Control Room (command center)
+8. Secondary / Alternate routes and negative spaces
+9. Architectural boundaries, exterior glazing, and ceilings
+10. Architectural lighting pass (institutional, security, emergency red accents)
+11. Props & detail dressing pass
+
+**Subsequent Gameplay Integration**:
+- Player and environment integration verification
+- Clues, evidence objects, and inspectables
+- Investigation and CCTV terminal systems
+- ZERO sequence implementation
+- Narrative dialogue triggers
+- Light stealth / guard patrol logic
+- Polish, audio, rain effects, and post-processing
+
+---
+
+## Known TODO / Deferred Issues
+- Player visuals use prototype capsule mesh.
+- Third-person camera framing is functional prototype-level; fine-tuning and occlusion clipping will be evaluated once architectural walls and ceilings exist.
+- In empty prototype scene, mouse look against distant horizon can visually feel like a dark background near player's head; deferred until room geometry surrounds player.
+- Floor scaling discrepancy in temporary `main.tscn` prototype is deferred (does not affect new `blackout_environment.tscn`).
+- Active debug `print(global_position)` in `player.gd` is deferred.
+
+---
+
+## Current Task
+Environment Foundation & Main Hall greybox approved and committed to repository. Ready for full facility expansion beginning with Environment Step 3 (Vault Wing).
+
+---
+
+## Next Planned Step
+**Environment Step 3 — Vault Wing Greybox**
+- **Status**: NOT STARTED
+- **Scope**: Secondary crime scene / vault wing architecture connected via West opening (5m wide opening at Z = 8.0, X = -15.2). Believable secure facility proportions, evidence examination zones, and emergency lighting setup.
