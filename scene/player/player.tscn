@@ -6,6 +6,14 @@
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_4encw"]
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_visor"]
+albedo_color = Color(0.12, 0.15, 0.2, 1)
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_visor"]
+material = SubResource("StandardMaterial3D_visor")
+size = Vector3(0.3, 0.1, 0.25)
+
 [sub_resource type="SphereShape3D" id="SphereShape3D_4encw"]
 radius = 1.2
 
@@ -21,6 +29,10 @@ shape = SubResource("CapsuleShape3D_4encw")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Model"]
 mesh = SubResource("CapsuleMesh_4encw")
 
+[node name="OrientationIndicator" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.45)
+mesh = SubResource("BoxMesh_visor")
+
 [node name="InteractArea" type="Area3D" parent="Model"]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Model/InteractArea"]
@@ -28,11 +40,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.8)
 shape = SubResource("SphereShape3D_4encw")
 
 [node name="CameraPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 
 [node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, 0)
-spring_length = 3.0
-margin = 0.2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.05, 0)
+spring_length = 2.6
+margin = 0.15
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
 
@@ -44,11 +57,10 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -20.0
-offset_top = -23.0
-offset_right = 20.0
+offset_left = -100.0
+offset_top = -40.0
+offset_right = 100.0
+offset_bottom = -15.0
 grow_horizontal = 2
 grow_vertical = 0
-text = "Inspect cctv terminal
-"
 horizontal_alignment = 1

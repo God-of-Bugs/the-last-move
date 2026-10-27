@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scene/levels/blackout_environment.tscn" id="1_3rquv"]
+[ext_resource type="PackedScene" path="res://scene/player/player.tscn" id="2_cda8h"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="3_1qba0"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sbadb"]
+size = Vector3(92, 4, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6a7wf"]
+size = Vector3(92, 4, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cqsuq"]
+size = Vector3(1, 4, 72)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vu1nd"]
+size = Vector3(1, 4, 72)
+
+[node name="BlackoutPlayable" type="Node3D" unique_id=1697633260]
+
+[node name="Environment" type="Node3D" parent="." unique_id=664998281 instance=ExtResource("1_3rquv")]
+
+[node name="PlayerSpawn" type="Marker3D" parent="." unique_id=270840372]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 24)
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1030084259 instance=ExtResource("2_cda8h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 24)
+script = ExtResource("3_1qba0")
+
+[node name="PerimeterBoundaries" type="Node3D" parent="." unique_id=907741734]
+
+[node name="Boundary_North" type="StaticBody3D" parent="PerimeterBoundaries" unique_id=1855415130]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -35.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PerimeterBoundaries/Boundary_North" unique_id=990764685]
+shape = SubResource("BoxShape3D_sbadb")
+
+[node name="Boundary_South" type="StaticBody3D" parent="PerimeterBoundaries" unique_id=934226315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 35.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PerimeterBoundaries/Boundary_South" unique_id=72973657]
+shape = SubResource("BoxShape3D_6a7wf")
+
+[node name="Boundary_West" type="StaticBody3D" parent="PerimeterBoundaries" unique_id=39239628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.2, 2, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PerimeterBoundaries/Boundary_West" unique_id=510325819]
+shape = SubResource("BoxShape3D_cqsuq")
+
+[node name="Boundary_East" type="StaticBody3D" parent="PerimeterBoundaries" unique_id=313693463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.2, 2, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PerimeterBoundaries/Boundary_East" unique_id=617685801]
+shape = SubResource("BoxShape3D_vu1nd")

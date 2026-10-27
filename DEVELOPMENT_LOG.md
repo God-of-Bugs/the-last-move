@@ -5,7 +5,7 @@
 - **Language**: GDScript
 - **Genre**: Third-person narrative detective thriller / investigation / light stealth / puzzle
 - **Visual Direction**: Neo-Indian Noir (National Reserve facility at ~2:17 AM)
-- **Current Phase**: PLAYER + ENVIRONMENT INTEGRATION
+- **Current Phase**: INVESTIGATION + EVIDENCE SYSTEM
 
 ---
 
@@ -378,8 +378,76 @@ Master National Reserve greybox complete — awaiting user visual review.
   - Alternate Stealth Route approved.
   - F6 overview confirmed visually usable.
   - Architecture approved for gameplay integration.
+- **Git Checkpoint**:
+  - Commit: `f6dcd6e` ("Environment: complete National Reserve greybox")
+  - Pushed to `origin/main` (`f6dcd6e46abdc6b14d7e7f690af5a37f6bb4c026`). Local HEAD in sync with remote.
+
+---
+
+### Player + Environment Integration
+- **Date**: 2026-10-27
+- **Status**: COMPLETE (Ready for User Walkthrough)
+- **Playable Scene Created**: `res://scene/levels/blackout_playable.tscn`
+- **Main Scene Configured**: `project.godot` `run/main_scene="res://scene/levels/blackout_playable.tscn"`
+- **Player Controller Tuning (`scripts/player.gd`)**:
+  - Removed prototype `print(global_position)` debug spam from `_physics_process()`.
+  - Added camera acquisition: `$CameraPivot/SpringArm3D/Camera3D.make_current()` in `_ready()`, cleanly decoupling gameplay camera from the development `InspectionCamera` in `blackout_environment.tscn`.
+  - Added low curb / dais step-up handling ($\le 0.25\text{m}$) and floor snapping (`floor_snap_length = 0.3`, `floor_constant_speed = true`), enabling seamless movement onto elevated daises without snagging.
+- **Player Scene Tuning (`scene/player/player.tscn`)**:
+  - Elevated `CameraPivot` to `Vector3(0, 0.6, 0)` ($Y \approx 1.6\text{m}$ eye/shoulder level).
+  - Configured over-the-shoulder `SpringArm3D`: `transform = (0.45, 0.05, 0)`, `spring_length = 2.6`, `margin = 0.15` (optimized for indoor collision clearance).
+  - Added subtle `OrientationIndicator` BoxMesh to `Model` at `Vector3(0, 0.5, -0.45)` with visor material to clearly indicate forward facing direction.
+- **Playable Scene Architecture (`scene/levels/blackout_playable.tscn`)**:
+  - Root `Node3D` ("BlackoutPlayable").
+  - Instanced `res://scene/levels/blackout_environment.tscn` as `Environment`.
+  - `PlayerSpawn` Marker3D at `Vector3(0, 1, 24)` facing North toward the Main Entrance (`Vector3(0, 0, 0)`).
+  - Instanced `res://scene/player/player.tscn` as `Player` at `Vector3(0, 1, 24)`.
+  - `PerimeterBoundaries` StaticBody3D with 4m-high colliders at foundation borders ($X = \pm 45\text{m}, Z = \pm 35\text{m}$) preventing player from walking off the 90m × 70m foundation.
+- **Multi-Waypoint Traversal Simulation QA**:
+  - Full automated walkthrough simulated across 38 architectural waypoints in Godot 4.7 headless:
+    `Exterior South Spawn (0, 1, 24)` $\to$ `South Entrance (0, 1, 20.2)` $\to$ `Main Hall (0, 1, 8.0)` $\to$ `Vault Vestibule (-17.4, 1, 8.0)` $\to$ `Vault Crime Scene Dais (-28.4, 1.1, 8.0)` $\to$ `Main Hall Return` $\to$ `Corridor B (0, 1, -6.9)` $\to$ `Security Office (-19, 1, -14.8)` $\to$ `Server Wing (-19, 1, -15.8)` $\to$ `Alternate Stealth Route (35.3, 1, -16.5 to 2.5)` $\to$ `Loading Utility (26.4, 1, 1.5)` $\to$ `Service Corridor (17.6, 1, 8.0)` $\to$ `Corridor B Return` $\to$ `Control Room Console Dais (0, 1.1, -15.3)`.
+  - **Results**: 38/38 waypoints successfully reached (PASS).
+  - **Collisions**: Zero blocking geometry or threshold snags.
+  - **Floor Continuity**: Player maintained floor contact ($Y \in 0.90\text{m} - 1.10\text{m}$), zero fall-throughs.
+- **Visual Validation**:
+  - Viewport camera confirmed: `/root/BlackoutPlayable/Player/CameraPivot/SpringArm3D/Camera3D`.
+  - Render frame captured: Aarav framed over-the-shoulder facing the illuminated National Reserve Main Entrance (99.67% non-black coverage).
+- **Deferred Items**:
+  - Ceiling geometry pass remains deferred for inspection accessibility.
+  - Final character skeletal mesh and animations.
+  - Clue interaction hotspots and evidence data structures (Next Phase).
+  - ZERO narrative climax sequence scripting.
+
+---
+
+### Manual Review — Player + Environment Integration
+
+**Status**: APPROVED
+
+- **User Review Summary**:
+  - The user manually tested the playable National Reserve level (`res://scene/levels/blackout_playable.tscn`).
+  - Player movement feel confirmed and approved.
+  - Third-person camera setup, height, offset, and responsiveness approved.
+  - Player character scale relative to architecture approved.
+  - Room and corridor traversal clearance and feel approved.
+  - Overall environment layout approved during actual gameplay traversal.
+  - Player + Environment Integration is now verified as a stable, solid gameplay foundation.
+- **Automated Traversal QA Verification**:
+  - Multi-waypoint traversal validation confirmed zero snags and continuous floor contact across all facility spaces:
+    - Main Entrance
+    - Main Hall
+    - Vault Wing
+    - Corridor B
+    - Security Office
+    - Server Wing
+    - Alternate Stealth Route
+    - Utility / Service spaces
+    - Control Room
 
 ---
 
 ## Current Task
-Master National Reserve greybox approved — starting Player + Environment Integration.
+Player + Environment Integration complete and approved.
+
+## Next Planned Phase
+Investigation + Evidence System (Status: NOT STARTED)

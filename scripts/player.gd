@@ -19,10 +19,15 @@ var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 func _ready() -> void:
 	_setup_inputs()
 	spring.add_excluded_object(get_rid())
+	var cam := spring.get_node_or_null("Camera3D") as Camera3D
+	if cam:
+		cam.make_current()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	interact_area.collision_layer = 0
 	interact_area.collision_mask = 2
 	prompt_label.text = ""
+	floor_snap_length = 0.3
+	floor_constant_speed = true
 
 
 func _setup_inputs() -> void:
@@ -61,7 +66,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	print(global_position)
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
@@ -77,6 +81,21 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = lerp(velocity.x, 0.0, accel * delta)
 		velocity.z = lerp(velocity.z, 0.0, accel * delta)
+
+	# Low curb / step-up handling (up to 0.25m curbs/daises)
+	var horiz_vel := Vector3(velocity.x, 0.0, velocity.z)
+	if is_on_floor() and horiz_vel.length_squared() > 0.01:
+		var step_check_dist := horiz_vel * delta
+		var col := KinematicCollision3D.new()
+		if test_move(global_transform, step_check_dist, col):
+			var step_height := 0.25
+			var up_trans := global_transform.translated(Vector3(0, step_height, 0))
+			if not test_move(up_trans, step_check_dist):
+				var down_col := KinematicCollision3D.new()
+				if test_move(up_trans.translated(step_check_dist), Vector3(0, -step_height, 0), down_col):
+					var new_y := up_trans.origin.y + down_col.get_travel().y
+					if new_y > global_position.y:
+						global_position.y = new_y
 
 	move_and_slide()
 	
