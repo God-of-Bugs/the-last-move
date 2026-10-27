@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/evidence_notification.gd" id="1_enot"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_notif"]
+bg_color = Color(0.05, 0.07, 0.1, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.35, 0.45, 0.8)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="EvidenceNotification" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_enot")
+
+[node name="Container" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -270.0
+offset_top = 35.0
+offset_right = 270.0
+offset_bottom = 165.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_notif")
+
+[node name="MarginContainer" type="MarginContainer" parent="Container"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Container/MarginContainer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="HeaderLabel" type="Label" parent="Container/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.72, 0.28, 1)
+theme_override_font_sizes/font_size = 11
+text = "// EVIDENCE DISCOVERED"
+
+[node name="TitleLabel" type="Label" parent="Container/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.96, 0.98, 1)
+theme_override_font_sizes/font_size = 16
+text = "11-Second Blackout"
+
+[node name="BodyLabel" type="Label" parent="Container/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.85, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "\"The National Reserve lost power for exactly 11 seconds at 2:17 AM.\""
+autowrap_mode = 3
+
+[node name="HintLabel" type="Label" parent="Container/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.58, 0.68, 1)
+theme_override_font_sizes/font_size = 10
+text = "[ RECORDED IN CASE LOG — PRESS TAB ]"

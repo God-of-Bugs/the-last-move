@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EvidenceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/investigation/evidence_data.gd" id="1_ev01"]
+
+[resource]
+script = ExtResource("1_ev01")
+id = "blackout_11_seconds"
+display_name = "11-Second Blackout"
+discovery_text = "The National Reserve lost power for exactly 11 seconds at 2:17 AM."
+significance = "The blackout was unusually short and precisely timed."
+location_name = "Vault Crime Scene"
+category = "primary"
+board_position = Vector2(100, 100)

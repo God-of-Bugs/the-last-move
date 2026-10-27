@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EvidenceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/investigation/evidence_data.gd" id="1_ev05"]
+
+[resource]
+script = ExtResource("1_ev05")
+id = "dead_identity"
+display_name = "Dead Man's Identity"
+discovery_text = "The cleaner's registered identity belongs to a man who died eight years ago."
+significance = "Someone deliberately constructed a false identity around the cleaner."
+location_name = "Security Office Archive Terminal"
+category = "primary"
+board_position = Vector2(700, 100)

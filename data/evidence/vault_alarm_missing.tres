@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EvidenceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/investigation/evidence_data.gd" id="1_ev02"]
+
+[resource]
+script = ExtResource("1_ev02")
+id = "vault_alarm_missing"
+display_name = "No Vault Alarm"
+discovery_text = "The vault alarm never triggered during the blackout."
+significance = "If the money was physically stolen from the vault, the lack of an alarm is suspicious."
+location_name = "Vault Security Airlock"
+category = "primary"
+board_position = Vector2(250, 100)

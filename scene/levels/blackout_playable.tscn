@@ -1,54 +1,264 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scene/levels/blackout_environment.tscn" id="1_3rquv"]
-[ext_resource type="PackedScene" path="res://scene/player/player.tscn" id="2_cda8h"]
-[ext_resource type="Script" path="res://scripts/player.gd" id="3_1qba0"]
+[ext_resource type="PackedScene" path="res://scene/levels/blackout_environment.tscn" id="1_10dlo"]
+[ext_resource type="PackedScene" path="res://scene/player/player.tscn" id="2_12oqy"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="3_swfae"]
+[ext_resource type="Script" path="res://scripts/investigation/evidence_interactable.gd" id="4_6cro6"]
+[ext_resource type="Resource" path="res://data/evidence/blackout_11_seconds.tres" id="5_ys8d2"]
+[ext_resource type="Resource" path="res://data/evidence/vault_alarm_missing.tres" id="6_adekj"]
+[ext_resource type="Resource" path="res://data/evidence/cleaner_pattern.tres" id="7_n0f7e"]
+[ext_resource type="Resource" path="res://data/evidence/cleaner_absent.tres" id="8_xf5q3"]
+[ext_resource type="Resource" path="res://data/evidence/dead_identity.tres" id="9_id4w5"]
+[ext_resource type="PackedScene" path="res://scene/ui/evidence_notification.tscn" id="10_67eam"]
+[ext_resource type="Script" path="res://scripts/ui/evidence_notification.gd" id="11_ek1du"]
+[ext_resource type="PackedScene" path="res://scene/ui/case_log.tscn" id="12_r38s2"]
+[ext_resource type="Script" path="res://scripts/ui/case_log.gd" id="13_jwvdu"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_sbadb"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_8swas"]
 size = Vector3(92, 4, 1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_6a7wf"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_aj2td"]
 size = Vector3(92, 4, 1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_cqsuq"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_c4c8p"]
 size = Vector3(1, 4, 72)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_vu1nd"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_eau0x"]
 size = Vector3(1, 4, 72)
 
-[node name="BlackoutPlayable" type="Node3D" unique_id=1697633260]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fnpfi"]
+albedo_color = Color(0.2, 0.22, 0.25, 1)
 
-[node name="Environment" type="Node3D" parent="." unique_id=664998281 instance=ExtResource("1_3rquv")]
+[sub_resource type="BoxMesh" id="BoxMesh_qk0kv"]
+material = SubResource("StandardMaterial3D_fnpfi")
+size = Vector3(0.7, 0.8, 0.7)
 
-[node name="PlayerSpawn" type="Marker3D" parent="." unique_id=270840372]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dcsda"]
+albedo_color = Color(0.9, 0.65, 0.2, 1)
+emission_enabled = true
+emission = Color(0.9, 0.65, 0.2, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_brv61"]
+material = SubResource("StandardMaterial3D_dcsda")
+size = Vector3(0.5, 0.2, 0.08)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_6v2n2"]
+radius = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_lltrk"]
+material = SubResource("StandardMaterial3D_fnpfi")
+size = Vector3(0.6, 0.8, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pvaua"]
+albedo_color = Color(0.65, 0.2, 0.15, 1)
+emission_enabled = true
+emission = Color(0.65, 0.2, 0.15, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_iy873"]
+material = SubResource("StandardMaterial3D_pvaua")
+size = Vector3(0.4, 0.3, 0.05)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_dbs7m"]
+radius = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_r4q3x"]
+material = SubResource("StandardMaterial3D_fnpfi")
+size = Vector3(1, 0.6, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eatrp"]
+albedo_color = Color(0.2, 0.5, 0.6, 1)
+emission_enabled = true
+emission = Color(0.2, 0.5, 0.6, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_4wxbj"]
+material = SubResource("StandardMaterial3D_eatrp")
+size = Vector3(0.85, 0.45, 0.05)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_x563j"]
+radius = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_s6c8y"]
+material = SubResource("StandardMaterial3D_fnpfi")
+size = Vector3(1.8, 0.75, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tr6dw"]
+material = SubResource("StandardMaterial3D_eatrp")
+size = Vector3(1.2, 0.45, 0.08)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7mmlj"]
+size = Vector3(1.8, 0.75, 0.9)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_kx0pl"]
+radius = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_bd4ba"]
+material = SubResource("StandardMaterial3D_fnpfi")
+size = Vector3(0.8, 1.6, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x1osw"]
+material = SubResource("StandardMaterial3D_dcsda")
+size = Vector3(0.1, 0.4, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kegq5"]
+size = Vector3(0.8, 1.6, 1.2)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_2o6lk"]
+radius = 1.8
+
+[node name="BlackoutPlayable" type="Node3D" unique_id=1470198530]
+
+[node name="Environment" type="Node3D" parent="." unique_id=664998281 instance=ExtResource("1_10dlo")]
+
+[node name="PlayerSpawn" type="Marker3D" parent="." unique_id=503919081]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 24)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1030084259 instance=ExtResource("2_cda8h")]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1182551763 instance=ExtResource("2_12oqy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 24)
-script = ExtResource("3_1qba0")
+script = ExtResource("3_swfae")
 
-[node name="PerimeterBoundaries" type="Node3D" parent="." unique_id=907741734]
+[node name="PerimeterBoundaries" type="Node3D" parent="." unique_id=1421925960]
 
-[node name="Boundary_North" type="StaticBody3D" parent="PerimeterBoundaries" unique_id=1855415130]
+[node name="Boundary_North" type="StaticBody3D" parent="PerimeterBoundaries" unique_id=2081923618]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -35.2)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="PerimeterBoundaries/Boundary_North" unique_id=990764685]
-shape = SubResource("BoxShape3D_sbadb")
+[node name="@CollisionShape3D@2" type="CollisionShape3D" parent="PerimeterBoundaries/Boundary_North" unique_id=522036172]
+shape = SubResource("BoxShape3D_8swas")
 
-[node name="Boundary_South" type="StaticBody3D" parent="PerimeterBoundaries" unique_id=934226315]
+[node name="Boundary_South" type="StaticBody3D" parent="PerimeterBoundaries" unique_id=1544852210]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 35.2)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="PerimeterBoundaries/Boundary_South" unique_id=72973657]
-shape = SubResource("BoxShape3D_6a7wf")
+[node name="@CollisionShape3D@3" type="CollisionShape3D" parent="PerimeterBoundaries/Boundary_South" unique_id=1077817796]
+shape = SubResource("BoxShape3D_aj2td")
 
-[node name="Boundary_West" type="StaticBody3D" parent="PerimeterBoundaries" unique_id=39239628]
+[node name="Boundary_West" type="StaticBody3D" parent="PerimeterBoundaries" unique_id=562167182]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.2, 2, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="PerimeterBoundaries/Boundary_West" unique_id=510325819]
-shape = SubResource("BoxShape3D_cqsuq")
+[node name="@CollisionShape3D@4" type="CollisionShape3D" parent="PerimeterBoundaries/Boundary_West" unique_id=1277374130]
+shape = SubResource("BoxShape3D_c4c8p")
 
-[node name="Boundary_East" type="StaticBody3D" parent="PerimeterBoundaries" unique_id=313693463]
+[node name="Boundary_East" type="StaticBody3D" parent="PerimeterBoundaries" unique_id=63487863]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.2, 2, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="PerimeterBoundaries/Boundary_East" unique_id=617685801]
-shape = SubResource("BoxShape3D_vu1nd")
+[node name="@CollisionShape3D@5" type="CollisionShape3D" parent="PerimeterBoundaries/Boundary_East" unique_id=1740295419]
+shape = SubResource("BoxShape3D_eau0x")
+
+[node name="Evidence" type="Node3D" parent="." unique_id=614495072]
+
+[node name="Prop_Blackout11Seconds" type="Node3D" parent="Evidence" unique_id=463074305]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.4, 0.2, 8)
+
+[node name="@MeshInstance3D@6" type="MeshInstance3D" parent="Evidence/Prop_Blackout11Seconds" unique_id=600285085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+mesh = SubResource("BoxMesh_qk0kv")
+
+[node name="@MeshInstance3D@7" type="MeshInstance3D" parent="Evidence/Prop_Blackout11Seconds" unique_id=739994684]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0.25)
+mesh = SubResource("BoxMesh_brv61")
+
+[node name="EvidenceInteractable" type="Area3D" parent="Evidence/Prop_Blackout11Seconds" unique_id=223130908]
+script = ExtResource("4_6cro6")
+evidence_data = ExtResource("5_ys8d2")
+
+[node name="@CollisionShape3D@8" type="CollisionShape3D" parent="Evidence/Prop_Blackout11Seconds/EvidenceInteractable" unique_id=1007218504]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("SphereShape3D_6v2n2")
+
+[node name="Prop_VaultAlarmMissing" type="Node3D" parent="Evidence" unique_id=1936718318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 1.4, 5.6)
+
+[node name="@MeshInstance3D@9" type="MeshInstance3D" parent="Evidence/Prop_VaultAlarmMissing" unique_id=1346771759]
+mesh = SubResource("BoxMesh_lltrk")
+
+[node name="@MeshInstance3D@10" type="MeshInstance3D" parent="Evidence/Prop_VaultAlarmMissing" unique_id=494882745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.11)
+mesh = SubResource("BoxMesh_iy873")
+
+[node name="EvidenceInteractable" type="Area3D" parent="Evidence/Prop_VaultAlarmMissing" unique_id=849405389]
+script = ExtResource("4_6cro6")
+evidence_data = ExtResource("6_adekj")
+
+[node name="@CollisionShape3D@11" type="CollisionShape3D" parent="Evidence/Prop_VaultAlarmMissing/EvidenceInteractable" unique_id=359676792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+shape = SubResource("SphereShape3D_dbs7m")
+
+[node name="Prop_CleanerPattern" type="Node3D" parent="Evidence" unique_id=762760733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.6, -9.3)
+
+[node name="@MeshInstance3D@12" type="MeshInstance3D" parent="Evidence/Prop_CleanerPattern" unique_id=1408139394]
+mesh = SubResource("BoxMesh_r4q3x")
+
+[node name="@MeshInstance3D@13" type="MeshInstance3D" parent="Evidence/Prop_CleanerPattern" unique_id=2085999663]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.11)
+mesh = SubResource("BoxMesh_4wxbj")
+
+[node name="EvidenceInteractable" type="Area3D" parent="Evidence/Prop_CleanerPattern" unique_id=821606584]
+script = ExtResource("4_6cro6")
+evidence_data = ExtResource("7_n0f7e")
+
+[node name="@CollisionShape3D@14" type="CollisionShape3D" parent="Evidence/Prop_CleanerPattern/EvidenceInteractable" unique_id=736534495]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0.7)
+shape = SubResource("SphereShape3D_x563j")
+
+[node name="Prop_CleanerAbsent" type="Node3D" parent="Evidence" unique_id=1489384859]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -16)
+
+[node name="@MeshInstance3D@15" type="MeshInstance3D" parent="Evidence/Prop_CleanerAbsent" unique_id=571873249]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
+mesh = SubResource("BoxMesh_s6c8y")
+
+[node name="@MeshInstance3D@16" type="MeshInstance3D" parent="Evidence/Prop_CleanerAbsent" unique_id=927392983]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.25)
+mesh = SubResource("BoxMesh_tr6dw")
+
+[node name="Collider" type="StaticBody3D" parent="Evidence/Prop_CleanerAbsent" unique_id=1729626736]
+
+[node name="@CollisionShape3D@17" type="CollisionShape3D" parent="Evidence/Prop_CleanerAbsent/Collider" unique_id=1879393407]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
+shape = SubResource("BoxShape3D_7mmlj")
+
+[node name="EvidenceInteractable" type="Area3D" parent="Evidence/Prop_CleanerAbsent" unique_id=610620023]
+script = ExtResource("4_6cro6")
+evidence_data = ExtResource("8_xf5q3")
+
+[node name="@CollisionShape3D@18" type="CollisionShape3D" parent="Evidence/Prop_CleanerAbsent/EvidenceInteractable" unique_id=692152784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0.6)
+shape = SubResource("SphereShape3D_kx0pl")
+
+[node name="Prop_DeadIdentity" type="Node3D" parent="Evidence" unique_id=1558608510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.4, 0, -14.8)
+
+[node name="@MeshInstance3D@19" type="MeshInstance3D" parent="Evidence/Prop_DeadIdentity" unique_id=120370463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("BoxMesh_bd4ba")
+
+[node name="@MeshInstance3D@20" type="MeshInstance3D" parent="Evidence/Prop_DeadIdentity" unique_id=1874001628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.41, 1, 0)
+mesh = SubResource("BoxMesh_x1osw")
+
+[node name="Collider" type="StaticBody3D" parent="Evidence/Prop_DeadIdentity" unique_id=1489174735]
+
+[node name="@CollisionShape3D@21" type="CollisionShape3D" parent="Evidence/Prop_DeadIdentity/Collider" unique_id=708155816]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_kegq5")
+
+[node name="EvidenceInteractable" type="Area3D" parent="Evidence/Prop_DeadIdentity" unique_id=182159520]
+script = ExtResource("4_6cro6")
+evidence_data = ExtResource("9_id4w5")
+
+[node name="@CollisionShape3D@22" type="CollisionShape3D" parent="Evidence/Prop_DeadIdentity/EvidenceInteractable" unique_id=52786896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.8, 0)
+shape = SubResource("SphereShape3D_2o6lk")
+
+[node name="UI" type="Node" parent="." unique_id=1086087046]
+
+[node name="EvidenceNotification" type="CanvasLayer" parent="UI" unique_id=1737834055 instance=ExtResource("10_67eam")]
+layer = 10
+script = ExtResource("11_ek1du")
+
+[node name="CaseLog" type="CanvasLayer" parent="UI" unique_id=354116911 instance=ExtResource("12_r38s2")]
+process_mode = 3
+layer = 20
+script = ExtResource("13_jwvdu")

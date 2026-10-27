@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EvidenceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/investigation/evidence_data.gd" id="1_ev03"]
+
+[resource]
+script = ExtResource("1_ev03")
+id = "cleaner_pattern"
+display_name = "2:17 AM Cleaner Pattern"
+discovery_text = "For 90 days, the same cleaner crossed Corridor B at exactly 2:17 AM."
+significance = "The repeated timing suggests a deliberate routine rather than coincidence."
+location_name = "Corridor B Surveillance Station"
+category = "primary"
+board_position = Vector2(400, 100)

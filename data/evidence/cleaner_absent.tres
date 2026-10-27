@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EvidenceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/investigation/evidence_data.gd" id="1_ev04"]
+
+[resource]
+script = ExtResource("1_ev04")
+id = "cleaner_absent"
+display_name = "Cleaner Missing on Robbery Night"
+discovery_text = "The cleaner appeared at 2:17 AM every night — except the night of the robbery."
+significance = "The absence is more suspicious than the routine itself."
+location_name = "Security Office CCTV Workstation"
+category = "primary"
+board_position = Vector2(550, 100)

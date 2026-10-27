@@ -446,8 +446,91 @@ Master National Reserve greybox complete — awaiting user visual review.
 
 ---
 
+---
+
+### Phase 4: Investigation + Evidence System
+
+**Status**: IMPLEMENTED & QA VALIDATED (Awaiting User Manual Review)
+
+- **Architecture Implemented**:
+  - **Data-Driven Resource (`scripts/investigation/evidence_data.gd`)**:
+    - Defines `EvidenceData` (extends `Resource`) storing `id`, `display_name`, `discovery_text`, `significance`, `location_name`, `category`, and `board_position` (Vector2 for future Evidence Board phase).
+  - **5 Canonical Clue Resources (`data/evidence/*.tres`)**:
+    1. `blackout_11_seconds.tres`: 11-Second Blackout at Vault Crime Scene Dais (`(-28.4, 0.2, 8.0)`).
+    2. `vault_alarm_missing.tres`: No Vault Alarm at Vault Security Airlock (`(-17.4, 1.4, 5.6)`).
+    3. `cleaner_pattern.tres`: 2:17 AM Cleaner Pattern at Corridor B Surveillance Station (`(-5.0, 1.6, -9.3)`).
+    4. `cleaner_absent.tres`: Cleaner Missing on Robbery Night at Security Office CCTV Workstation (`(-19.0, 0.0, -16.0)`).
+    5. `dead_identity.tres`: Dead Man's Identity at Security Office Archive Terminal (`(-24.4, 0.0, -14.8)`).
+  - **Investigation Manager Singleton (`scripts/investigation/investigation_manager.gd`)**:
+    - Registered as Autoload `InvestigationManager` in `project.godot`.
+    - Manages evidence registry, collection state dictionary (`collected_ids`), chronological discovery order (`collected_order`), and duplicate prevention.
+    - Emits `evidence_discovered(data: EvidenceData)` on discovery and `all_evidence_collected()` exactly once when all 5 clues are discovered.
+    - Provides query methods: `is_discovered(id)`, `get_total_count()`, `get_collected_count()`, `get_evidence_data(id)`, `get_all_evidence()`, `get_collected_evidence()`, `is_investigation_complete()`.
+  - **Evidence Interactables (`scripts/investigation/evidence_interactable.gd`)**:
+    - Extends `Interactable` Area3D (collision layer 2).
+    - Exposes exported `evidence_data: EvidenceData` resource.
+    - Automatically updates prompt text from `[E] Investigate <Name>` to `[E] Examine (Logged) <Name>` upon discovery.
+    - Seamlessly integrates with `player.gd` interaction ray/sphere detection without modifying core locomotion.
+  - **Notification UI (`scripts/ui/evidence_notification.gd` / `scene/ui/evidence_notification.tscn`)**:
+    - Minimalist dark translucent HUD card (CanvasLayer 10) positioned at top-center.
+    - Displays "EVIDENCE LOGGED", clue display name, and discovery snippet.
+    - Features smooth slide-and-fade Tween animations with 3.5s auto-dismiss.
+  - **Case Log Dossier UI (`scripts/ui/case_log.gd` / `scene/ui/case_log.tscn`)**:
+    - Dark-noir dossier screen (CanvasLayer 20) with `process_mode = PROCESS_MODE_ALWAYS`.
+    - Progress header displaying "EVIDENCE: X / 5" and "CASE DOSSIER // NATIONAL RESERVE BLACKOUT".
+    - Two-column dossier layout:
+      - Left column: Chronological evidence list. Undiscovered clues display as `[ ? ? ? ? ? ? ? ? ]` to prevent spoilers; discovered clues display full name and location tag.
+      - Right column: Detailed inspection pane showing Title, Location stamp, Discovery findings quote, and Detective Aarav's significance analysis.
+    - Pauses scene tree while open (`get_tree().paused = true`), cleanly frees mouse cursor (`Input.MOUSE_MODE_VISIBLE`), and restores mouse capture (`Input.MOUSE_MODE_CAPTURED`) and unpauses upon closing.
+    - Controlled via `case_log` action (`Tab` key) and `ui_cancel` (`Escape` key).
+  - **Playable Level Integration (`scene/levels/blackout_playable.tscn`)**:
+    - Instanced 5 thematic greybox evidence prop fixtures with dedicated `EvidenceInteractable` Area3D triggers and collision shapes.
+    - Added UI canvas layers (`EvidenceNotification`, `CaseLog`) under a root `UI` node.
+
+- **Verification & QA Testing**:
+  - **Registry Verification**: Confirmed all 5 primary clues load and register cleanly.
+  - **Prop World Transforms**: Confirmed all 5 clue props positioned accurately in their respective rooms/wings.
+  - **Non-Linear Discovery & Duplicate Prevention**:
+    - Tested non-linear collection order: Clue 3 $\to$ Clue 1 $\to$ Clue 5 $\to$ Clue 2 $\to$ Clue 4.
+    - Duplicate interactions on previously logged clues verified to preserve collection count (1 $\to$ 1, 5 $\to$ 5) without duplicate signal emissions.
+  - **Progression Hook**:
+    - Confirmed `all_evidence_collected` signal emits exactly once when the 5th clue is logged (`is_investigation_complete() == true`).
+    - Subsequent interactions do not re-fire the completion hook.
+  - **Case Log Functionality**:
+    - Verified Tab toggle opens dossier, pauses tree, and frees mouse.
+    - Verified detail inspection displays findings and significance.
+    - Verified closing unpauses tree and captures mouse.
+  - **Interactive Walkthrough Physics Simulation**:
+    - Full physics-based simulation executed in Godot 4.7 engine: Player walked/navigated to each clue trigger zone, prompt updated accurately, interaction was consumed, notification was fired, and Case Log recorded 5/5 evidence items (PASS).
+  - **Regression Safety**:
+    - Player walk speed (4.0 m/s), sprint speed (6.5 m/s), jump/gravity, camera pivot, and mouse controls verified intact.
+    - `main.tscn`, `blackout_environment.tscn`, `player.tscn`, and `blackout_playable.tscn` all confirmed loading with zero errors.
+
+---
+
+### Manual Review — Investigation + Evidence System
+
+**Status**: APPROVED
+
+- **User Review Summary**:
+  - The user manually tested Phase 4 Investigation + Evidence system in the playable National Reserve level.
+  - All five evidence interactions confirmed working cleanly in-game.
+  - Contextual prompt text updating correctly (`[E] Investigate <Name>` -> `[E] Examine (Logged) <Name>`).
+  - Evidence notifications confirmed functioning with clean auto-dismiss.
+  - Duplicate collection prevention confirmed functioning (interacting with logged evidence does not increment counter or re-trigger discovery).
+  - Case Log UI confirmed opening/closing reliably via `Tab` and `Escape`.
+  - Case Log input and mouse cursor capture/release restoration confirmed working correctly without gameplay interference.
+  - Non-linear evidence collection confirmed fully supported.
+  - 5/5 investigation completion hook confirmed functioning accurately.
+  - Player movement, sprint, gravity, and ground collision remain approved.
+  - Gameplay camera rotation, pivot, and spring arm collision remain approved.
+  - Environment traversal throughout all facility spaces remains approved.
+  - Phase 4 Investigation + Evidence System is now an approved, stable production gameplay system.
+
+---
+
 ## Current Task
-Player + Environment Integration complete and approved.
+Investigation + Evidence System manually approved. Ready for Checkpoint A commit.
 
 ## Next Planned Phase
-Investigation + Evidence System (Status: NOT STARTED)
+Production Project Cleanup (Status: NOT STARTED)
