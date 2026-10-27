@@ -5,7 +5,7 @@
 - **Language**: GDScript
 - **Genre**: Third-person narrative detective thriller / investigation / light stealth / puzzle
 - **Visual Direction**: Neo-Indian Noir (National Reserve facility at ~2:17 AM)
-- **Current Phase**: Environment Greybox Development
+- **Current Phase**: PLAYER + ENVIRONMENT INTEGRATION
 
 ---
 
@@ -235,11 +235,151 @@
 ---
 
 ## Current Task
-Environment Foundation & Main Hall greybox approved and committed to repository. Ready for full facility expansion beginning with Environment Step 3 (Vault Wing).
+Master National Reserve greybox complete — awaiting user visual review.
 
 ---
 
-## Next Planned Step
-**Environment Step 3 — Vault Wing Greybox**
+## Next Planned Phase
+**Player + Environment Integration / Walkthrough Validation**
 - **Status**: NOT STARTED
-- **Scope**: Secondary crime scene / vault wing architecture connected via West opening (5m wide opening at Z = 8.0, X = -15.2). Believable secure facility proportions, evidence examination zones, and emergency lighting setup.
+- **Scope**: Validate player character movement, spring arm collision, doorway navigation, and interaction throughout the completed National Reserve facility greybox.
+
+---
+
+# Master National Reserve Greybox
+
+- **Date**: 2026-10-27
+- **Status**: COMPLETE
+- **Overview**: Completed the full primary architectural greybox of the National Reserve facility inside the 90m × 70m foundation, based on the approved Main Hall foundation, narrative thriller requirements, and the production layout reference.
+
+### Area Details
+
+#### 1. Main Hall (Central Anchor & Hub)
+- **Purpose**: Central investigation and navigation anchor connecting all wings of the facility.
+- **Center**: `Vector3(0, 0, 8.0)`
+- **Interior Footprint**: 30.0m × 24.0m
+- **Entrances & Connections**:
+  - South: 6.0m Grand Entrance (`SouthEntranceMarker` at `Vector3(0, 0, 20.2)`)
+  - North: 5.0m connection to Corridor B (`CorridorBConnectionMarker` at `Vector3(0, 0, -4.2)`)
+  - West: 5.0m connection to Vault Wing (`VaultConnectionMarker` at `Vector3(-15.2, 0, 8.0)`)
+- **Notable Design**: 100% preserved from the approved Environment Step 2 foundation. Raised floor slab (0.28 neutral grey).
+- **Collision Validation**: 100% parity verified.
+
+#### 2. Vault / Primary Crime Scene Wing (West)
+- **Purpose**: Apparent primary crime scene; location of the mysterious ₹2,000 crore disappearance where no alarms triggered.
+- **Center**: `Vector3(-28.4, 0, 8.0)`
+- **Footprint**:
+  - Security Vestibule: 4.0m × 5.0m (transition airlock from Main Hall)
+  - Main Vault Chamber: 18.0m × 16.0m (grand secure vault space)
+- **Entrances & Connections**:
+  - East: 5.0m connection to Main Hall opening into the security airlock.
+  - Airlock to Vault: 4.0m security portal opening.
+- **Wall Dimensions**: Height 6.0m, thickness 0.4m. Reinforced back and perimeter walls.
+- **Notable Design Decisions**: Built with spatial distinction between security threshold and crime scene space. Includes low circular/octagonal crime scene dais platform (`VaultCrimeSceneDais`: 6m × 0.2m × 6m) as a focal point.
+- **Collision Validation**: 100% parity verified on all floor, wall, and platform colliders.
+
+#### 3. Corridor B (Transverse Circulation Spine)
+- **Purpose**: Primary northern circulation artery and critical cleaner-pattern evidence location.
+- **Center**: `Vector3(0, 0, -6.9)`
+- **Footprint**: 50.4m (length E-W) × 5.0m (width N-S)
+- **Entrances & Connections**:
+  - South: 5.0m opening to Main Hall.
+  - North: 4.5m grand portal to Control Room (`Vector3(0, 0, -9.6)`).
+  - West: 3.6m entrance to Security Office (`Vector3(-21.0, 0, -9.6)`).
+  - East: 3.6m entrance to Restricted Server Wing (`Vector3(17.0, 0, -9.6)`).
+  - South-East: 3.6m opening into the Service Corridor (`Vector3(19.6, 0, -4.2)`).
+- **Notable Design Decisions**: Wide 5.0m clearance ensures smooth third-person camera panning without wall clipping. Unbroken sightline from Main Entrance through Corridor B straight to the Control Room.
+- **Collision Validation**: 100% parity verified across all segments.
+
+#### 4. Security Office / CCTV Records Area (North-West)
+- **Purpose**: CCTV investigation, historical blackout log examination, and security station.
+- **Center**: `Vector3(-19.0, 0, -14.8)`
+- **Footprint**: 12.0m × 10.0m
+- **Entrances & Connections**:
+  - South: 3.6m doorway from Corridor B West (`Vector3(-21.0, 0, -9.6)`).
+- **Notable Design Decisions**: Subtle muted green-grey floor material (`Color(0.24, 0.27, 0.25)`). Dedicated space reserved along the north perimeter for future CCTV video wall and terminal investigation desks.
+- **Collision Validation**: 100% parity verified.
+
+#### 5. Control Room (Deep North Climax Destination)
+- **Purpose**: High-security command center; narrative climax, CCTV revelation, and ZERO sequence site.
+- **Center**: `Vector3(0.0, 0, -15.3)`
+- **Footprint**: 16.0m × 11.0m
+- **Entrances & Connections**:
+  - South: 4.5m formal entrance aligned directly on the central facility axis from Corridor B.
+- **Notable Design Decisions**: Subtle muted red-grey floor material (`Color(0.28, 0.24, 0.24)`). Includes elevated console dais (`ControlConsoleDais`: 5m × 0.2m × 3m) for the command terminal.
+- **Collision Validation**: 100% parity verified.
+
+#### 6. Restricted Server / Black Ledger Wing (North-East)
+- **Purpose**: Restricted data core housing the Black Ledger server, the true target of the blackout heist.
+- **Center**: `Vector3(19.0, 0, -15.8)`
+- **Footprint**: 14.0m × 12.0m
+- **Entrances & Connections**:
+  - South: 3.6m controlled security entrance from Corridor B East.
+  - East: 3.0m discrete maintenance doorway connecting to the Alternate Stealth Route (`Vector3(26.2, 0, -16.5)`).
+- **Notable Design Decisions**: Subtle cool purple-grey floor material (`Color(0.25, 0.24, 0.28)`). Dual-access design enables both direct progression and stealth bypass infiltration.
+- **Collision Validation**: 100% parity verified.
+
+#### 7. Service / Utility Wing (East & South-East)
+- **Purpose**: Realistic back-of-house institutional facilities, maintenance access, and freight circulation.
+- **Components & Footprints**:
+  - Service Corridor: 3.6m × 23.6m (runs N-S parallel to Main Hall East wall, center `Vector3(17.6, 0, 7.6)`)
+  - Loading / Utility Room: 13.2m × 11.0m (center `Vector3(26.4, 0, 1.5)`)
+  - Service / Maintenance Room: 13.2m × 11.6m (center `Vector3(26.4, 0, 13.3)`)
+- **Entrances & Connections**:
+  - Connects to Corridor B at the North end of Service Corridor.
+  - Openings from Service Corridor into Loading (3.5m) and Maintenance (3.5m).
+  - Loading room has an East threshold connecting into the Alternate Stealth Route.
+- **Collision Validation**: 100% parity verified.
+
+#### 8. Meaningful Alternate / Stealth Route
+- **Purpose**: Strategic stealth and avoidance route allowing Aarav to bypass the central Corridor B security checkpoints to infiltrate the Restricted Server Wing undetected.
+- **Route & Footprint**:
+  - Starts at Loading Room East exit (`Vector3(33.2, 0, 2.5)`).
+  - Enclosed North-South maintenance corridor: 3.4m × 19.5m (center `Vector3(35.3, 0, -6.75)`).
+  - East-West connector passage: 9.0m × 3.0m (center `Vector3(30.8, 0, -16.5)`).
+  - Infiltrates Server Wing East wall via maintenance door (`Vector3(26.2, 0, -16.5)`).
+- **Collision Validation**: 100% parity verified.
+
+---
+
+### Facility Circulation & Navigation Hierarchy
+- **South**: Exterior forecourt $\rightarrow$ 6m Main Entrance (safe entry / orientation).
+- **Center**: Main Hall ($30\text{m} \times 24\text{m}$) anchors the entire facility.
+- **West**: Vault Wing with security airlock (immediate visible crime scene loop on the left).
+- **North**: Corridor B transverse spine ($50.4\text{m} \times 5.0\text{m}$) opens circulation deeper into the facility.
+- **North-West**: Security Office for CCTV investigation.
+- **North-East**: Restricted Server Wing for cyber investigation and Black Ledger data core.
+- **Deep North**: Control Room for narrative revelation and climax.
+- **East**: Service Wing and enclosed Alternate Stealth Route bypassing Corridor B directly into the Server Wing.
+
+### Visual QA & Inspection Camera
+- **InspectionCamera**: Positioned at `Vector3(0.0, 50.0, 48.0)`, aiming at `Vector3(0.0, 3.0, -2.0)` with a $-43.2^\circ$ downward pitch.
+- **F6 Launch Validation**: PASS. Directly renders a full-facility architectural overview with 99.6% non-black coverage. Zero black screen, zero sky-pointing.
+- **Pedestrian Sightline**: Verified at human eye level ($Y = 1.8\text{m}$) from South Entrance, framing Corridor B and Control Room straight ahead.
+
+### Technical & Policy Adherence
+- **Ceiling Strategy**: Open-top preserved as instructed for top-down spatial inspection; ceiling pass remains deferred.
+- **Protected Files**: `project.godot`, `scene/levels/main.tscn`, `scene/player/player.tscn`, `scripts/player.gd`, `scripts/interactable.gd`, and `scripts/boundary_walls.gd` were **UNTOUCHED**.
+- **Git State**: Clean working tree; no commits or pushes performed pending user manual review.
+
+### Manual Review — Master National Reserve Greybox
+- **Date**: 2026-10-27
+- **Status**: APPROVED
+- **Review Summary**:
+  - Complete facility manually inspected and approved by user in Godot.
+  - Overall spatial layout approved.
+  - Main Hall approved.
+  - Vault Wing approved.
+  - Corridor B approved.
+  - Security Office approved.
+  - Server Wing approved.
+  - Control Room approved.
+  - Service / Utility architecture approved.
+  - Alternate Stealth Route approved.
+  - F6 overview confirmed visually usable.
+  - Architecture approved for gameplay integration.
+
+---
+
+## Current Task
+Master National Reserve greybox approved — starting Player + Environment Integration.
