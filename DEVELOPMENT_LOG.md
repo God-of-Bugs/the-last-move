@@ -529,8 +529,57 @@ Master National Reserve greybox complete — awaiting user visual review.
 
 ---
 
-## Current Task
-Investigation + Evidence System manually approved. Ready for Checkpoint A commit.
+### Production Project Cleanup
+
+**Date**: 27 October 2026  
+**Investigation Checkpoint**: `71880be` (`71880be0ead7975630534363765fe04621b20faa`)  
+**Status**: COMPLETED & REGRESSION VALIDATED  
+
+- **Dependency Audit Methodology**:
+  - Full recursive scan performed across all project files (`project.godot`, `.tscn`, `.gd`, `.tres`, `.uid`).
+  - Audited production entry flow starting from `project.godot` (`run/main_scene="res://scene/levels/blackout_playable.tscn"`).
+  - Traced complete dependency chain: `project.godot` $\to$ `blackout_playable.tscn` $\to$ `blackout_environment.tscn`, `player.tscn`, `case_log.tscn`, `evidence_notification.tscn`, `evidence_data.gd`, `evidence_interactable.gd`, `investigation_manager.gd`, and 5 `.tres` evidence resources.
+  - Classified every project file into: ACTIVE, DEVELOPMENT TOOL, HISTORICAL BUT INTENTIONALLY RETAINED, UNUSED — SAFE TO DELETE, UNCERTAIN — RETAIN.
+- **Deletions Executed**:
+  1. `res://scene/levels/main.tscn`:
+     - *Decision*: DELETED.
+     - *Reason*: Old early-stage recovered prototype scene. Zero active production or runtime dependencies across `project.godot`, scenes, scripts, or resources. Production entry has permanently migrated to `blackout_playable.tscn`.
+  2. `res://scripts/boundary_walls.gd`:
+     - *Decision*: DELETED.
+     - *Reason*: Procedural boundary wall generator script from early prototype with zero active references. Replaced by explicit architectural colliders in `blackout_environment.tscn` and `blackout_playable.tscn`.
+  3. `res://scripts/boundary_walls.gd.uid`:
+     - *Decision*: DELETED.
+     - *Reason*: Orphaned engine UID sidecar corresponding to deleted `boundary_walls.gd`.
+- **Files Retained Despite Scrutiny**:
+  - `icon.svg` & `icon.svg.import`: Retained (active project application icon referenced in `project.godot`).
+  - `.gitattributes`, `.gitignore`, `.editorconfig`: Retained (repository environment and code hygiene configuration).
+- **Development & Test Tooling Decision**:
+  - All automated test, simulation, and builder scripts were maintained strictly in isolated external scratch storage (`<appDataDir>/brain/<conversation-id>/scratch/`).
+  - Zero temporary test scripts, scratch logs, or screen captures were permitted inside production repository directories, leaving the repository tree completely clean.
+- **Ziva Forensic Check**:
+  - Comprehensive source search executed across all files for `Ziva`, `ziva_agent`, `gdextension`, and legacy plugin references.
+  - *Result*: ZERO references found in active project source. Project remains 100% Ziva-free.
+- **Production Entry Scene**:
+  - `res://scene/levels/blackout_playable.tscn` confirmed as F5 main scene.
+- **Post-Cleanup F5 Game Regression Validation**:
+  - Game startup and viewport camera verified active at `/root/BlackoutPlayable/Player/CameraPivot/SpringArm3D/Camera3D`.
+  - Player spawn confirmed at `Vector3(0, 1, 24)`.
+  - Player locomotion parameters verified intact (walk: 4.0 m/s, sprint: 6.5 m/s, gravity: 9.8 m/s²).
+  - All 7 primary facility spaces confirmed accessible (Main Hall, Vault Wing, Corridor B, Security Office, Server Wing, Control Room, Alternate / Service Route).
+  - All 5 clue hotspots verified with accurate contextual prompts.
+  - Sequential and non-linear discovery verified.
+  - Duplicate collection prevention verified on every clue.
+  - 5/5 progression completion hook (`all_evidence_collected` signal) confirmed firing exactly once.
+  - Case Log UI verified opening via `Tab`, displaying 5/5 progress, pausing tree, and restoring mouse cursor capture upon closing.
+  - Godot editor project reload completed with ZERO errors or missing-resource warnings.
+
+---
+
+## Current Stable Production Entry
+res://scene/levels/blackout_playable.tscn
+
+## Current Phase
+Evidence Board + Deduction System
 
 ## Next Planned Phase
-Production Project Cleanup (Status: NOT STARTED)
+Evidence Board + Deduction System (Status: NOT STARTED)
