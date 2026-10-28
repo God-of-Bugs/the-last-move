@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DeductionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/investigation/deduction_data.gd" id="1_dd02"]
+
+[resource]
+script = ExtResource("1_dd02")
+id = "the_217_pattern_was_preparation"
+required_evidence_ids = ["cleaner_pattern", "cleaner_absent"]
+title = "THE 2:17 PATTERN WAS PREPARATION"
+theory_text = "The 90-day cleaner routine wasn't maintenance. It was preparation for the robbery."
+reasoning_summary = "The cleaner crossed Corridor B at exactly 2:17 AM for 90 days, then disappeared on the night of the heist. The repeated routine was rehearsal."
+result_type = "canonical"

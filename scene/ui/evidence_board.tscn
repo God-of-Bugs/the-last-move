@@ -1,0 +1,253 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/evidence_board.gd" id="1_eboard"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
+bg_color = Color(0.05, 0.07, 0.10, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.35, 0.45, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
+bg_color = Color(0.10, 0.13, 0.18, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.48, 0.60, 0.8)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_feedback"]
+bg_color = Color(0.07, 0.09, 0.12, 0.92)
+border_width_left = 2
+border_color = Color(0.35, 0.70, 0.90, 0.85)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_master"]
+bg_color = Color(0.08, 0.11, 0.09, 0.95)
+border_width_left = 2
+border_color = Color(0.30, 0.85, 0.45, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="EvidenceBoard" type="CanvasLayer"]
+process_mode = 3
+layer = 25
+script = ExtResource("1_eboard")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.05, 0.82)
+
+[node name="ModalPanel" type="PanelContainer" parent="Backdrop"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 16.0
+offset_right = -20.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="MarginContainer" type="MarginContainer" parent="Backdrop/ModalPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 14
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleBox" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header/TitleBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "EVIDENCE BOARD"
+
+[node name="Subtitle" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header/TitleBox"]
+modulate = Color(0.55, 0.65, 0.75, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "NATIONAL RESERVE // REASONING WORKSPACE"
+
+[node name="ProgressBadge" type="PanelContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Margin" type="MarginContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header/ProgressBadge"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 4
+
+[node name="ProgressLabel" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header/ProgressBadge/Margin"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "DEDUCTIONS: 0 / 3"
+
+[node name="StatusBadge" type="PanelContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Margin" type="MarginContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header/StatusBadge"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 4
+
+[node name="StatusLabel" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header/StatusBadge/Margin"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "INVESTIGATION ACTIVE"
+
+[node name="CloseButton" type="Button" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header"]
+custom_minimum_size = Vector2(120, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "[ ESC / B ] CLOSE"
+
+[node name="Workspace" type="Control" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LinesLayer" type="Control" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Workspace"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CardsContainer" type="Control" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Workspace"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="EmptyBoardLabel" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Workspace"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -40.0
+offset_right = 200.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.65, 0.72, 0.8, 0.8)
+theme_override_font_sizes/font_size = 14
+text = "NO EVIDENCE AVAILABLE
+
+Explore the facility and record clues to begin deduction."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FeedbackSection" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="FeedbackPanel" type="PanelContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/FeedbackSection"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_feedback")
+
+[node name="Margin" type="MarginContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/FeedbackSection/FeedbackPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/FeedbackSection/FeedbackPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="FeedbackHeadline" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/FeedbackSection/FeedbackPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "INVESTIGATIVE WORKSPACE"
+
+[node name="FeedbackText" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/FeedbackSection/FeedbackPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Click an evidence card to select it, then click a second card to evaluate the connection."
+autowrap_mode = 2
+
+[node name="MasterAction" type="HBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/FeedbackSection"]
+layout_mode = 2
+alignment = 1
+
+[node name="FormMasterButton" type="Button" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/FeedbackSection/MasterAction"]
+visible = false
+custom_minimum_size = Vector2(260, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.3, 1)
+theme_override_font_sizes/font_size = 13
+text = "[ FORM FINAL THEORY ]"
+
+[node name="MasterTheoryCard" type="PanelContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/FeedbackSection"]
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_master")
+
+[node name="Margin" type="MarginContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/FeedbackSection/MasterTheoryCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/FeedbackSection/MasterTheoryCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MasterTitle" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/FeedbackSection/MasterTheoryCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.95, 0.55, 1)
+theme_override_font_sizes/font_size = 13
+text = "THE ROBBERY WAS PREPARED FROM INSIDE THE RESERVE"
+
+[node name="MasterSummary" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/FeedbackSection/MasterTheoryCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.90, 0.95, 0.95)
+theme_override_font_sizes/font_size = 11
+autowrap_mode = 2

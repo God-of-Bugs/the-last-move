@@ -39,6 +39,7 @@ func _setup_inputs() -> void:
 		"sprint": KEY_SHIFT,
 		"interact": KEY_E,
 		"case_log": KEY_TAB,
+		"evidence_board": KEY_B,
 	}
 	for action in keys:
 		if not InputMap.has_action(action):

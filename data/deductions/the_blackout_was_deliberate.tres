@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DeductionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/investigation/deduction_data.gd" id="1_dd01"]
+
+[resource]
+script = ExtResource("1_dd01")
+id = "the_blackout_was_deliberate"
+required_evidence_ids = ["blackout_11_seconds", "vault_alarm_missing"]
+title = "THE BLACKOUT WAS DELIBERATE"
+theory_text = "The blackout wasn't a power failure. Someone engineered the 11-second window."
+reasoning_summary = "The precisely timed blackout combined with the silent vault alarm makes an ordinary electrical failure unlikely. The power cut appears engineered."
+result_type = "canonical"

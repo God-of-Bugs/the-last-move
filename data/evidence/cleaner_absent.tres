@@ -6,8 +6,8 @@
 script = ExtResource("1_ev04")
 id = "cleaner_absent"
 display_name = "Cleaner Missing on Robbery Night"
-discovery_text = "The cleaner appeared at 2:17 AM every night — except the night of the robbery."
-significance = "The absence is more suspicious than the routine itself."
+discovery_text = "The cleaner appeared at 2:17 AM every night - except the night of the robbery."
+significance = "The one night the established pattern breaks is the night of the robbery."
 location_name = "Security Office CCTV Workstation"
 category = "primary"
-board_position = Vector2(550, 100)
+board_position = Vector2(830, 110)

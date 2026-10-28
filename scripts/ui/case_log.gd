@@ -30,6 +30,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("case_log"):
 		toggle_log()
 		get_viewport().set_input_as_handled()
+	elif is_open and event.is_action_pressed("evidence_board"):
+		# Mutual exclusion: close CaseLog, allow EvidenceBoard to open
+		close_log()
 	elif is_open and event.is_action_pressed("ui_cancel"):
 		close_log()
 		get_viewport().set_input_as_handled()
@@ -45,6 +48,12 @@ func toggle_log() -> void:
 func open_log() -> void:
 	if is_open:
 		return
+		
+	# Ensure EvidenceBoard is closed if currently open
+	var eboard = get_node_or_null("../EvidenceBoard")
+	if eboard and eboard.is_open:
+		eboard.close_board()
+
 	is_open = true
 	prev_mouse_mode = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

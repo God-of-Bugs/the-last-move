@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DeductionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/investigation/deduction_data.gd" id="1_dd03"]
+
+[resource]
+script = ExtResource("1_dd03")
+id = "the_cleaner_was_a_false_identity"
+required_evidence_ids = ["cleaner_pattern", "dead_identity"]
+title = "THE CLEANER WAS A FALSE IDENTITY"
+theory_text = "The cleaner operating inside the Reserve was a phantom using dead credentials."
+reasoning_summary = "The cleaner registered in facility logs cannot be the real person, as that individual died eight years ago. Someone operated inside under an assumed identity."
+result_type = "canonical"

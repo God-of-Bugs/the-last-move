@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://scripts/ui/evidence_notification.gd" id="11_ek1du"]
 [ext_resource type="PackedScene" path="res://scene/ui/case_log.tscn" id="12_r38s2"]
 [ext_resource type="Script" path="res://scripts/ui/case_log.gd" id="13_jwvdu"]
+[ext_resource type="PackedScene" path="res://scene/ui/evidence_board.tscn" id="14_ebard"]
+[ext_resource type="Script" path="res://scripts/ui/evidence_board.gd" id="15_eboard_scr"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8swas"]
 size = Vector3(92, 4, 1)
@@ -262,3 +264,8 @@ script = ExtResource("11_ek1du")
 process_mode = 3
 layer = 20
 script = ExtResource("13_jwvdu")
+
+[node name="EvidenceBoard" type="CanvasLayer" parent="UI" unique_id=892341852 instance=ExtResource("14_ebard")]
+process_mode = 3
+layer = 25
+script = ExtResource("15_eboard_scr")

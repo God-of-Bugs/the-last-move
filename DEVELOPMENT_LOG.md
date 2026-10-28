@@ -575,11 +575,104 @@ Master National Reserve greybox complete — awaiting user visual review.
 
 ---
 
-## Current Stable Production Entry
-res://scene/levels/blackout_playable.tscn
+---
 
-## Current Phase
+### Phase 5: Evidence Board + Deduction System
+
+**Date**: 28 October 2026  
+**Baseline Checkpoint**: `f8d7315` (`f8d7315090ed61737e637201ec45470851b3d496`)  
+**Status**: IMPLEMENTED & QA VALIDATED (Awaiting User Manual Review)  
+
+- **Evidence Significance Corrections**:
+  - Audited all five primary `EvidenceData` resources (`data/evidence/*.tres`) to remove premature narrative conclusions.
+  - Replaced conclusive statements with cautious observations and detective questions:
+    - `blackout_11_seconds`: *"Too precise to dismiss as an ordinary power failure. The timing deserves comparison with other activity at 2:17 AM."*
+    - `vault_alarm_missing`: *"If the vault itself was breached, why did its alarm remain silent?"*
+    - `cleaner_pattern`: *"A repeated appearance at exactly 2:17 AM suggests the timing may be significant."*
+    - `cleaner_absent`: *"The one night the established pattern breaks is the night of the robbery."*
+    - `dead_identity`: *"The cleaner's credentials cannot belong to the person named in the records. Someone was operating under a false identity."*
+  - Refined `board_position` coordinates on all 5 resources to map to a structured non-overlapping 1152×648 investigative web.
+- **Architecture Implemented**:
+  - **Deduction Data Resource (`scripts/investigation/deduction_data.gd`)**:
+    - Defines `DeductionData` (extends `Resource`) holding `id`, `required_evidence_ids: Array[String]`, `title`, `theory_text`, `reasoning_summary`, and `result_type`.
+  - **Canonical Deductions (`data/deductions/*.tres`)**:
+    1. `the_blackout_was_deliberate.tres`:
+       - Requires: `blackout_11_seconds` + `vault_alarm_missing`
+       - Title: *"THE BLACKOUT WAS DELIBERATE"*
+       - Theory: *"The blackout wasn't a power failure. Someone engineered the 11-second window."*
+    2. `the_217_pattern_was_preparation.tres`:
+       - Requires: `cleaner_pattern` + `cleaner_absent`
+       - Title: *"THE 2:17 PATTERN WAS PREPARATION"*
+       - Theory: *"The 90-day cleaner routine wasn't maintenance. It was preparation for the robbery."*
+    3. `the_cleaner_was_a_false_identity.tres`:
+       - Requires: `cleaner_pattern` + `dead_identity`
+       - Title: *"THE CLEANER WAS A FALSE IDENTITY"*
+       - Theory: *"The cleaner operating inside the Reserve was a phantom using dead credentials."*
+  - **Deduction Manager Singleton (`scripts/investigation/deduction_manager.gd`)**:
+    - Registered as Autoload `DeductionManager` in `project.godot`.
+    - Manages canonical deduction registry, solved connections, tentative connections, pair evaluation, duplicate prevention, and Master Theory state.
+    - Evaluates pairs regardless of selection order (`[A, B]` == `[B, A]`).
+    - Provides thoughtful, non-punishing tentative reasoning for non-canonical clue combinations without false progression or generic "WRONG" messages.
+    - Emits progression hook `master_deduction_completed` exactly once when Master Theory is formed.
+  - **Evidence Board UI (`scene/ui/evidence_board.tscn` / `scripts/ui/evidence_board.gd`)**:
+    - Neo-Indian Noir investigative cybercrime interface (CanvasLayer 25) with `process_mode = PROCESS_MODE_ALWAYS`.
+    - Displays progress header (`DEDUCTIONS: X / 3`), status badge, and close button (`[ ESC / B ] CLOSE`).
+    - Empty board handling: Displays *"NO EVIDENCE AVAILABLE"* notice if opened before evidence is collected.
+    - Discovered cards: Derives cards directly from `InvestigationManager` / `EvidenceData` without hardcoding narrative strings in UI. Undiscovered clues remain strictly hidden (zero spoilers).
+    - Visual connection lines: Custom `LinesLayer` draws amber/gold lines and anchor pins between connected cards.
+    - Two-click connection mechanic: Click card 1 to select (cyan border highlight), click card 2 to evaluate connection. Clicking selected card deselects cleanly.
+    - Real-time Aarav reasoning feedback HUD card.
+    - Master Theory action: Unlocks `[ FORM FINAL THEORY ]` button upon 3/3 deductions solved. Clicking confirms Master Theory: *"THE ROBBERY WAS PREPARED FROM INSIDE THE RESERVE"* with 5-point investigative summary.
+  - **Input Mapping & Mutual Exclusion**:
+    - Input action `evidence_board` mapped to `KEY_B` in `scripts/player.gd`.
+    - Case Log remains mapped to `KEY_TAB`.
+    - Mutual exclusion guaranteed: Opening Evidence Board automatically closes Case Log; opening Case Log automatically closes Evidence Board.
+    - Escape priority: Closes Evidence Board if open, else closes Case Log if open, else retains gameplay mouse toggle.
+    - Tree pausing and mouse cursor capture/release restored cleanly on close.
+  - **Playable Scene Integration (`scene/levels/blackout_playable.tscn`)**:
+    - Instanced `EvidenceBoard` node under `UI`.
+- **Validation & QA Results**:
+  - Full automated suite (`scratch/test_deduction_system.gd`) verified:
+    - 0 evidence board state (PASS)
+    - Partial evidence & undiscovered clue protection (PASS)
+    - Full evidence collection & card selection/deselection (PASS)
+    - Tentative connections & non-punishing narrative interpretations (PASS)
+    - Canonical deductions A, B, C and reverse order invariance (PASS)
+    - Master Theory lock at <3 deductions, manual confirmation at 3/3, and exactly-once `master_deduction_completed` signal emission (PASS)
+    - Mutual exclusion and input handling (PASS)
+    - Locomotion and camera regression safety (PASS)
+  - Full real gameplay flow simulation (`scratch/test_full_gameplay_flow.gd`) verified traversal, evidence collection, Case Log review, switching to Evidence Board, solving deductions, and returning to third-person gameplay with zero snags.
+  - All project scenes, scripts, and resources parse and load with zero errors.
+---
+
+### Evidence Board + Deduction System — User Approved
+
+**Manual Verification**: PASS  
+**Status**: APPROVED & READY FOR CHECKPOINT  
+
+- **User Confirmation Summary**:
+  - Detective / investigation atmosphere and gameplay feel confirmed achieved.
+  - Evidence Board visually readable, balanced, and clearly styled in Neo-Indian Noir palette.
+  - Card selection and deselection verified functional.
+  - Canonical clue connections verified functional with visible connection lines and anchor pins.
+  - Tentative / non-canonical connections verified functional (contextual interpretation without false progress or punishment).
+  - 3/3 deduction progression counter verified functional (`DEDUCTIONS: 3 / 3`).
+  - Master Theory unlock and manual activation button verified functional.
+  - Case Theory Complete status badge and 5-point summary verified functional (`THE ROBBERY WAS PREPARED FROM INSIDE THE RESERVE`).
+  - Third-person gameplay, camera rotation, and movement resume correctly after closing UI.
+  - Case Log and Evidence Board mutual exclusion verified working cleanly.
+- **Manual Observation Recorded**:
+  - *Observation*: After closing the Case Log, the existing `5/5 evidence collected` completion message can appear.
+  - *Classification*: NON-BLOCKING.
+  - *Action*: Review during Phase 6 (ZERO First Contact / progression sequencing), as the 5/5 evidence completion event may become part of the ZERO contact trigger flow. Do NOT fix during this checkpoint.
+
+---
+
+## Current Stable Phase
 Evidence Board + Deduction System
 
 ## Next Planned Phase
-Evidence Board + Deduction System (Status: NOT STARTED)
+ZERO First Contact Sequence
+
+## Next Phase Status
+NOT STARTED
