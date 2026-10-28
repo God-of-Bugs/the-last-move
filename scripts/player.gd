@@ -12,11 +12,13 @@ extends CharacterBody3D
 @onready var prompt_label: Label = $CanvasLayer/PromptLabel
 
 var current_interactable: Interactable = null
+var control_enabled: bool = true
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
 func _ready() -> void:
+	add_to_group("player")
 	_setup_inputs()
 	spring.add_excluded_object(get_rid())
 	var cam := spring.get_node_or_null("Camera3D") as Camera3D
@@ -50,6 +52,9 @@ func _setup_inputs() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not control_enabled:
+		return
+
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		pivot.rotation.y -= event.relative.x * mouse_sens
 		pivot.rotation.x = clamp(
@@ -67,9 +72,22 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+func set_player_control_enabled(enable: bool) -> void:
+	control_enabled = enable
+	if not enable:
+		velocity.x = 0.0
+		velocity.z = 0.0
+
+
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
+
+	if not control_enabled:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		move_and_slide()
+		return
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var dir := (Basis(Vector3.UP, pivot.global_rotation.y) * Vector3(input_dir.x, 0, input_dir.y)).normalized()

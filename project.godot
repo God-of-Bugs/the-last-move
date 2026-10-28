@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 InvestigationManager="*res://scripts/investigation/investigation_manager.gd"
 DeductionManager="*res://scripts/investigation/deduction_manager.gd"
+ObjectiveManager="*res://scripts/narrative/objective_manager.gd"
 
 [display]
 

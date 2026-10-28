@@ -48,6 +48,9 @@ func toggle_log() -> void:
 func open_log() -> void:
 	if is_open:
 		return
+	var player = get_tree().get_first_node_in_group("player")
+	if player and "control_enabled" in player and not player.control_enabled:
+		return
 		
 	# Ensure EvidenceBoard is closed if currently open
 	var eboard = get_node_or_null("../EvidenceBoard")

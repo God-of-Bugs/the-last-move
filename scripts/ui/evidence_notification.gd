@@ -34,15 +34,29 @@ func _on_evidence_discovered(evidence: EvidenceData) -> void:
 
 
 func _on_all_evidence_collected() -> void:
+	# Avoid showing stale evidence notice if player already confirmed Master Theory
+	var dm_script = preload("res://scripts/investigation/deduction_manager.gd")
+	if dm_script.instance and dm_script.instance.is_master_theory_complete():
+		return
+
 	var payload := {
-		"header": "// INVESTIGATION COMPLETE",
-		"title": "All Primary Evidence Collected (5 / 5)",
-		"body": "Forensic timeline established. Review the case dossier before proceeding deeper into the facility.",
-		"hint": "[ PRESS TAB TO EXAMINE CASE LOG ]",
+		"header": "// EVIDENCE COMPLETE",
+		"title": "All Primary Evidence Logged (5 / 5)",
+		"body": "Forensic clues recorded. Open the Evidence Board to reconstruct the operation.",
+		"hint": "[ PRESS B TO OPEN EVIDENCE BOARD ]",
 		"accent": Color(0.35, 0.85, 0.65, 1.0) # subtle mint green
 	}
 	notification_queue.append(payload)
 	_process_queue()
+
+
+func clear_queue() -> void:
+	notification_queue.clear()
+	if current_tween and current_tween.is_valid():
+		current_tween.kill()
+	container.visible = false
+	container.modulate.a = 0.0
+	is_displaying = false
 
 
 func _process_queue() -> void:

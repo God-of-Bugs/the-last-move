@@ -5,7 +5,7 @@
 - **Language**: GDScript
 - **Genre**: Third-person narrative detective thriller / investigation / light stealth / puzzle
 - **Visual Direction**: Neo-Indian Noir (National Reserve facility at ~2:17 AM)
-- **Current Phase**: INVESTIGATION + EVIDENCE SYSTEM
+- **Current Phase**: ZERO FIRST CONTACT SEQUENCE
 
 ---
 
@@ -668,11 +668,110 @@ Master National Reserve greybox complete — awaiting user visual review.
 
 ---
 
+### Phase 6 — ZERO First Contact Sequence
+- **Date**: 2026-10-28
+- **Status**: COMPLETE (IMPLEMENTED — READY FOR USER MANUAL REVIEW)
+- **Engine**: Godot 4.7.2
+- **Objective**: Implement ZERO's first contact as an in-engine environmental narrative gameplay event triggered upon completing and confirming the Master Theory (*"THE ROBBERY WAS PREPARED FROM INSIDE THE RESERVE"*).
+- **Core Architecture & Narrative Sequencing**:
+  1. **Trigger Condition & Natural Pause**:
+     - Listens to `DeductionManager.instance.master_deduction_completed`.
+     - Checks if `EvidenceBoard` is open. If open, states transitions to `ARMED_WAITING_FOR_CLOSE`.
+     - When player closes the board, a natural pause (1.5s) elapses so the return to third-person gameplay feels organic rather than jarringly abrupt.
+  2. **Lighting Disturbance (Flicker/Dip)**:
+     - Overhead facility lighting (`DirectionalLight3D`) dips and fluctuates across 1.1s (1.0 -> 0.25 -> 1.0 -> 0.10 -> 0.40 -> 0.0).
+     - Player locomotion and camera pitch/yaw temporarily held (`control_enabled = false` in `scripts/player.gd`) for 3–5 seconds total to guarantee visual clarity and prevent disorientation.
+     - Case Log and Evidence Board opening guarded while control is disabled.
+  3. **Complete Blackout**:
+     - Directional light cutoff to `0.0`. Ambient light reduced to `0.15`.
+     - Tension hold in pitch darkness for 1.2 seconds.
+  4. **Emergency Lighting Activation**:
+     - Reserve auxiliary power initiates: 4 low-intensity crimson/amber OmniLight3Ds illuminate the facility:
+       - Main Hall (`Vector3(0, 4, 12)`, energy 1.4, range 24m)
+       - Corridor B (`Vector3(0, 3.2, -5)`, energy 1.1, range 14m)
+       - Control Room (`Vector3(0, 3.5, -15.3)`, energy 1.5, range 18m)
+       - Vault Airlock (`Vector3(-22, 3, 6)`, energy 0.9, range 14m)
+     - High contrast, deep shadows, and stark neo-noir aesthetic.
+  5. **The Message (ZERO's First Contact)**:
+     - In-world terminal monitor on North Wall of Control Room (`Vector3(0, 2.2, -20.85)`) powers on with green phosphor terminal glow and Label3D: `"0\n\nWELCOME, AARAV."`.
+     - Cinematic minimalist text overlay (`scene/ui/narrative_message.tscn`, CanvasLayer 28) fades in stark glyph `"0"` (font size 56), holds for 1.4s tension, fades in `"WELCOME, AARAV."` (font size 18), holds for 2.0s, and fades out smoothly.
+  6. **Player Control Restoration & Objective Progression**:
+     - Locomotion, gravity, sprint, and camera rotation restored immediately.
+     - Mouse cursor locked and captured (`MOUSE_MODE_CAPTURED`).
+     - `ObjectiveManager` singleton updates active objective: `"INVESTIGATE THE CONTROL ROOM"`.
+     - `ObjectiveHUD` (`scene/ui/objective_hud.tscn`, CanvasLayer 12) displays top-left HUD pill card with `// CURRENT OBJECTIVE: INVESTIGATE THE CONTROL ROOM`.
+  7. **Control Room Progression Hook**:
+     - `ControlRoomTrigger` (`Area3D` at `Vector3(0, 1.5, -15.3)` covering `Vector3(14, 3, 10)`) detects player entry.
+     - Sequence controller emits `control_room_reached` signal exactly once.
+     - Objective updates to `"CONTROL ROOM REACHED // INVESTIGATE THE TERMINAL"` (hook ready for Phase 7 CCTV reveal without premature implementation).
+- **Sequencing Fix for 5/5 Notification (Phase 5 Observation)**:
+  - *Root Cause*: When clue 5 was collected, `all_evidence_collected` queued a notification. Pausing the scene tree in Case Log froze UI tweens; unpausing resumed the tween, causing the 5/5 notice to pop up delayed.
+  - *Resolution*:
+    - Refined 5/5 notification payload in `scripts/ui/evidence_notification.gd` to clear milestone text: `"EVIDENCE COMPLETE // All Primary Evidence Logged (5 / 5)"` pointing to `[ PRESS B TO OPEN EVIDENCE BOARD ]`.
+    - Added guard checking `is_master_theory_complete()` so evidence collection notices never display if Master Theory has already been confirmed.
+    - Implemented `clear_queue()` on `EvidenceNotification` which flushes pending items, kills active tweens, and hides the container immediately upon ZERO disturbance initiation.
+- **New Files Created**:
+  - `scripts/narrative/objective_manager.gd`: Autoload singleton managing objectives and change signals.
+  - `scripts/ui/objective_hud.gd` / `scene/ui/objective_hud.tscn`: Minimalist top-left objective HUD pill.
+  - `scripts/ui/narrative_message.gd` / `scene/ui/narrative_message.tscn`: Minimalist cinematic text overlay.
+  - `scripts/events/zero_first_contact.gd`: Finite state machine controller managing the event flow.
+- **Modified Production Files**:
+  - `project.godot`: Registered `ObjectiveManager` in `[autoload]`.
+  - `scene/levels/blackout_playable.tscn`: Integrated `ObjectiveHUD`, `NarrativeMessage`, `EmergencyLights`, `ZeroMonitor`, `ControlRoomTrigger`, and `ZeroFirstContact`.
+  - `scripts/player.gd`: Added `control_enabled`, `set_player_control_enabled()`, and `add_to_group("player")`.
+  - `scripts/ui/case_log.gd`: Added input guard preventing opening while player controls are held.
+  - `scripts/ui/evidence_board.gd`: Added input guard preventing opening while player controls are held.
+  - `scripts/ui/evidence_notification.gd`: Added `clear_queue()` and 5/5 payload / suppression refinement.
+- **Validation & QA Results**:
+  - `scratch/test_zero_first_contact.gd`:
+    - Test 1: Singletons & Autoloads (PASS)
+    - Test 2: Hierarchy & Dormant Initial Visibility (PASS)
+    - Test 3: Input Guard During Lock (PASS)
+    - Test 4: Sequence State Progression (PASS)
+    - Test 5: Event Execution (Disturbance -> Blackout -> Emergency -> Narrative Message) (PASS)
+    - Test 6: Objective Flow & HUD (PASS)
+    - Test 7: Control Room Progression Hook (PASS)
+    - Test 8: Exactly-Once Guarantee & Reset Fidelity (PASS)
+  - `scratch/test_full_gameplay_flow.gd`:
+    - Full regression from initial spawn through 5/5 clues, deduction solving, Master Theory confirmation, and return to third-person gameplay passed 100%.
+
+---
+
+### Phase 6 — User Manual Approval
+
+**Manual Gameplay Verification**: PASS  
+**Status**: APPROVED & READY FOR CHECKPOINT  
+
+- **Confirmed by User**:
+  - Previous gameplay verified regression-free (locomotion, sprint, camera, investigation flow, clues, Case Log, Evidence Board, deductions, Master Theory).
+  - ZERO trigger works correctly after Master Theory confirmation.
+  - Lighting disturbance is visible and natural.
+  - Blackout sequence works as intended.
+  - Emergency power state works (crimson/amber backup lighting).
+  - ZERO Control Room monitor illuminates with `0`.
+  - Narrative overlay `0` presentation works with high-tension hold.
+  - `WELCOME, AARAV.` message appears correctly and fades smoothly.
+  - Player controls restore cleanly with mouse cursor captured.
+  - Objective progression works:
+    - Initial: `INVESTIGATE THE CONTROL ROOM`
+    - Control Room arrival: `CONTROL ROOM REACHED // INVESTIGATE THE TERMINAL`
+  - Gameplay flow matches intended Phase 6 design.
+- **UI Status**:
+  - **Functional**: PASS
+  - **Final Visual Quality**: NOT YET APPROVED
+  - **Classification**: NON-BLOCKING / DEFERRED POLISH
+  - **Reason**: User confirmed gameplay flow and ZERO sequence work correctly, but current UI presentation (Objective HUD, Narrative Message, ZERO overlay) is not considered final/polished quality.
+  - **Future Phase**: Art / UI / Presentation Polish.
+- **5/5 Notification Sequencing Fix**:
+  - Validated with zero regressions observed during manual gameplay. Notification queue flush and Master Theory guard successfully prevent premature or overlapping clue notifications during ZERO contact.
+
+---
+
 ## Current Stable Phase
-Evidence Board + Deduction System
+Phase 6 — ZERO First Contact
 
 ## Next Planned Phase
-ZERO First Contact Sequence
+Phase 7 — Dialogue + Narrative Progression
 
 ## Next Phase Status
 NOT STARTED

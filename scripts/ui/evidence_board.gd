@@ -58,6 +58,9 @@ func toggle_board() -> void:
 func open_board() -> void:
 	if is_open:
 		return
+	var player = get_tree().get_first_node_in_group("player")
+	if player and "control_enabled" in player and not player.control_enabled:
+		return
 
 	# Ensure CaseLog is closed if currently open
 	var clog = get_node_or_null("../CaseLog")

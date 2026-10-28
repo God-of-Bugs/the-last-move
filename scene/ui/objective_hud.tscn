@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/objective_hud.gd" id="1_ohud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill"]
+bg_color = Color(0.06, 0.08, 0.11, 0.88)
+border_width_left = 2
+border_color = Color(0.35, 0.75, 0.90, 0.9)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="ObjectiveHUD" type="CanvasLayer"]
+layer = 12
+script = ExtResource("1_ohud")
+
+[node name="Container" type="PanelContainer" parent="."]
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 280.0
+offset_bottom = 68.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+
+[node name="MarginContainer" type="MarginContainer" parent="Container"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 6
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Container/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="TagLabel" type="Label" parent="Container/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.75, 0.90, 0.9)
+theme_override_font_sizes/font_size = 9
+text = "// CURRENT OBJECTIVE"
+
+[node name="ObjectiveLabel" type="Label" parent="Container/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.98, 1)
+theme_override_font_sizes/font_size = 12
+text = "INVESTIGATE THE CONTROL ROOM"
