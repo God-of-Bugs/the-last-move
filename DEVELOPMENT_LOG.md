@@ -5,7 +5,7 @@
 - **Language**: GDScript
 - **Genre**: Third-person narrative detective thriller / investigation / light stealth / puzzle
 - **Visual Direction**: Neo-Indian Noir (National Reserve facility at ~2:17 AM)
-- **Current Phase**: ZERO FIRST CONTACT SEQUENCE
+- **Current Phase**: DIALOGUE + NARRATIVE PROGRESSION (PHASE 7)
 
 ---
 
@@ -767,11 +767,221 @@ Master National Reserve greybox complete — awaiting user visual review.
 
 ---
 
-## Current Stable Phase
-Phase 6 — ZERO First Contact
+---
 
-## Next Planned Phase
-Phase 7 — Dialogue + Narrative Progression
+### Phase 7 — Dialogue + Narrative Progression + Prototype Voice
+- **Date**: 2026-10-29
+- **Status**: COMPLETE (IMPLEMENTED — READY FOR USER MANUAL REVIEW)
+- **Engine**: Godot 4.7.2
+- **Starting Baseline**: `cad2dae`
+- **Prototype Voice Method**:
+  - Local, offline synthesis using Windows `System.Speech` (SAPI) via PowerShell .NET assembly.
+  - Zero external downloads, zero paid APIs, zero network dependencies, 100% offline.
+  - Standard uncompressed PCM WAV files generated and automatically imported by Godot.
+- **Generated Voice Assets** (`res://assets/audio/prototype_voice/`):
+  - `facility_emergency_protocol_TEMP.wav` (Microsoft Zira, Rate -1, cold/institutional: *"Emergency power protocol active."*)
+  - `facility_primary_systems_offline_TEMP.wav` (Microsoft Zira, Rate -1, cold/institutional: *"Primary systems offline."*)
+  - `zero_welcome_aarav_TEMP.wav` (Microsoft David, Rate -2, calm/synthetic: *"Welcome, Aarav."*)
+  - `terminal_security_archive_TEMP.wav` (Microsoft Zira, Rate -1: *"Accessing security archive."*)
+  - `zero_you_found_pattern_TEMP.wav` (Microsoft David, Rate -2, deliberate/controlled: *"You found the pattern."*)
+  - `zero_keep_going_TEMP.wav` (Microsoft David, Rate -2, deliberate/controlled: *"Keep going."*)
+  - All files explicitly tagged `_TEMP.wav` for straightforward replacement during the later Audio/Polish phase.
+- **Facility Voice Integration**:
+  - Integrated into Phase 6 blackout sequence.
+  - Line 1 (*"Emergency power protocol active."*) plays during pitch blackout prior to emergency lighting activation.
+  - Line 2 (*"Primary systems offline."*) plays immediately upon crimson/amber backup power activation.
+- **ZERO Voice Integration**:
+  - Integrated into narrative overlay: *"Welcome, Aarav."* voice plays precisely as the visual text `"WELCOME, AARAV."` fades in.
+  - Integrated into Control Room terminal dialogue exchange: *"You found the pattern."* and *"Keep going."*.
+- **Dialogue Architecture**:
+  - `scripts/narrative/dialogue_manager.gd`: Autoload singleton `DialogueManager` managing sequence playback, line pacing, speaker styling, and optional voice AudioStream playback.
+  - `scene/ui/dialogue_box.tscn` / `scripts/ui/dialogue_box.gd`: Minimalist subtitle-style dialogue presentation (CanvasLayer 26) anchored at the lower screen with colored speaker identification and smooth fade transitions.
+- **Control Room Terminal Interaction**:
+  - `scripts/events/control_room_terminal.gd` attached to `TerminalInteractable` Area3D at `Vector3(0, 1.2, -20.2)` on collision layer 2.
+  - Prompt text: `[E] Investigate Terminal`.
+  - Guarded: Only active after ZERO First Contact is complete AND Control Room has been reached. Inactive before that.
+  - Exactly-once execution with player locomotion held during the exchange.
+- **Narrative Discovery & Exchange**:
+  - Physical terminal monitor updates with:
+    `SECURITY ARCHIVE`
+    `90 DAY INDEX`
+    `CORRIDOR B`
+    `02:17:00`
+  - Dialogue exchange:
+    - TERMINAL: *"ACCESSING SECURITY ARCHIVE — 90 DAY INDEX..."*
+    - TERMINAL: *"CORRIDOR B // 02:17:00 // RECURRING TIMESTAMP CONFIRMED"*
+    - AARAV: *"Ninety days..."*
+    - AARAV: *"Same corridor. Same time."*
+    - ZERO: *"You found the pattern."*
+    - AARAV: *"You wanted me to."*
+    - ZERO: *"Keep going."*
+- **Post-Dialogue Objective & Phase 8 Hook**:
+  - Restores player locomotion, sprint, camera look, and mouse capture cleanly upon dialogue completion.
+  - Objective updates to: `"INVESTIGATE THE SERVICE ACCESS"`.
+  - Doorstep hook `ServiceAccessTrigger` (Area3D) positioned at `Vector3(17.6, 1.5, 8.0)` (Main Hall to Service Corridor entry).
+  - Emits `service_access_reached` signal upon entry.
+  - NO guards, NO detection, NO crouching, NO stealth gameplay implemented.
+- **Validation & QA Results**:
+  - `scratch/test_phase7_narrative_and_voice.gd`:
+    - Test 1: Singletons & Autoloads (PASS)
+    - Test 2: Audio Assets Verification (PASS)
+    - Test 3: Hierarchy & Phase 7 Nodes (PASS)
+    - Test 4: Early Interaction Protection (PASS)
+    - Test 5: Audio-Enhanced Blackout Sequence (PASS)
+    - Test 6: Control Room Arrival & Objective (PASS)
+    - Test 7: Terminal Interaction & Dialogue Sequence (PASS)
+    - Test 8: Post-Dialogue Objective & Phase 8 Hook (PASS)
+    - Test 9: Exactly-Once Guarantee (PASS)
+  - Regression test suites:
+    - `scratch/test_full_gameplay_flow.gd`: PASS (100% full gameplay flow)
+    - `scratch/test_zero_first_contact.gd`: PASS (Phase 6 sequence regression)
+- **Manual Verification**:
+  - REQUIRED: User manual evaluation of voice volume, clarity, audio/visual pacing, and narrative tension.
+- **UI Visual Polish**:
+  - DEFERRED: Visual styling remains functional/prototype quality for future Art / UI / Presentation Polish phase.
+- **Prototype Voice Replacement**:
+  - REQUIRED DURING AUDIO/POLISH PHASE: All prototype audio files are clean standalone WAVs in `res://assets/audio/prototype_voice/` and can be swapped out transparently.
 
-## Next Phase Status
-NOT STARTED
+---
+
+### Phase 7 — Experience Pass (Cinematic ZERO Intro + Control Room Tension + Player-Controlled Dialogue)
+- **Date**: 2026-10-29
+- **Status**: WIP / IN PROGRESS (TECHNICAL IMPLEMENTATION EXISTS — REQUIRES REDESIGN, NOT EXPERIENCE APPROVED)
+- **User Playtest Findings Addressed**:
+  - *Facility Mechanical Voice*: Manually approved by user in gameplay playtest. Preserved as-is. Status: **MANUALLY APPROVED FOR CURRENT PRODUCTION**.
+  - *ZERO Prototype Voice*: Unnatural/artificial quality deemed acceptable as a prototype fitting ZERO's mysterious identity. Preserved for now. Status: **CURRENTLY ACCEPTABLE (RE-EVALUATE DURING FINAL AUDIO DIRECTION)**.
+  - *ZERO Intro Visual Presentation*: Replaced plain debug-like overlay with a restrained signal intrusion sequence. Integrates terminal override header (`// SYSTEM OVERRIDE — BROADCAST INTRUSION`), horizontal scanline signal lock sweeps, subtle text stabilization, and physical Control Room monitor wake-up. Zero strobe, zero RGB glitch spam, 100% accessible and unnerving.
+  - *Control Room Journey Dead-Zone*: Added 3 authored tension beats using existing lighting and architecture:
+    - *Beat 1 (Corridor B Entry, Z ~ 0.5)*: `OmniLight_CorridorB` exhibits subtle voltage destabilization / flicker upon entry.
+    - *Beat 2 (Midway Corridor B, Z ~ -5.0)*: Control Room monitor's green phosphor glow pulses gently ahead (`range 4.0 -> 7.0 -> 4.5`, `energy 0.8 -> 1.5 -> 0.9`), casting forward shadows down Corridor B.
+    - *Beat 3 (Control Room Entrance, Z ~ -15.3)*: Control Room dais and terminal form the luminous visual destination; objective transitions to `CONTROL ROOM REACHED // INVESTIGATE THE TERMINAL`.
+    - All beats fire exactly once; player locomotion remains completely unhindered throughout traversal.
+  - *Aarav Spoken Voice Consistency*: Generated 3 temporary prototype voice WAV files using Windows `System.Speech` SAPI:
+    - `res://assets/audio/prototype_voice/aarav_ninety_days_TEMP.wav` (*"Ninety days."*)
+    - `res://assets/audio/prototype_voice/aarav_same_corridor_same_time_TEMP.wav` (*"Same corridor. Same time."*)
+    - `res://assets/audio/prototype_voice/aarav_you_wanted_me_to_TEMP.wav` (*"You wanted me to."*)
+  - *Dialogue Pacing & Player-Controlled Advance*:
+    - Completely replaced automatic timer-based line switching with player-controlled manual advance.
+    - Each line displays, plays its voice stream, and remains on screen.
+    - Upon audio completion (or a minimum readability guard of 0.7s), a subtle `[E] CONTINUE` prompt fades in at the bottom right.
+    - Pressing `E` advances to the next line. One keypress advances exactly one line (debounce guarded).
+    - Initial `E` press used to activate the terminal is strictly prevented from skipping the first line (`can_advance` initializes to `false`).
+  - *Dialogue Writing & Terminal Data*: Preserved verbatim per specifications.
+  - *Post-Dialogue Objective & Phase 8 Hook*: `INVESTIGATE THE SERVICE ACCESS` and `ServiceAccessTrigger` preserved.
+
+---
+
+### Phase 8 — Stealth Foundation + Guard AI
+- **Date**: 2026-10-29
+- **Status**: WIP / IN PROGRESS (TECHNICAL FOUNDATION EXISTS — NOT EXPERIENCE APPROVED)
+- **Baseline Commit for this work**: `cad2dae` (Phase 6)
+- **All Phase 7 work preserved as-is (uncommitted)**
+- **Architecture**:
+  - **Guard Script**: `res://scripts/stealth/guard.gd` — `extends CharacterBody3D`
+    - State machine: `PATROL` → `SUSPICIOUS` → `ALERT` → `SEARCH` → `RETURN`
+    - FOV vision cone: `fov_half_angle_deg = 50.0°` (configurable), `vision_range = 12.0m`
+    - Peripheral proximity detection: `peripheral_range = 3.5m` (always detects regardless of FOV angle)
+    - Line-of-sight raycast via `RayCast3D` at eye height `(0, 1.65, 0)` relative to guard
+    - Detection meter: fills at `detection_rate = 0.55/s` in FOV, drains at `drain_rate = 0.30/s` out of sight
+    - Suspicious threshold: `0.25` (meter ≥ 0.25 → SUSPICIOUS); Alert at `1.0`
+    - Patrol: `PackedVector3Array`, 2 authored waypoints, loops; waypoint tolerance `1.2m`
+    - Non-combat failure: `reset_to_patrol()` — state reset to PATROL, detection_meter zeroed
+    - `_find_player()`: lazy resolution from current scene `"Player"` node
+    - `player_detected` / `player_lost` / `detection_meter_changed` / `guard_state_changed` signals
+  - **Guard Manager**: `res://scripts/stealth/guard_manager.gd` — `extends Node3D`
+    - Orchestrates guard visibility (hidden until `service_access_reached` fires)
+    - Non-combat failure flow: player frozen 1.8s, then teleported to checkpoint, guard reset
+    - Checkpoint: recorded from `StealthCheckpointTrigger` body_entered position
+    - Stealth exit: `StealthExitTrigger` body_entered → `stealth_section_completed` signal (Phase 9 hook)
+    - Objective updates: `"NAVIGATE THE SERVICE ACCESS — AVOID DETECTION"` → `"SERVICE ACCESS CLEAR — PROCEED TO SERVER WING"`
+  - **StealthHUD**: `res://scene/ui/stealth_hud.tscn` / `res://scripts/ui/stealth_hud.gd`
+    - CanvasLayer 18 (below narrative system layers)
+    - Detection bar: 200×80px bottom-left panel
+    - Color coding: UNSEEN (dim green) / SUSPICIOUS (amber) / DETECTED (red)
+    - Status label: `UNSEEN` / `SUSPICIOUS` / `DETECTED` (uppercase, color-coded)
+    - Guard state debug label (bottom-left, low opacity)
+    - Detected overlay: full-screen red pulse on detection trigger (accessible, no strobe)
+    - Success panel: centered `SERVICE ACCESS CLEAR` fade-in on stealth completion
+    - Hidden until `service_access_reached` fires from `TerminalInteractable`
+  - **Guard Scene**: `res://scene/stealth/guard.tscn` — `CharacterBody3D`
+    - Visual: CapsuleMesh body (dark grey `Color(0.22, 0.28, 0.35)`) + SphereMesh head
+    - Patrol waypoints (in `blackout_playable.tscn`): `[Vector3(17.6, 1, 4), Vector3(35.3, 1, -6)]`
+    - Entry waypoint: ServiceWing corridor `(17.6, 1, 4)` — inside service access threshold
+    - Mid waypoint: AlternateStealthRoute mid `(35.3, 1, -6)` — deepest stealth section
+    - Guard starts at `(17.6, 1, 8)` (service access doorway)
+    - `visible = false` — activated by GuardManager when `service_access_reached` fires
+  - **Triggers in `blackout_playable.tscn`**:
+    - `StealthCheckpointTrigger` (Area3D): `(17.6, 1.5, 8.0)`, shape `BoxShape3D(6×3×4)`
+    - `StealthExitTrigger` (Area3D): `(28.0, 1.5, -16.5)`, shape `BoxShape3D(8×3×4)` — overlaps `AlternateStealthRoute` exit
+- **Validation & QA Results**:
+  - `scratch/test_phase8_stealth.gd`:
+    - Test 1: Script Files Loadable (PASS)
+    - Test 2: Scene Files Loadable (PASS)
+    - Test 3: Guard Script API (PASS — all signals, properties, methods verified)
+    - Test 4: StealthHUD Scene Methods (PASS)
+    - Test 5: Playable Scene Integration (PASS — Guard, GuardManager, StealthHUD, Triggers all present)
+    - Test 6: Guard Detection Simulation (PASS — PATROL→SUSPICIOUS→ALERT→reset cycle verified)
+    - Test 7: Full Regression Singletons (PASS)
+  - Phase 6 regression (`test_zero_first_contact.gd`): ALL PASS
+  - Phase 7 regression (`test_phase7_narrative_and_voice.gd`): ALL PASS
+  - Full gameplay flow (`test_full_gameplay_flow.gd`): Investigation/Deduction/MasterTheory PASS; headless MOUSE_MODE_CAPTURED check pre-existing limitation
+- **Manual Verification Required**:
+  - REQUIRED: User manual evaluation of guard patrol movement feel, detection meter pacing, FOV cone visibility, detection failure flow (teleport to checkpoint), stealth success feel, and objective update clarity.
+- **Phase 9 Hook**: `stealth_section_completed` signal emitted from `GuardManager` when `StealthExitTrigger` body_entered. Hook ready for Phase 9 (CCTV/ServerWing reveal).
+
+---
+
+## Active Production Roadmap (16 Phases)
+
+> [!NOTE]
+> The previous 12-phase project roadmap is **HISTORICAL / SUPERSEDED**. The project's scope and quality targets have expanded to a complete commercial narrative thriller.
+
+1. **Phase 1: Foundation / Recovery** — COMPLETE (`ac7f127`)
+2. **Phase 2: National Reserve Environment** — COMPLETE (`f6dcd6e`)
+3. **Phase 3: Player + Camera + Gameplay Integration** — COMPLETE (`861d466`)
+4. **Phase 4: Investigation + Evidence System** — COMPLETE (`71880be`)
+5. **Phase 5: Evidence Board + Deduction System** — COMPLETE (`b3b09dc`)
+6. **Phase 6: ZERO First Contact Sequence** — COMPLETE (`cad2dae`)
+7. **Phase 7: Dialogue + Narrative Progression** — IN PROGRESS / WIP (requires redesign, not experience approved)
+8. **Phase 8: Stealth Foundation + Guard AI** — IN PROGRESS / WIP (technical foundation exists, not experience approved)
+9. **Phase 9: Control Room / CCTV Reveal + Mission Progression** — NOT STARTED
+10. **Phase 10: Player Experience & Interaction Pass** — NOT STARTED
+11. **Phase 11: Character Production** — NOT STARTED
+12. **Phase 12: Environment Art Production** — NOT STARTED
+13. **Phase 13: Cinematic Presentation** — NOT STARTED
+14. **Phase 14: Professional UI/UX + Audio** — NOT STARTED
+15. **Phase 15: Complete Vertical-Slice Integration & Polish** — NOT STARTED
+16. **Phase 16: QA + Optimization + Windows Release Candidate** — NOT STARTED
+
+---
+
+## Professional Quality Directive
+
+*THE LAST MOVE* is being developed as a professional indie narrative detective thriller, not merely a functional prototype.
+
+Every development phase must actively evaluate:
+- **Player Experience & Game Feel**: Kinematics, responsive controls, tactile feedback.
+- **Narrative Pacing & Mystery/Tension**: Pacing of revelations, environmental suspense, player curiosity.
+- **Audiovisual Coherence**: Unified Neo-Indian Noir palette, readable lighting hierarchy, clean soundscape.
+- **Maintainable Architecture**: Decoupled singletons, modular scene hierarchies, zero scale hacks.
+- **Performance & Stability**: 60+ FPS, zero memory leaks, graceful headless and windowed operation.
+- **Scope Discipline**: Zero premature feature creep; clean boundaries between phases.
+- **Commercial Presentation Quality**: Refined typography, accessibility-conscious effects, immersion.
+
+Technical PASS alone does NOT mean experience approval. Subjective gameplay feel requires manual user playtest approval.
+
+---
+
+## Current Status
+- **Status**: WIP SAFETY CHECKPOINT — NOT EXPERIENCE APPROVED
+- **Current Baseline Commit**: `cad2dae` (Phase 6 Git Checkpoint)
+- **Status Details**:
+  - Phase 7 experience still requires redesign
+  - ZERO introduction is not user-approved
+  - Current Control Room journey is not user-approved
+  - Investigation discovery still requires redesign
+  - Phase 8 stealth foundation exists technically but is not user-approved
+  - National Reserve V2 redesign is still pending
+  - Phase 9 has NOT started
+- **Next Planned Phase**: Complete National Reserve V2 redesign (Phase 7 experience overhaul + Phase 8 spatial integration)
+- **Phase 9 Status**: NOT STARTED

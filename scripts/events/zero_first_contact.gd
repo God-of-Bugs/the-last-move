@@ -18,9 +18,14 @@ enum SequenceState {
 	COMPLETE
 }
 
+const AUDIO_FACILITY_PROTOCOL := "res://assets/audio/prototype_voice/facility_emergency_protocol_TEMP.wav"
+const AUDIO_FACILITY_OFFLINE := "res://assets/audio/prototype_voice/facility_primary_systems_offline_TEMP.wav"
+
 var current_state: SequenceState = SequenceState.IDLE
 var has_triggered: bool = false
 var control_room_logged: bool = false
+var tension_beat1_logged: bool = false
+var tension_beat2_logged: bool = false
 
 var original_directional_energy: float = 1.0
 var original_ambient_energy: float = 1.0
@@ -32,6 +37,11 @@ var narrative_ui: CanvasLayer = null
 var emergency_lights: Node3D = null
 var monitor_label: Label3D = null
 var control_trigger: Area3D = null
+var tension_trigger1: Area3D = null
+var tension_trigger2: Area3D = null
+var corridor_light: OmniLight3D = null
+var monitor_glow: OmniLight3D = null
+var facility_voice_player: AudioStreamPlayer = null
 
 var sequence_tween: Tween = null
 
@@ -51,6 +61,14 @@ func _resolve_scene_nodes() -> void:
 	emergency_lights = root_playable.get_node_or_null("EmergencyLights") as Node3D
 	control_trigger = root_playable.get_node_or_null("ControlRoomTrigger") as Area3D
 	monitor_label = root_playable.get_node_or_null("ZeroMonitor/Label3D") as Label3D
+	facility_voice_player = root_playable.get_node_or_null("Audio/FacilityVoicePlayer") as AudioStreamPlayer
+	tension_trigger1 = root_playable.get_node_or_null("TensionBeat1Trigger") as Area3D
+	tension_trigger2 = root_playable.get_node_or_null("TensionBeat2Trigger") as Area3D
+	if emergency_lights:
+		corridor_light = emergency_lights.get_node_or_null("OmniLight_CorridorB") as OmniLight3D
+	var zero_mon = root_playable.get_node_or_null("ZeroMonitor")
+	if zero_mon:
+		monitor_glow = zero_mon.get_node_or_null("OmniLight3D") as OmniLight3D
 
 	var env_node := root_playable.get_node_or_null("Environment")
 	if env_node:
@@ -71,6 +89,12 @@ func _connect_signals() -> void:
 
 	if control_trigger:
 		control_trigger.body_entered.connect(_on_control_room_entered)
+
+	if tension_trigger1:
+		tension_trigger1.body_entered.connect(_on_tension_beat1_entered)
+
+	if tension_trigger2:
+		tension_trigger2.body_entered.connect(_on_tension_beat2_entered)
 
 
 func _on_master_deduction_completed() -> void:
@@ -117,6 +141,8 @@ func _execute_lighting_disturbance() -> void:
 		notif.clear_queue()
 
 	# Temporarily lock player control for clarity (target 3-5 seconds total)
+	if facility_voice_player and facility_voice_player.playing:
+		facility_voice_player.stop()
 	if player and player.has_method("set_player_control_enabled"):
 		player.set_player_control_enabled(false)
 
@@ -156,8 +182,14 @@ func _execute_blackout() -> void:
 		sequence_tween.kill()
 
 	sequence_tween = create_tween()
-	# Tension hold in darkness (1.2s)
-	sequence_tween.tween_interval(1.2)
+	# Brief silence in pitch darkness (0.6s)
+	sequence_tween.tween_interval(0.6)
+	# Play facility voice: "Emergency power protocol active."
+	sequence_tween.tween_callback(func():
+		_play_facility_voice(AUDIO_FACILITY_PROTOCOL)
+	)
+	# Hold for announcement duration (~3.2s)
+	sequence_tween.tween_interval(3.2)
 	sequence_tween.tween_callback(_activate_emergency_lighting)
 
 
@@ -181,9 +213,25 @@ func _activate_emergency_lighting() -> void:
 		sequence_tween.kill()
 
 	sequence_tween = create_tween()
-	# Beat before broadcast (0.6s)
-	sequence_tween.tween_interval(0.6)
+	# Facility voice line 2: "Primary systems offline."
+	sequence_tween.tween_callback(func():
+		_play_facility_voice(AUDIO_FACILITY_OFFLINE)
+	)
+	# Wait for line (~2.8s) + short tension beat (0.8s)
+	sequence_tween.tween_interval(3.6)
 	sequence_tween.tween_callback(_show_narrative_message)
+
+
+func _play_facility_voice(path: String) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	if not facility_voice_player:
+		facility_voice_player = AudioStreamPlayer.new()
+		facility_voice_player.name = "FacilityVoicePlayer"
+		facility_voice_player.bus = "Master"
+		add_child(facility_voice_player)
+	facility_voice_player.stream = load(path)
+	facility_voice_player.play()
 
 
 func _show_narrative_message() -> void:
@@ -200,6 +248,8 @@ func _on_narrative_sequence_complete() -> void:
 	current_state = SequenceState.COMPLETE
 
 	# 1. Restore player locomotion and camera
+	if facility_voice_player and facility_voice_player.playing:
+		facility_voice_player.stop()
 	if player and player.has_method("set_player_control_enabled"):
 		player.set_player_control_enabled(true)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -224,10 +274,38 @@ func _on_control_room_entered(body: Node3D) -> void:
 			om.set_objective("CONTROL ROOM REACHED // INVESTIGATE THE TERMINAL")
 
 
+func _on_tension_beat1_entered(body: Node3D) -> void:
+	if body != player or tension_beat1_logged:
+		return
+	if current_state == SequenceState.COMPLETE:
+		tension_beat1_logged = true
+		if corridor_light:
+			var tw = create_tween()
+			tw.tween_property(corridor_light, "light_energy", 0.3, 0.1)
+			tw.tween_property(corridor_light, "light_energy", 0.9, 0.1)
+			tw.tween_property(corridor_light, "light_energy", 0.4, 0.1)
+			tw.tween_property(corridor_light, "light_energy", 1.1, 0.15)
+
+
+func _on_tension_beat2_entered(body: Node3D) -> void:
+	if body != player or tension_beat2_logged:
+		return
+	if current_state == SequenceState.COMPLETE:
+		tension_beat2_logged = true
+		if monitor_glow:
+			var tw = create_tween()
+			tw.tween_property(monitor_glow, "omni_range", 7.0, 0.4).set_trans(Tween.TRANS_QUAD)
+			tw.parallel().tween_property(monitor_glow, "light_energy", 1.5, 0.4).set_trans(Tween.TRANS_QUAD)
+			tw.tween_property(monitor_glow, "omni_range", 4.5, 0.5).set_trans(Tween.TRANS_QUAD)
+			tw.parallel().tween_property(monitor_glow, "light_energy", 0.9, 0.5).set_trans(Tween.TRANS_QUAD)
+
+
 func reset_state() -> void:
 	current_state = SequenceState.IDLE
 	has_triggered = false
 	control_room_logged = false
+	tension_beat1_logged = false
+	tension_beat2_logged = false
 	if dir_light:
 		dir_light.light_energy = original_directional_energy
 	if world_env and world_env.environment:
@@ -241,5 +319,7 @@ func reset_state() -> void:
 			var monitor_light = mon_parent.get_node_or_null("OmniLight3D") as OmniLight3D
 			if monitor_light:
 				monitor_light.visible = false
+	if facility_voice_player and facility_voice_player.playing:
+		facility_voice_player.stop()
 	if player and player.has_method("set_player_control_enabled"):
 		player.set_player_control_enabled(true)

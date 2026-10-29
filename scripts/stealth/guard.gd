@@ -1,0 +1,319 @@
+## Guard AI — Phase 8 Stealth Foundation
+## Single security guard with state machine, FOV line-of-sight detection,
+## gradual detection meter, and non-combat failure (checkpoint reset).
+extends CharacterBody3D
+
+signal detection_meter_changed(value: float)
+signal player_detected()
+signal player_lost()
+signal guard_state_changed(new_state: String)
+signal patrol_reached_waypoint(index: int)
+
+# ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum GuardState {
+	PATROL,
+	SUSPICIOUS,
+	ALERT,
+	SEARCH,
+	RETURN
+}
+
+# ─── Exports ─────────────────────────────────────────────────────────────────
+
+@export var walk_speed: float = 2.5
+@export var alert_speed: float = 4.8
+@export var patrol_waypoints: PackedVector3Array = []
+
+## Field-of-view angle in degrees (half-angle; total cone = 2× this).
+@export var fov_half_angle_deg: float = 50.0
+## Detection range when player is inside FOV.
+@export var vision_range: float = 12.0
+## Peripheral (outside FOV) hearing/peripheral range — much shorter.
+@export var peripheral_range: float = 3.5
+
+## Detection fills at this rate per second when player is inside FOV + range.
+@export var detection_rate: float = 0.55
+## Detection drains at this rate per second when player is out of sight.
+@export var drain_rate: float = 0.30
+## Suspicious state activates above this threshold.
+@export var suspicious_threshold: float = 0.25
+## Alert triggers at 1.0.
+
+## How long (seconds) the guard searches after losing detection.
+@export var search_duration: float = 6.0
+## Rotation speed toward waypoint / target (rad/s).
+@export var rotation_speed: float = 3.0
+
+## Waypoint arrival tolerance.
+@export var waypoint_tolerance: float = 1.2
+
+# ─── State ───────────────────────────────────────────────────────────────────
+
+var current_state: GuardState = GuardState.PATROL
+var detection_meter: float = 0.0
+var current_waypoint_index: int = 0
+var search_timer: float = 0.0
+var last_known_player_pos: Vector3 = Vector3.ZERO
+var player_ref: CharacterBody3D = null
+
+# Internal
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
+var _raycast: RayCast3D = null
+var _vision_origin: Node3D = null
+
+# ─── Ready ───────────────────────────────────────────────────────────────────
+
+func _ready() -> void:
+	_setup_vision_raycast()
+	_resolve_player()
+	_set_state(GuardState.PATROL)
+
+
+func _setup_vision_raycast() -> void:
+	# Vision origin sits at ~eye height (1.65m above guard feet)
+	_vision_origin = Node3D.new()
+	_vision_origin.name = "VisionOrigin"
+	_vision_origin.position = Vector3(0.0, 1.65, 0.0)
+	add_child(_vision_origin)
+
+	_raycast = RayCast3D.new()
+	_raycast.name = "VisionRayCast"
+	_raycast.enabled = true
+	_raycast.collision_mask = 1  # Default world geometry only (layer 1)
+	_raycast.exclude_parent = true
+	_vision_origin.add_child(_raycast)
+
+
+func _resolve_player() -> void:
+	# Resolved lazily on first update if not set externally.
+	pass
+
+# ─── Physics Process ─────────────────────────────────────────────────────────
+
+func _physics_process(delta: float) -> void:
+	_apply_gravity(delta)
+
+	# Lazy player resolution
+	if player_ref == null:
+		player_ref = _find_player()
+
+	match current_state:
+		GuardState.PATROL:
+			_process_patrol(delta)
+		GuardState.SUSPICIOUS:
+			_process_suspicious(delta)
+		GuardState.ALERT:
+			_process_alert(delta)
+		GuardState.SEARCH:
+			_process_search(delta)
+		GuardState.RETURN:
+			_process_return(delta)
+
+	_update_detection(delta)
+
+	move_and_slide()
+
+
+func _apply_gravity(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= _gravity * delta
+	else:
+		velocity.y = 0.0
+
+# ─── State Processors ────────────────────────────────────────────────────────
+
+func _process_patrol(delta: float) -> void:
+	if patrol_waypoints.is_empty():
+		velocity.x = 0.0
+		velocity.z = 0.0
+		return
+
+	var target := patrol_waypoints[current_waypoint_index]
+	_move_toward(target, walk_speed, delta)
+
+	var flat_dist := Vector2(position.x - target.x, position.z - target.z).length()
+	if flat_dist <= waypoint_tolerance:
+		current_waypoint_index = (current_waypoint_index + 1) % patrol_waypoints.size()
+		patrol_reached_waypoint.emit(current_waypoint_index)
+
+
+func _process_suspicious(delta: float) -> void:
+	# Guard slows and faces toward last known direction.
+	if player_ref:
+		var dir_to_player := (player_ref.global_position - global_position).normalized()
+		_rotate_toward_dir(dir_to_player, delta)
+	# Locomotion paused during suspicious — guard stays in place.
+	velocity.x = 0.0
+	velocity.z = 0.0
+
+
+func _process_alert(delta: float) -> void:
+	# Guard charges toward last known player position.
+	if last_known_player_pos != Vector3.ZERO:
+		_move_toward(last_known_player_pos, alert_speed, delta)
+	else:
+		velocity.x = 0.0
+		velocity.z = 0.0
+
+
+func _process_search(delta: float) -> void:
+	# Guard moves toward last known position and waits.
+	search_timer -= delta
+	if last_known_player_pos != Vector3.ZERO:
+		_move_toward(last_known_player_pos, walk_speed, delta)
+
+	if search_timer <= 0.0:
+		_set_state(GuardState.RETURN)
+
+
+func _process_return(delta: float) -> void:
+	if patrol_waypoints.is_empty():
+		_set_state(GuardState.PATROL)
+		return
+
+	var target := patrol_waypoints[current_waypoint_index]
+	_move_toward(target, walk_speed, delta)
+
+	var flat_dist := Vector2(position.x - target.x, position.z - target.z).length()
+	if flat_dist <= waypoint_tolerance:
+		_set_state(GuardState.PATROL)
+
+# ─── Detection Logic ─────────────────────────────────────────────────────────
+
+func _update_detection(delta: float) -> void:
+	if player_ref == null:
+		return
+
+	var can_see := _can_see_player()
+
+	if can_see:
+		last_known_player_pos = player_ref.global_position
+		detection_meter = min(detection_meter + detection_rate * delta, 1.0)
+	else:
+		detection_meter = max(detection_meter - drain_rate * delta, 0.0)
+
+	detection_meter_changed.emit(detection_meter)
+	_evaluate_detection_state(can_see)
+
+
+func _can_see_player() -> bool:
+	if player_ref == null:
+		return false
+
+	# ── Distance check ──
+	var dist := global_position.distance_to(player_ref.global_position)
+
+	# ── Peripheral / proximity: always see very close player ──
+	if dist <= peripheral_range:
+		return true
+
+	if dist > vision_range:
+		return false
+
+	# ── FOV angle check ──
+	var dir_to_player := (player_ref.global_position - global_position).normalized()
+	var guard_forward := -global_transform.basis.z  # Godot: forward = -Z
+	var angle_deg := rad_to_deg(guard_forward.angle_to(dir_to_player))
+
+	if angle_deg > fov_half_angle_deg:
+		return false
+
+	# ── Line-of-sight raycast ──
+	if _raycast == null:
+		return false
+
+	var target_head := player_ref.global_position + Vector3(0.0, 1.2, 0.0)
+	var local_target := _vision_origin.to_local(target_head)
+	_raycast.target_position = local_target
+
+	_raycast.force_raycast_update()
+	if _raycast.is_colliding():
+		var collider := _raycast.get_collider()
+		# If the raycast hits the player (or player's child) — clear LOS
+		if collider == player_ref or (collider and collider.get_parent() == player_ref):
+			return true
+		# Otherwise an obstacle is blocking LOS
+		return false
+
+	# No collision = direct line-of-sight clear
+	return true
+
+
+func _evaluate_detection_state(can_see: bool) -> void:
+	match current_state:
+		GuardState.PATROL:
+			if detection_meter >= 1.0:
+				_trigger_alert()
+			elif detection_meter >= suspicious_threshold:
+				_set_state(GuardState.SUSPICIOUS)
+		GuardState.SUSPICIOUS:
+			if detection_meter >= 1.0:
+				_trigger_alert()
+			elif detection_meter <= 0.0 and not can_see:
+				# Lost interest → resume patrol
+				_set_state(GuardState.PATROL)
+		GuardState.ALERT:
+			if detection_meter <= 0.0 and not can_see:
+				search_timer = search_duration
+				_set_state(GuardState.SEARCH)
+		GuardState.SEARCH:
+			if detection_meter >= suspicious_threshold:
+				_trigger_alert()
+		GuardState.RETURN:
+			if detection_meter >= suspicious_threshold:
+				_set_state(GuardState.SUSPICIOUS)
+
+# ─── State Transitions ───────────────────────────────────────────────────────
+
+func _set_state(new_state: GuardState) -> void:
+	current_state = new_state
+	var state_name: String = GuardState.keys()[new_state] as String
+	guard_state_changed.emit(state_name)
+
+
+func _trigger_alert() -> void:
+	if current_state == GuardState.ALERT:
+		return
+	_set_state(GuardState.ALERT)
+	player_detected.emit()
+
+# ─── Movement Helpers ────────────────────────────────────────────────────────
+
+func _move_toward(target: Vector3, speed: float, delta: float) -> void:
+	var flat_target := Vector3(target.x, global_position.y, target.z)
+	var dir := (flat_target - global_position).normalized()
+	_rotate_toward_dir(dir, delta)
+	velocity.x = dir.x * speed
+	velocity.z = dir.z * speed
+
+
+func _rotate_toward_dir(dir: Vector3, delta: float) -> void:
+	if dir.length_squared() < 0.001:
+		return
+	var flat_dir := Vector3(dir.x, 0.0, dir.z).normalized()
+	if flat_dir.length_squared() < 0.001:
+		return
+	var target_basis := Basis.looking_at(flat_dir, Vector3.UP)
+	global_transform.basis = global_transform.basis.slerp(target_basis, rotation_speed * delta)
+
+# ─── External API ────────────────────────────────────────────────────────────
+
+## Called by GuardManager when the player reaches the stealth checkpoint reset trigger.
+func reset_to_patrol() -> void:
+	current_state = GuardState.PATROL
+	detection_meter = 0.0
+	search_timer = 0.0
+	last_known_player_pos = Vector3.ZERO
+	current_waypoint_index = 0
+	detection_meter_changed.emit(0.0)
+	guard_state_changed.emit("PATROL")
+	player_lost.emit()
+
+
+func _find_player() -> CharacterBody3D:
+	var root := get_tree().current_scene
+	if root == null:
+		return null
+	# blackout_playable.tscn has Player as a direct child
+	return root.get_node_or_null("Player") as CharacterBody3D

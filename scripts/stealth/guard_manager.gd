@@ -1,0 +1,150 @@
+## GuardManager — Phase 8 Stealth Foundation
+## Orchestrates guard state changes, checkpoint reset, stealth HUD updates,
+## and the stealth_section_completed hook for Phase 9.
+extends Node3D
+
+signal stealth_section_completed()
+signal player_reset_to_checkpoint()
+
+@export var checkpoint_reset_position: Vector3 = Vector3(17.6, 1.0, 8.0)
+
+var _guard: CharacterBody3D = null
+var _stealth_hud: CanvasLayer = null
+var _player: CharacterBody3D = null
+var _objective_manager = null
+
+var _stealth_complete: bool = false
+var _checkpoint_active: bool = false
+
+
+func _ready() -> void:
+	_resolve_references()
+	_connect_signals()
+
+
+func _resolve_references() -> void:
+	var root_playable := get_parent()
+	if not root_playable:
+		return
+
+	_player = root_playable.get_node_or_null("Player") as CharacterBody3D
+	_guard = root_playable.get_node_or_null("Guard") as CharacterBody3D
+	_stealth_hud = root_playable.get_node_or_null("UI/StealthHUD") as CanvasLayer
+	_objective_manager = preload("res://scripts/narrative/objective_manager.gd").instance
+
+
+func _connect_signals() -> void:
+	if _guard:
+		_guard.detection_meter_changed.connect(_on_detection_meter_changed)
+		_guard.player_detected.connect(_on_player_detected)
+		_guard.player_lost.connect(_on_player_lost)
+		_guard.guard_state_changed.connect(_on_guard_state_changed)
+
+	# Connect service_access_reached from ControlRoomTerminal
+	var root_playable := get_parent()
+	if root_playable:
+		var terminal := root_playable.get_node_or_null("TerminalInteractable")
+		if terminal and terminal.has_signal("service_access_reached"):
+			terminal.service_access_reached.connect(_on_service_access_reached)
+
+	# Checkpoint entry trigger
+	var checkpoint_trigger := root_playable.get_node_or_null("StealthCheckpointTrigger") if root_playable else null
+	if checkpoint_trigger:
+		checkpoint_trigger.body_entered.connect(_on_checkpoint_trigger_entered)
+
+	# Stealth exit trigger
+	var exit_trigger := root_playable.get_node_or_null("StealthExitTrigger") if root_playable else null
+	if exit_trigger:
+		exit_trigger.body_entered.connect(_on_stealth_exit_entered)
+
+
+# ─── Signal Handlers ─────────────────────────────────────────────────────────
+
+func _on_detection_meter_changed(value: float) -> void:
+	if _stealth_hud and _stealth_hud.has_method("set_detection_value"):
+		_stealth_hud.set_detection_value(value)
+
+
+func _on_player_detected() -> void:
+	if _stealth_complete:
+		return
+	# Trigger non-combat failure: freeze player briefly, then reset to checkpoint
+	if _player and _player.has_method("set_player_control_enabled"):
+		_player.set_player_control_enabled(false)
+
+	if _stealth_hud and _stealth_hud.has_method("show_detected"):
+		_stealth_hud.show_detected()
+
+	# 1.8s delay then reset
+	var t := get_tree().create_timer(1.8)
+	t.timeout.connect(_reset_player_to_checkpoint)
+
+
+func _on_player_lost() -> void:
+	if _stealth_hud and _stealth_hud.has_method("hide_detected"):
+		_stealth_hud.hide_detected()
+
+
+func _on_guard_state_changed(state_name: String) -> void:
+	if _stealth_hud and _stealth_hud.has_method("set_guard_state_label"):
+		_stealth_hud.set_guard_state_label(state_name)
+
+
+func _on_service_access_reached() -> void:
+	# Guard becomes active only after the player enters the service access area.
+	if _guard:
+		_guard.visible = true
+		if _guard.has_method("reset_to_patrol"):
+			_guard.reset_to_patrol()
+	_checkpoint_active = true
+	if _stealth_hud:
+		_stealth_hud.visible = true
+	if _objective_manager:
+		_objective_manager.set_objective("NAVIGATE THE SERVICE ACCESS — AVOID DETECTION")
+
+
+func _on_checkpoint_trigger_entered(body: Node3D) -> void:
+	if body != _player:
+		return
+	# Record checkpoint — on next reset, player returns here.
+	checkpoint_reset_position = _player.global_position
+
+
+func _on_stealth_exit_entered(body: Node3D) -> void:
+	if body != _player or _stealth_complete:
+		return
+	_stealth_complete = true
+
+	if _stealth_hud and _stealth_hud.has_method("show_stealth_success"):
+		_stealth_hud.show_stealth_success()
+
+	# Objective update
+	if _objective_manager:
+		_objective_manager.set_objective("SERVICE ACCESS CLEAR — PROCEED TO SERVER WING")
+
+	stealth_section_completed.emit()
+
+
+# ─── Reset ───────────────────────────────────────────────────────────────────
+
+func _reset_player_to_checkpoint() -> void:
+	if not _player:
+		return
+
+	# Teleport player to checkpoint
+	_player.global_position = checkpoint_reset_position
+	_player.velocity = Vector3.ZERO
+
+	# Reset guard
+	if _guard and _guard.has_method("reset_to_patrol"):
+		_guard.reset_to_patrol()
+
+	# Restore player control
+	if _player.has_method("set_player_control_enabled"):
+		_player.set_player_control_enabled(true)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	if _stealth_hud and _stealth_hud.has_method("hide_detected"):
+		_stealth_hud.hide_detected()
+
+	player_reset_to_checkpoint.emit()

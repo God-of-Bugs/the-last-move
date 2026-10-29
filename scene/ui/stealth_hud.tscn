@@ -1,0 +1,123 @@
+[gd_scene format=3 uid="uid://stealth_hud_p8"]
+
+[ext_resource type="Script" path="res://scripts/ui/stealth_hud.gd" id="1_hud_scr"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel_bg"]
+bg_color = Color(0.05, 0.05, 0.06, 0.72)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.12, 0.12, 0.14, 0.9)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
+bg_color = Color(0.25, 0.9, 0.45, 1.0)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_detected"]
+bg_color = Color(0.9, 0.08, 0.05, 0.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_success_bg"]
+bg_color = Color(0.04, 0.08, 0.05, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 20.0
+content_margin_right = 20.0
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+
+[node name="StealthHUD" type="CanvasLayer"]
+layer = 18
+script = ExtResource("1_hud_scr")
+
+[node name="DetectionPanel" type="Panel" parent="."]
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -100.0
+offset_right = 220.0
+offset_bottom = -20.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel_bg")
+
+[node name="StatusLabel" type="Label" parent="DetectionPanel"]
+anchor_right = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = 30.0
+text = "UNSEEN"
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.25, 0.9, 0.45, 1)
+uppercase = true
+
+[node name="DetectionBar" type="ProgressBar" parent="DetectionPanel"]
+anchor_right = 1.0
+offset_left = 10.0
+offset_top = 38.0
+offset_right = -10.0
+offset_bottom = 54.0
+max_value = 100.0
+value = 0.0
+show_percentage = false
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
+
+[node name="GuardStateLabel" type="Label" parent="."]
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -120.0
+offset_right = 220.0
+offset_bottom = -102.0
+text = "PATROL"
+theme_override_font_sizes/font_size = 9
+theme_override_colors/font_color = Color(0.4, 0.4, 0.5, 0.6)
+uppercase = true
+
+[node name="DetectedOverlay" type="Panel" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+visible = false
+theme_override_styles/panel = SubResource("StyleBoxFlat_detected")
+mouse_filter = 2
+
+[node name="SuccessPanel" type="Panel" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -40.0
+offset_right = 160.0
+offset_bottom = 40.0
+visible = false
+theme_override_styles/panel = SubResource("StyleBoxFlat_success_bg")
+
+[node name="SuccessLabel" type="Label" parent="SuccessPanel"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+text = "SERVICE ACCESS CLEAR"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.25, 0.9, 0.45, 1.0)
+uppercase = true

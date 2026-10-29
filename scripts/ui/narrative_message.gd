@@ -2,25 +2,41 @@ extends CanvasLayer
 
 signal message_sequence_finished()
 
+const AUDIO_ZERO_WELCOME := "res://assets/audio/prototype_voice/zero_welcome_aarav_TEMP.wav"
+
 @onready var backdrop: ColorRect = $Backdrop
+@onready var header_label: Label = $Backdrop/HeaderLabel
 @onready var zero_glyph: Label = $Backdrop/CenterContainer/VBoxContainer/ZeroGlyph
 @onready var message_label: Label = $Backdrop/CenterContainer/VBoxContainer/MessageLabel
+@onready var scanline_bar: ColorRect = $Backdrop/ScanlineBar
 
 var current_tween: Tween = null
+var voice_player: AudioStreamPlayer = null
 
 
 func _ready() -> void:
 	visible = false
 	backdrop.modulate.a = 0.0
+	header_label.modulate.a = 0.0
 	zero_glyph.modulate.a = 0.0
 	message_label.modulate.a = 0.0
+	scanline_bar.modulate.a = 0.0
+
+	voice_player = AudioStreamPlayer.new()
+	voice_player.name = "ZeroWelcomeVoicePlayer"
+	voice_player.bus = "Master"
+	add_child(voice_player)
 
 
 func display_zero_sequence(completion_callback: Callable = Callable()) -> void:
 	visible = true
 	backdrop.modulate.a = 0.0
+	header_label.modulate.a = 0.0
 	zero_glyph.modulate.a = 0.0
 	message_label.modulate.a = 0.0
+	scanline_bar.modulate.a = 0.0
+	scanline_bar.position.y = -10.0
+
 	zero_glyph.text = "0"
 	message_label.text = "WELCOME, AARAV."
 
@@ -28,24 +44,46 @@ func display_zero_sequence(completion_callback: Callable = Callable()) -> void:
 		current_tween.kill()
 
 	current_tween = create_tween()
-	
-	# 1. Fade in backdrop & large '0' (0.6s)
-	current_tween.parallel().tween_property(backdrop, "modulate:a", 1.0, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	current_tween.parallel().tween_property(zero_glyph, "modulate:a", 1.0, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
-	# 2. Tension hold on '0' (1.4s)
+	# 1. Subtle signal acquisition: backdrop fades in dimly (0.5s)
+	current_tween.parallel().tween_property(backdrop, "modulate:a", 1.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	current_tween.parallel().tween_property(header_label, "modulate:a", 0.7, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+	# 2. First scanline interference pass across screen (0.4s)
+	current_tween.parallel().tween_property(scanline_bar, "modulate:a", 0.6, 0.1)
+	current_tween.parallel().tween_property(scanline_bar, "position:y", 650.0, 0.4).set_trans(Tween.TRANS_LINEAR)
+
+	# 3. Isolated '0' emerges with subtle signal jitter (0.3s)
+	current_tween.tween_property(scanline_bar, "modulate:a", 0.0, 0.1)
+	current_tween.parallel().tween_property(zero_glyph, "modulate:a", 1.0, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+	# 4. Tension hold on '0' (1.4s)
 	current_tween.tween_interval(1.4)
 
-	# 3. Fade in "WELCOME, AARAV." (0.5s)
-	current_tween.tween_property(message_label, "modulate:a", 1.0, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# 5. Second subtle scanline pass as "WELCOME, AARAV." locks on (0.35s)
+	current_tween.tween_callback(func():
+		scanline_bar.position.y = 0.0
+	)
+	current_tween.parallel().tween_property(scanline_bar, "modulate:a", 0.4, 0.1)
+	current_tween.parallel().tween_property(scanline_bar, "position:y", 650.0, 0.35).set_trans(Tween.TRANS_LINEAR)
+	current_tween.parallel().tween_property(message_label, "modulate:a", 1.0, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
-	# 4. Silence hold on complete message (2.0s)
-	current_tween.tween_interval(2.0)
+	# 6. Trigger ZERO voice precisely as text settles
+	current_tween.tween_callback(func():
+		scanline_bar.modulate.a = 0.0
+		if voice_player and ResourceLoader.exists(AUDIO_ZERO_WELCOME):
+			voice_player.stream = load(AUDIO_ZERO_WELCOME)
+			voice_player.play()
+	)
 
-	# 5. Fade out entire overlay (0.7s)
-	current_tween.tween_property(backdrop, "modulate:a", 0.0, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# 7. Post-voice tension hold in silence (2.8s voice + 0.8s silence = 3.6s)
+	current_tween.tween_interval(3.6)
 
-	# 6. Complete
+	# 8. Controlled fade out as signal clears (0.6s)
+	current_tween.parallel().tween_property(backdrop, "modulate:a", 0.0, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	current_tween.parallel().tween_property(header_label, "modulate:a", 0.0, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+	# 9. Complete
 	current_tween.tween_callback(func():
 		visible = false
 		message_sequence_finished.emit()
