@@ -128,9 +128,11 @@ func _update_interactable() -> void:
 	var best := INF
 	for a in interact_area.get_overlapping_areas():
 		if a is Interactable:
-			var d := global_position.distance_to(a.global_position)
-			if d < best:
-				best = d
-				closest = a as Interactable
+			var candidate := a as Interactable
+			if not candidate.prompt_text.is_empty():
+				var d := global_position.distance_to(a.global_position)
+				if d < best:
+					best = d
+					closest = candidate
 	current_interactable = closest
-	prompt_label.text = ("[E] " + closest.prompt_text) if closest else ""
+	prompt_label.text = ("[E] " + closest.prompt_text) if (closest and not closest.prompt_text.is_empty()) else ""

@@ -6,21 +6,59 @@
 radius = 0.35
 height = 1.8
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_guard"]
-radius = 0.35
-height = 1.8
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guard_uniform"]
+albedo_color = Color(0.14, 0.18, 0.24, 1)
+roughness = 0.75
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guard_body"]
-albedo_color = Color(0.22, 0.28, 0.35, 1)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guard_vest"]
+albedo_color = Color(0.22, 0.26, 0.3, 1)
 roughness = 0.85
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guard_head"]
-albedo_color = Color(0.78, 0.65, 0.55, 1)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guard_stripe"]
+albedo_color = Color(0.85, 0.65, 0.15, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guard_skin"]
+albedo_color = Color(0.72, 0.58, 0.48, 1)
 roughness = 0.9
 
-[sub_resource type="SphereMesh" id="SphereMesh_head"]
-radius = 0.2
-height = 0.4
+[sub_resource type="BoxMesh" id="BoxMesh_guard_torso"]
+material = SubResource("StandardMaterial3D_guard_uniform")
+size = Vector3(0.42, 0.5, 0.26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_guard_vest"]
+material = SubResource("StandardMaterial3D_guard_vest")
+size = Vector3(0.46, 0.36, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_guard_stripe"]
+material = SubResource("StandardMaterial3D_guard_stripe")
+size = Vector3(0.48, 0.06, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_guard_head"]
+material = SubResource("StandardMaterial3D_guard_skin")
+size = Vector3(0.2, 0.22, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_guard_cap"]
+material = SubResource("StandardMaterial3D_guard_vest")
+size = Vector3(0.24, 0.08, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_guard_arm"]
+material = SubResource("StandardMaterial3D_guard_uniform")
+size = Vector3(0.12, 0.55, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_guard_leg"]
+material = SubResource("StandardMaterial3D_guard_uniform")
+size = Vector3(0.16, 0.75, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_guard_boot"]
+material = SubResource("StandardMaterial3D_guard_vest")
+size = Vector3(0.16, 0.12, 0.24)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_torch"]
+material = SubResource("StandardMaterial3D_guard_vest")
+top_radius = 0.04
+bottom_radius = 0.05
+height = 0.2
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fov_debug"]
 albedo_color = Color(0.95, 0.75, 0.1, 0.18)
@@ -43,18 +81,66 @@ script = ExtResource("1_guard_scr")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_guard")
 
-[node name="BodyMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("CapsuleMesh_guard")
-surface_material_override/0 = SubResource("StandardMaterial3D_guard_body")
+[node name="Model" type="Node3D" parent="."]
 
-[node name="HeadMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
-mesh = SubResource("SphereMesh_head")
-surface_material_override/0 = SubResource("StandardMaterial3D_guard_head")
+[node name="Torso" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("BoxMesh_guard_torso")
+
+[node name="Vest" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 0)
+mesh = SubResource("BoxMesh_guard_vest")
+
+[node name="HighVisStripe" type="MeshInstance3D" parent="Model/Vest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("BoxMesh_guard_stripe")
+
+[node name="Head" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+mesh = SubResource("BoxMesh_guard_head")
+
+[node name="Cap" type="MeshInstance3D" parent="Model/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.04)
+mesh = SubResource("BoxMesh_guard_cap")
+
+[node name="LeftArm" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.05, 0)
+mesh = SubResource("BoxMesh_guard_arm")
+
+[node name="RightArm" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.05, -0.1)
+mesh = SubResource("BoxMesh_guard_arm")
+
+[node name="FlashlightCasing" type="MeshInstance3D" parent="Model/RightArm"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -0.28, -0.1)
+mesh = SubResource("CylinderMesh_torch")
+
+[node name="Flashlight" type="SpotLight3D" parent="Model/RightArm/FlashlightCasing"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.1, 0)
+light_color = Color(1, 0.96, 0.85, 1)
+light_energy = 2.5
+shadow_enabled = true
+spot_range = 14.0
+spot_angle = 32.0
+
+[node name="LeftLeg" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0.42, 0)
+mesh = SubResource("BoxMesh_guard_leg")
+
+[node name="LeftBoot" type="MeshInstance3D" parent="Model/LeftLeg"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, -0.04)
+mesh = SubResource("BoxMesh_guard_boot")
+
+[node name="RightLeg" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.42, 0)
+mesh = SubResource("BoxMesh_guard_leg")
+
+[node name="RightBoot" type="MeshInstance3D" parent="Model/RightLeg"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, -0.04)
+mesh = SubResource("BoxMesh_guard_boot")
 
 [node name="VisionOrigin" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 
 [node name="VisionRayCast" type="RayCast3D" parent="VisionOrigin"]
 enabled = true

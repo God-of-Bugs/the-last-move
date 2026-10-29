@@ -4,15 +4,53 @@
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_4encw"]
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_4encw"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_suit"]
+albedo_color = Color(0.18, 0.2, 0.22, 1)
+roughness = 0.75
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_visor"]
-albedo_color = Color(0.12, 0.15, 0.2, 1)
-roughness = 0.4
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shirt"]
+albedo_color = Color(0.35, 0.38, 0.42, 1)
+roughness = 0.6
 
-[sub_resource type="BoxMesh" id="BoxMesh_visor"]
-material = SubResource("StandardMaterial3D_visor")
-size = Vector3(0.3, 0.1, 0.25)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_skin"]
+albedo_color = Color(0.72, 0.58, 0.48, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_coat"]
+albedo_color = Color(0.12, 0.14, 0.16, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_torso"]
+material = SubResource("StandardMaterial3D_suit")
+size = Vector3(0.38, 0.44, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_chest"]
+material = SubResource("StandardMaterial3D_coat")
+size = Vector3(0.44, 0.22, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pelvis"]
+material = SubResource("StandardMaterial3D_suit")
+size = Vector3(0.34, 0.16, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_head"]
+material = SubResource("StandardMaterial3D_skin")
+size = Vector3(0.2, 0.22, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hair"]
+material = SubResource("StandardMaterial3D_coat")
+size = Vector3(0.22, 0.08, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_arm"]
+material = SubResource("StandardMaterial3D_coat")
+size = Vector3(0.1, 0.58, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_leg"]
+material = SubResource("StandardMaterial3D_suit")
+size = Vector3(0.14, 0.78, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shoe"]
+material = SubResource("StandardMaterial3D_coat")
+size = Vector3(0.14, 0.1, 0.22)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_4encw"]
 radius = 1.2
@@ -26,12 +64,51 @@ shape = SubResource("CapsuleShape3D_4encw")
 
 [node name="Model" type="Node3D" parent="."]
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Model"]
-mesh = SubResource("CapsuleMesh_4encw")
+[node name="Mannequin" type="Node3D" parent="Model"]
 
-[node name="OrientationIndicator" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.45)
-mesh = SubResource("BoxMesh_visor")
+[node name="Torso" type="MeshInstance3D" parent="Model/Mannequin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+mesh = SubResource("BoxMesh_torso")
+
+[node name="Chest" type="MeshInstance3D" parent="Model/Mannequin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+mesh = SubResource("BoxMesh_chest")
+
+[node name="Pelvis" type="MeshInstance3D" parent="Model/Mannequin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0)
+mesh = SubResource("BoxMesh_pelvis")
+
+[node name="Head" type="MeshInstance3D" parent="Model/Mannequin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+mesh = SubResource("BoxMesh_head")
+
+[node name="Hair" type="MeshInstance3D" parent="Model/Mannequin/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.01)
+mesh = SubResource("BoxMesh_hair")
+
+[node name="LeftArm" type="MeshInstance3D" parent="Model/Mannequin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27, 0.18, 0)
+mesh = SubResource("BoxMesh_arm")
+
+[node name="RightArm" type="MeshInstance3D" parent="Model/Mannequin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 0.18, 0)
+mesh = SubResource("BoxMesh_arm")
+
+[node name="LeftLeg" type="MeshInstance3D" parent="Model/Mannequin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, -0.52, 0)
+mesh = SubResource("BoxMesh_leg")
+
+[node name="LeftShoe" type="MeshInstance3D" parent="Model/Mannequin/LeftLeg"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, -0.04)
+mesh = SubResource("BoxMesh_shoe")
+
+[node name="RightLeg" type="MeshInstance3D" parent="Model/Mannequin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, -0.52, 0)
+mesh = SubResource("BoxMesh_leg")
+
+[node name="RightShoe" type="MeshInstance3D" parent="Model/Mannequin/RightLeg"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, -0.04)
+mesh = SubResource("BoxMesh_shoe")
 
 [node name="InteractArea" type="Area3D" parent="Model"]
 

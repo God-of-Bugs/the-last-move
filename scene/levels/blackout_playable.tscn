@@ -20,6 +20,8 @@
 [ext_resource type="PackedScene" path="res://scene/ui/stealth_hud.tscn" id="31_stealth_hud"]
 [ext_resource type="Script" path="res://scripts/stealth/guard_manager.gd" id="32_guard_mgr"]
 
+[ext_resource type="Script" path="res://scripts/events/restricted_checkpoint.gd" id="33_checkpoint"]
+[ext_resource type="PackedScene" path="res://scene/ui/inspection_modal.tscn" id="34_inspect_modal"]
 [sub_resource type="BoxShape3D" id="BoxShape3D_8swas"]
 size = Vector3(92, 4, 1)
 
@@ -40,10 +42,8 @@ material = SubResource("StandardMaterial3D_fnpfi")
 size = Vector3(0.7, 0.8, 0.7)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dcsda"]
-albedo_color = Color(0.9, 0.65, 0.2, 1)
-emission_enabled = true
-emission = Color(0.9, 0.65, 0.2, 1)
-emission_energy_multiplier = 0.6
+albedo_color = Color(0.38, 0.38, 0.4, 1)
+roughness = 0.75
 
 [sub_resource type="BoxMesh" id="BoxMesh_brv61"]
 material = SubResource("StandardMaterial3D_dcsda")
@@ -57,10 +57,8 @@ material = SubResource("StandardMaterial3D_fnpfi")
 size = Vector3(0.6, 0.8, 0.2)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pvaua"]
-albedo_color = Color(0.65, 0.2, 0.15, 1)
-emission_enabled = true
-emission = Color(0.65, 0.2, 0.15, 1)
-emission_energy_multiplier = 0.5
+albedo_color = Color(0.28, 0.3, 0.32, 1)
+roughness = 0.7
 
 [sub_resource type="BoxMesh" id="BoxMesh_iy873"]
 material = SubResource("StandardMaterial3D_pvaua")
@@ -74,10 +72,8 @@ material = SubResource("StandardMaterial3D_fnpfi")
 size = Vector3(1, 0.6, 0.2)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eatrp"]
-albedo_color = Color(0.2, 0.5, 0.6, 1)
-emission_enabled = true
-emission = Color(0.2, 0.5, 0.6, 1)
-emission_energy_multiplier = 0.5
+albedo_color = Color(0.25, 0.28, 0.3, 1)
+roughness = 0.65
 
 [sub_resource type="BoxMesh" id="BoxMesh_4wxbj"]
 material = SubResource("StandardMaterial3D_eatrp")
@@ -135,7 +131,7 @@ material = SubResource("StandardMaterial3D_mon_screen")
 size = Vector3(2.2, 1.2, 0.05)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_control_room"]
-size = Vector3(14, 3, 10)
+size = Vector3(18, 3, 11)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_terminal_interact"]
 radius = 2.0
@@ -151,6 +147,28 @@ size = Vector3(6, 3, 4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_stealth_exit"]
 size = Vector3(8, 3, 4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_barrier"]
+albedo_color = Color(0.12, 0.16, 0.22, 0.95)
+metallic = 0.85
+roughness = 0.25
+
+[sub_resource type="BoxMesh" id="BoxMesh_barrier"]
+material = SubResource("StandardMaterial3D_barrier")
+size = Vector3(3.2, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_barrier"]
+size = Vector3(3.2, 3, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_console"]
+material = SubResource("StandardMaterial3D_barrier")
+size = Vector3(0.6, 1.2, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_console"]
+size = Vector3(0.6, 1.2, 0.4)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_console_area"]
+radius = 2.0
 
 [node name="BlackoutPlayable" type="Node3D" unique_id=1470198530]
 
@@ -311,38 +329,77 @@ shape = SubResource("SphereShape3D_2o6lk")
 
 [node name="StealthHUD" parent="UI" unique_id=414480187 instance=ExtResource("31_stealth_hud")]
 
+[node name="InspectionModal" parent="UI" instance=ExtResource("34_inspect_modal")]
+
 [node name="EmergencyLights" type="Node3D" parent="." unique_id=173829101]
 visible = false
 
 [node name="OmniLight_MainHall" type="OmniLight3D" parent="EmergencyLights" unique_id=173829102]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 12)
-light_color = Color(0.9, 0.25, 0.12, 1)
-light_energy = 1.4
+light_color = Color(0.85, 0.28, 0.15, 1)
+light_energy = 0.7
 shadow_enabled = true
-omni_range = 24.0
+omni_range = 14.0
 
 [node name="OmniLight_CorridorB" type="OmniLight3D" parent="EmergencyLights" unique_id=173829103]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -5)
-light_color = Color(0.88, 0.28, 0.12, 1)
-light_energy = 1.1
+light_color = Color(0.85, 0.28, 0.15, 1)
+light_energy = 0.65
 shadow_enabled = true
-omni_range = 14.0
+omni_range = 10.0
 
 [node name="OmniLight_ControlRoom" type="OmniLight3D" parent="EmergencyLights" unique_id=173829104]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -15.3)
-light_color = Color(0.9, 0.22, 0.12, 1)
-light_energy = 1.5
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -26)
+light_color = Color(0.85, 0.28, 0.15, 1)
+light_energy = 0.75
 shadow_enabled = true
-omni_range = 18.0
+omni_range = 12.0
 
 [node name="OmniLight_Vault" type="OmniLight3D" parent="EmergencyLights" unique_id=173829105]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 3, 6)
-light_color = Color(0.85, 0.2, 0.12, 1)
-light_energy = 0.9
-omni_range = 14.0
+light_color = Color(0.85, 0.28, 0.15, 1)
+light_energy = 0.6
+omni_range = 10.0
+
+[node name="OmniLight_OperationsPassage" type="OmniLight3D" parent="EmergencyLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -16)
+light_color = Color(0.85, 0.28, 0.15, 1)
+light_energy = 0.65
+omni_range = 10.0
+
+[node name="OmniLight_Checkpoint" type="OmniLight3D" parent="EmergencyLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -11)
+light_color = Color(0.85, 0.28, 0.15, 1)
+light_energy = 0.7
+omni_range = 10.0
+
+[node name="OmniLight_EmergencyFill_Main" type="OmniLight3D" parent="EmergencyLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 8)
+light_color = Color(0.65, 0.72, 0.82, 1)
+light_energy = 0.6
+omni_range = 28.0
+
+[node name="OmniLight_EmergencyFill_Vault" type="OmniLight3D" parent="EmergencyLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 4.5, 8)
+light_color = Color(0.65, 0.72, 0.82, 1)
+light_energy = 0.55
+omni_range = 20.0
+
+[node name="OmniLight_EmergencyFill_Control" type="OmniLight3D" parent="EmergencyLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -26)
+light_color = Color(0.65, 0.72, 0.82, 1)
+light_energy = 0.6
+omni_range = 20.0
+
+[node name="OmniLight_EmergencyFill_Service" type="OmniLight3D" parent="EmergencyLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 4.5, 2)
+light_color = Color(0.65, 0.72, 0.82, 1)
+light_energy = 0.55
+omni_range = 22.0
+
 
 [node name="ZeroMonitor" type="Node3D" parent="." unique_id=173829106]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -20.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -31.2)
 
 [node name="FrameMesh" type="MeshInstance3D" parent="ZeroMonitor" unique_id=173829107]
 mesh = SubResource("BoxMesh_mon_frame")
@@ -354,13 +411,11 @@ mesh = SubResource("BoxMesh_mon_screen")
 [node name="Label3D" type="Label3D" parent="ZeroMonitor" unique_id=173829109]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
 visible = false
-modulate = Color(0.3, 0.95, 0.45, 1)
+modulate = Color(0.25, 0.95, 0.55, 1)
 outline_modulate = Color(0.05, 0.25, 0.1, 1)
-text = "0
-
-WELCOME, AARAV."
-font_size = 48
-outline_size = 8
+text = "[ SYSTEM STANDBY ]\n\nTERMINAL 01 READY"
+font_size = 26
+outline_size = 6
 
 [node name="OmniLight3D" type="OmniLight3D" parent="ZeroMonitor" unique_id=173829110]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.6)
@@ -369,8 +424,73 @@ light_color = Color(0.2, 0.95, 0.4, 1)
 light_energy = 0.8
 omni_range = 4.0
 
+
+[node name="CorridorMonitor" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -10.8)
+
+[node name="Frame" type="MeshInstance3D" parent="CorridorMonitor"]
+mesh = SubResource("BoxMesh_mon_frame")
+
+[node name="Screen" type="MeshInstance3D" parent="CorridorMonitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
+mesh = SubResource("BoxMesh_mon_screen")
+
+[node name="Label3D" type="Label3D" parent="CorridorMonitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+visible = false
+modulate = Color(0.3, 0.95, 0.45, 1)
+outline_modulate = Color(0.05, 0.25, 0.1, 1)
+text = "0\n\nWELCOME, AARAV."
+font_size = 44
+outline_size = 8
+
+[node name="OmniLight3D" type="OmniLight3D" parent="CorridorMonitor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.6)
+visible = false
+light_color = Color(0.2, 0.95, 0.4, 1)
+light_energy = 0.8
+omni_range = 4.0
+
+[node name="RestrictedCheckpoint" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -11)
+script = ExtResource("33_checkpoint")
+
+[node name="Barrier" type="StaticBody3D" parent="RestrictedCheckpoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RestrictedCheckpoint/Barrier"]
+mesh = SubResource("BoxMesh_barrier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RestrictedCheckpoint/Barrier"]
+shape = SubResource("BoxShape3D_barrier")
+
+[node name="Console" type="StaticBody3D" parent="RestrictedCheckpoint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.6, 0.4)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RestrictedCheckpoint/Console"]
+mesh = SubResource("BoxMesh_console")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RestrictedCheckpoint/Console"]
+shape = SubResource("BoxShape3D_console")
+
+[node name="StatusLabel" type="Label3D" parent="RestrictedCheckpoint/Console"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.22)
+modulate = Color(0.9, 0.15, 0.1, 1)
+outline_modulate = Color(0.2, 0.05, 0.05, 1)
+text = "RESTRICTED OPERATIONS\n\n[ LEVEL 3 CLEARANCE REQUIRED ]\n[ SYSTEM LOCKED ]"
+font_size = 22
+outline_size = 4
+
+[node name="StatusLight" type="OmniLight3D" parent="RestrictedCheckpoint/Console"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.4)
+light_color = Color(0.9, 0.15, 0.1, 1)
+light_energy = 0.8
+omni_range = 3.0
+
+
+
 [node name="ControlRoomTrigger" type="Area3D" parent="." unique_id=173829111]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -15.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -25.5)
 collision_layer = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ControlRoomTrigger" unique_id=173829112]
@@ -384,7 +504,7 @@ script = ExtResource("20_zfc_scr")
 [node name="FacilityVoicePlayer" type="AudioStreamPlayer" parent="Audio" unique_id=173829121]
 
 [node name="TerminalInteractable" type="Area3D" parent="." unique_id=173829122]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -20.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -26.5)
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("22_crt_scr")
@@ -393,7 +513,7 @@ script = ExtResource("22_crt_scr")
 shape = SubResource("SphereShape3D_terminal_interact")
 
 [node name="ServiceAccessTrigger" type="Area3D" parent="." unique_id=173829124]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 1.5, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1.5, -25.5)
 collision_layer = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ServiceAccessTrigger" unique_id=173829125]
@@ -414,15 +534,15 @@ collision_layer = 0
 shape = SubResource("BoxShape3D_tension_beat")
 
 [node name="Guard" parent="." unique_id=1544475500 instance=ExtResource("30_guard")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 1, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 1, 2.5)
 visible = false
-patrol_waypoints = [Vector3(17.6, 1, 4), Vector3(35.3, 1, -6)]
+patrol_waypoints = [Vector3(25, 1, 2.5), Vector3(30, 1, 2.5), Vector3(30, 1, 5), Vector3(25, 1, 5)]
 
 [node name="GuardManager" type="Node3D" parent="." unique_id=180000001]
 script = ExtResource("32_guard_mgr")
 
 [node name="StealthCheckpointTrigger" type="Area3D" parent="." unique_id=180000002]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 1.5, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 1.5, -1)
 collision_layer = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StealthCheckpointTrigger" unique_id=180000003]

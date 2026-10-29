@@ -1,0 +1,134 @@
+[gd_scene format=3 uid="uid://b10gw7re2d1ay"]
+
+[ext_resource type="Script" path="res://scripts/ui/inspection_modal.gd" id="1_inscr"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal_bg"]
+bg_color = Color(0.06, 0.08, 0.1, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.65, 0.85, 0.5)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.7)
+shadow_size = 18
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_raw_bg"]
+bg_color = Color(0.03, 0.04, 0.05, 0.9)
+border_width_left = 2
+border_color = Color(0.2, 0.7, 0.9, 0.6)
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner_bg"]
+bg_color = Color(0.12, 0.28, 0.22, 0.85)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+
+[node name="InspectionModal" type="CanvasLayer"]
+layer = 24
+script = ExtResource("1_inscr")
+
+[node name="Panel" type="Panel" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -200.0
+offset_right = 320.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal_bg")
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 24.0
+offset_right = -28.0
+offset_bottom = -48.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="SourceTitleLabel" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.75, 0.95, 1)
+theme_override_font_sizes/font_size = 14
+text = "SOURCE TITLE"
+
+[node name="HSeparator" type="HSeparator" parent="Panel/VBox"]
+layout_mode = 2
+
+[node name="RawDataContainer" type="PanelContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_raw_bg")
+
+[node name="RawDataLabel" type="Label" parent="Panel/VBox/RawDataContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 0.88, 1)
+theme_override_font_sizes/font_size = 13
+text = "RAW LOG DATA LINE 1
+RAW LOG DATA LINE 2"
+
+[node name="InterpretationLabel" type="Label" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.8, 0.85, 0.85)
+theme_override_font_sizes/font_size = 13
+text = "\"Aarav's deduction note.\""
+autowrap_mode = 3
+
+[node name="AcquiredBanner" type="Panel" parent="Panel/VBox"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner_bg")
+
+[node name="AcquiredLabel" type="Label" parent="Panel/VBox/AcquiredBanner"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.3, 0.95, 0.5, 1)
+theme_override_font_sizes/font_size = 12
+text = "EVIDENCE RECORDED // 11-SECOND BLACKOUT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ContinuePrompt" type="Label" parent="Panel"]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -36.0
+offset_right = -24.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.9, 0.7, 0.2, 0.9)
+theme_override_font_sizes/font_size = 11
+text = "[E] RECORD & CONTINUE"
+horizontal_alignment = 2

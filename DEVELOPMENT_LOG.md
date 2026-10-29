@@ -929,6 +929,38 @@ Master National Reserve greybox complete — awaiting user visual review.
   - REQUIRED: User manual evaluation of guard patrol movement feel, detection meter pacing, FOV cone visibility, detection failure flow (teleport to checkpoint), stealth success feel, and objective update clarity.
 - **Phase 9 Hook**: `stealth_section_completed` signal emitted from `GuardManager` when `StealthExitTrigger` body_entered. Hook ready for Phase 9 (CCTV/ServerWing reveal).
 
+### National Reserve V2 — Professional Correction + Production Blockout Pass
+- **Status**: IMPLEMENTED — AWAITING USER MANUAL PLAYTEST
+- **Branch**: `main`
+- **Baseline Commit**: `1d35bf650b3f3bfb0184548bd273d59b24ce1212`
+- **Context**: Post-manual user playtest experience correction.
+- **Failures Addressed & Technical Fixes**:
+  1. **Failure 1 (Investigation & Glowing Clue Beacons)**:
+     - Removed all emissive highlighting (`emission_enabled = false`) from clue materials (`StandardMaterial3D_dcsda`, `StandardMaterial3D_pvaua`, `StandardMaterial3D_eatrp`). Clues blend naturally into facility architecture.
+     - Reduced verbose text to crisp, punchy raw logs + concise Aarav notes (e.g., Power Log: "02:17:00 GRID LOSS / 02:17:11 GRID RESTORED" -> Aarav: "Eleven seconds.").
+     - Optimized `InspectionModal` with a 0.15s input debounce, allowing single-press inspection and immediate close with `[E]`, `[Space]`, or `[Esc]`.
+  2. **Failure 2 (ZERO Environmental Building Takeover)**:
+     - Shifted ZERO sequence from a 2D UI event to an environmental facility takeover:
+     - Master theory confirmation -> silence -> facility blackout -> automated facility voice -> emergency red lighting -> checkpoint console error glitch -> corridor monitor display -> physical checkpoint unlock and barrier retraction.
+  3. **Failure 3 & 4 (Broken Restricted Route & Operations Passage)**:
+     - Identified root cause: `DoglegBulkhead` spanned $X \in [-1.8, 1.8]$ at $Z = -16.0$, and `ControlSouthWall_East` spanned $X \in [2.0, 9.0]$ at $Z = -20.5$, completely walling off the corridor.
+     - Fixed architecture: removed `DoglegBulkhead` and `DoglegFloor`. Authored a wide continuous floor ($5.6\text{m}$ wide) with an offset west security partition (`SecurityPartition` at $X = -1.0, Z = -15.5$) leaving an open $2.0\text{m}$ corridor on the east with amber sign `SURVEILLANCE CONTROL ➔`.
+     - Opened a grand $4.0\text{m}$ entrance portal into the Control Room at $Z = -20.5$ ($X \in [-2.0, 2.0]$) framed by `ControlEntrancePortal`.
+  4. **Failure 5 (Guard Never Seen)**:
+     - Identified root causes: (a) guard remained inactive/invisible because `TerminalInteractable` was never reached due to the blocked route; (b) `ObservationNiche` was mistakenly placed at $Z = -5.5$, behind the solid `LoadingNorthWall` ($Z = -4.2$).
+     - Fixed layout: repositioned `ObservationNiche` to $(20.5, 0.6, 0.5)$ directly inside the Loading Hall doorway overlooking the active patrol route. Guard starts at $(25.0, 1.0, 2.5)$ with a 4-point patrol loop in full view of the observation railing before player enters the floor.
+  5. **Failure 7 (Control Room Interaction Bug / Dead `[E] INSPECT` Prompt)**:
+     - Identified root causes: (a) `ConsoleInteractable` on `RestrictedCheckpoint` was an `EvidenceInteractable` with no `evidence_data`, producing a dead `[E] INSPECT` prompt; (b) `player.gd` displayed `[E]` even if an interactable had an empty prompt string.
+     - Fixed: removed dead `ConsoleInteractable`; updated `player.gd` to strictly ignore interactables with empty `prompt_text`; updated `TerminalInteractable` prompt to `[E] ACCESS SECURITY ARCHIVE`.
+  6. **Failure 6 & 8 (Navigation Guidance & National Reserve Production Blockout)**:
+     - Added institutional signage across all sectors (`NATIONAL RESERVE // SURVEILLANCE & OPERATIONS`, `TREASURY VAULT 01 // RESTRICTED ACCESS`, `DISPATCH FLOOR // ACTIVE PATROL`, etc.).
+     - Solidified material hierarchy with dark institutional concrete, reinforced charcoal steel, and muted operational panels.
+- **Verification**:
+  - Headless Godot technical regression suite passed cleanly with 0 errors (`verify_route_and_flow.gd`).
+  - Zero dead prompts remaining.
+  - Complete physical route verified from Spawn through Vault, Checkpoint, Passage, Control Room, Service Transition, Observation Platform, Stealth, and Server Wing exit.
+- **Phase 9 Status**: NOT STARTED (No CCTV playback, No BLACK LEDGER, No Transaction 0714, No Rana reveal, No ZERO identity reveal).
+
 ---
 
 ## Active Production Roadmap (16 Phases)
@@ -942,8 +974,8 @@ Master National Reserve greybox complete — awaiting user visual review.
 4. **Phase 4: Investigation + Evidence System** — COMPLETE (`71880be`)
 5. **Phase 5: Evidence Board + Deduction System** — COMPLETE (`b3b09dc`)
 6. **Phase 6: ZERO First Contact Sequence** — COMPLETE (`cad2dae`)
-7. **Phase 7: Dialogue + Narrative Progression** — IN PROGRESS / WIP (requires redesign, not experience approved)
-8. **Phase 8: Stealth Foundation + Guard AI** — IN PROGRESS / WIP (technical foundation exists, not experience approved)
+7. **Phase 7: Dialogue + Narrative Progression (National Reserve V3 Candidate)** — EXPERIENCE NOT YET APPROVED
+8. **Phase 8: Stealth Foundation + Level-Design Integration (National Reserve V3 Candidate)** — EXPERIENCE NOT YET APPROVED
 9. **Phase 9: Control Room / CCTV Reveal + Mission Progression** — NOT STARTED
 10. **Phase 10: Player Experience & Interaction Pass** — NOT STARTED
 11. **Phase 11: Character Production** — NOT STARTED
@@ -952,6 +984,37 @@ Master National Reserve greybox complete — awaiting user visual review.
 14. **Phase 14: Professional UI/UX + Audio** — NOT STARTED
 15. **Phase 15: Complete Vertical-Slice Integration & Polish** — NOT STARTED
 16. **Phase 16: QA + Optimization + Windows Release Candidate** — NOT STARTED
+
+---
+
+### National Reserve V3 — Pre-Playtest Safety Checkpoint
+- **Date**: 2026-10-29
+- **National Reserve V3**: PRE-PLAYTEST SAFETY CHECKPOINT
+- **Status**: LAYOUT LOCK CANDIDATE — MANUAL APPROVAL PENDING
+- **Phase 7**: EXPERIENCE NOT YET APPROVED
+- **Phase 8**: EXPERIENCE NOT YET APPROVED
+- **Phase 9**: NOT STARTED
+- **Summary of Implemented Upgrades**:
+  1. **Main Hall Monumentality**:
+     - Added 4 institutional structural columns (`Column_NW`, `Column_NE`, `Column_SW`, `Column_SE`) with matching collision shapes to break up the giant empty rectangle and establish architectural scale.
+  2. **Hero Vault Door Assembly**:
+     - Replaced flat wall with full engineered Vault Door assembly at $X = -37.2, Z = 8.0$: heavy steel portal jambs and lintel, $4.2\text{m}$ diameter circular vault door bulkhead swung slightly ajar ($15^\circ$), central spoke wheel hub, articulated hinge bracket, inner safety deposit locker glimpse in shadow, and overhead sign `TREASURY VAULT 01 // RESERVE BULKHEAD`.
+  3. **Hero Control Room Assembly**:
+     - Flanked the CCTV wall with twin vertical server rack towers (`ServerRack_West`, `ServerRack_East` at $X = \pm 7.2, Z = -29.0$).
+     - Placed structured operator console desk on the raised dais (`ConsoleDesk` at $(0, 0.5, -26.5)$).
+     - Added structured CCTV wall frame (`CCTVWallFrame` at $(0, 2.6, -31.35)$).
+     - Initialized `ZeroMonitor` text to `[ SYSTEM STANDBY ]\n\nTERMINAL 01 READY` so ZERO's greeting appears prominently ONCE at the corridor checkpoint.
+     - Formatted archive terminal output to phosphor green (`Color(0.25, 0.95, 0.55)`) with structured department and record metadata on the physical monitor face.
+     - **Audio Decision Enforced**: Aarav is strictly text-only (prototype spoken voice streams unassigned; manual `[E] CONTINUE` input advance preserved). ZERO maintains prototype synthesized voice; Facility mechanical voice remains active.
+  4. **Emergency Lighting Rebalance**:
+     - Reduced harsh red floodlights from $1.4 - 1.5$ down to $0.6 - 0.75$.
+     - Added 4 cool-dim neutral emergency fill lights (`OmniLight_EmergencyFill_Main`, `Vault`, `Control`, `Service` with `Color(0.65, 0.72, 0.82)`, energy $0.55 - 0.60$, range $20 - 28\text{m}$) eliminating blinding monochrome wash and ensuring room architecture, doorways, and player silhouettes remain 100% readable.
+  5. **Player & Guard Mannequins**:
+     - Replaced player capsule with $1.78\text{m}$ humanoid mannequin (coat, shirt, trousers, hair visor) with 100% kinematic, camera, and interact area parity.
+     - Replaced guard capsule with $1.82\text{m}$ security guard mannequin (tactical vest, high-vis stripe, security cap, forward chest spotlight with $14\text{m}$ range, $32^\circ$ angle, dynamic shadows enabled). Guard facing is instantly readable from distance.
+  6. **Automated Verification**:
+     - Automated headless regression test suites (`validate_v3_candidate.gd`, `validate_aarav_voice_fix.gd`, `pre_checkpoint_validation.gd`) passed with 0 errors across environment scenes, playable scene, player/guard hierarchies, lighting balance, clues, checkpoint unlock, and triggers.
+- **Phase 9 Status**: NOT STARTED (No CCTV playback, No BLACK LEDGER, No Transaction 0714, No Rana reveal, No ZERO identity reveal).
 
 ---
 
@@ -973,15 +1036,16 @@ Technical PASS alone does NOT mean experience approval. Subjective gameplay feel
 ---
 
 ## Current Status
-- **Status**: WIP SAFETY CHECKPOINT — NOT EXPERIENCE APPROVED
-- **Current Baseline Commit**: `cad2dae` (Phase 6 Git Checkpoint)
+- **National Reserve V3**: PRE-PLAYTEST SAFETY CHECKPOINT
+- **Status**: LAYOUT LOCK CANDIDATE — MANUAL APPROVAL PENDING
+- **Phase 7**: EXPERIENCE NOT YET APPROVED
+- **Phase 8**: EXPERIENCE NOT YET APPROVED
+- **Phase 9**: NOT STARTED
+- **Current Baseline Commit**: `1d35bf650b3f3bfb0184548bd273d59b24ce1212` (Prior WIP safety checkpoint)
 - **Status Details**:
-  - Phase 7 experience still requires redesign
-  - ZERO introduction is not user-approved
-  - Current Control Room journey is not user-approved
-  - Investigation discovery still requires redesign
-  - Phase 8 stealth foundation exists technically but is not user-approved
-  - National Reserve V2 redesign is still pending
-  - Phase 9 has NOT started
-- **Next Planned Phase**: Complete National Reserve V2 redesign (Phase 7 experience overhaul + Phase 8 spatial integration)
+  - National Reserve V3 pre-playtest safety checkpoint preserving validated V3 candidate.
+  - V3 is NOT approved or layout-locked; manual user playtest pending.
+  - Aarav is strictly text-only; ZERO and Facility voices active; manual [E] progression verified.
+  - All automated validation checks passed cleanly (0 errors).
+- **Next Step**: User manual playtest of the National Reserve V3 Layout Lock Candidate.
 - **Phase 9 Status**: NOT STARTED

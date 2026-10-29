@@ -176,7 +176,7 @@ func _execute_blackout() -> void:
 		dir_light.light_energy = 0.0
 
 	if world_env and world_env.environment:
-		world_env.environment.ambient_light_energy = 0.15
+		world_env.environment.ambient_light_energy = 0.22
 
 	if sequence_tween and sequence_tween.is_valid():
 		sequence_tween.kill()
@@ -208,6 +208,22 @@ func _activate_emergency_lighting() -> void:
 			var monitor_light = mon_parent.get_node_or_null("OmniLight3D") as OmniLight3D
 			if monitor_light:
 				monitor_light.visible = true
+
+	var root_playable := get_parent()
+	# Activate in-world Corridor Monitor right at the checkpoint
+	var cm = root_playable.get_node_or_null("CorridorMonitor") if root_playable else null
+	if cm:
+		var cml = cm.get_node_or_null("Label3D") as Label3D
+		if cml:
+			cml.visible = true
+		var cmo = cm.get_node_or_null("OmniLight3D") as OmniLight3D
+		if cmo:
+			cmo.visible = true
+
+	# Unlock the Restricted Security Checkpoint physically via ZERO compromise
+	var checkpoint = root_playable.get_node_or_null("RestrictedCheckpoint") if root_playable else null
+	if checkpoint and checkpoint.has_method("unlock_checkpoint"):
+		checkpoint.unlock_checkpoint()
 
 	if sequence_tween and sequence_tween.is_valid():
 		sequence_tween.kill()
@@ -247,6 +263,15 @@ func _show_narrative_message() -> void:
 func _on_narrative_sequence_complete() -> void:
 	current_state = SequenceState.COMPLETE
 
+	# Transition corridor monitor from WELCOME AARAV to functional override status
+	var root_playable := get_parent()
+	var cm = root_playable.get_node_or_null("CorridorMonitor") if root_playable else null
+	if cm:
+		var cml = cm.get_node_or_null("Label3D") as Label3D
+		if cml:
+			cml.text = "[ SYSTEM OVERRIDE ]\n\nACCESS GRANTED\nPROCEED TO OPERATIONS"
+			cml.modulate = Color(0.2, 0.95, 0.5, 1.0)
+
 	# 1. Restore player locomotion and camera
 	if facility_voice_player and facility_voice_player.playing:
 		facility_voice_player.stop()
@@ -257,7 +282,7 @@ func _on_narrative_sequence_complete() -> void:
 	# 2. Update objective
 	var om = preload("res://scripts/narrative/objective_manager.gd").instance
 	if om:
-		om.set_objective("INVESTIGATE THE CONTROL ROOM")
+		om.set_objective("CHECKPOINT OVERRIDDEN // ENTER RESTRICTED OPERATIONS")
 
 	sequence_completed.emit()
 
@@ -271,7 +296,7 @@ func _on_control_room_entered(body: Node3D) -> void:
 		control_room_reached.emit()
 		var om = preload("res://scripts/narrative/objective_manager.gd").instance
 		if om:
-			om.set_objective("CONTROL ROOM REACHED // INVESTIGATE THE TERMINAL")
+			om.set_objective("CONTROL ROOM REACHED // ACCESS SECURITY ARCHIVE")
 
 
 func _on_tension_beat1_entered(body: Node3D) -> void:
@@ -321,5 +346,19 @@ func reset_state() -> void:
 				monitor_light.visible = false
 	if facility_voice_player and facility_voice_player.playing:
 		facility_voice_player.stop()
+	var root_playable := get_parent()
+	var cm = root_playable.get_node_or_null("CorridorMonitor") if root_playable else null
+	if cm:
+		var cml = cm.get_node_or_null("Label3D") as Label3D
+		if cml:
+			cml.visible = false
+		var cmo = cm.get_node_or_null("OmniLight3D") as OmniLight3D
+		if cmo:
+			cmo.visible = false
+	var checkpoint = root_playable.get_node_or_null("RestrictedCheckpoint") if root_playable else null
+	if checkpoint and "is_locked" in checkpoint:
+		checkpoint.is_locked = true
+		if checkpoint.has_method("_update_visual_state"):
+			checkpoint._update_visual_state(false)
 	if player and player.has_method("set_player_control_enabled"):
 		player.set_player_control_enabled(true)

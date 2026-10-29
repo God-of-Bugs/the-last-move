@@ -22,7 +22,7 @@ var service_access_logged: bool = false
 
 func _ready() -> void:
 	super._ready()
-	prompt_text = "Investigate Terminal"
+	prompt_text = "Access Security Archive"
 	_resolve_references()
 
 
@@ -49,7 +49,7 @@ func _process(_delta: float) -> void:
 	if zfc_controller and "current_state" in zfc_controller and "control_room_logged" in zfc_controller:
 		# SequenceState.COMPLETE == 7
 		if zfc_controller.current_state == 7 and zfc_controller.control_room_logged:
-			prompt_text = "Investigate Terminal"
+			prompt_text = "Access Security Archive"
 		else:
 			prompt_text = ""
 	else:
@@ -77,7 +77,9 @@ func interact(by: Node) -> void:
 
 	# Update monitor physical display
 	if monitor_label:
-		monitor_label.text = "SECURITY ARCHIVE\n\nACCESSING INDEX..."
+		monitor_label.font_size = 26
+		monitor_label.modulate = Color(0.25, 0.95, 0.55, 1.0)
+		monitor_label.text = "[ SURVEILLANCE ARCHIVE // DEPT 04 ]\n[ ACCESSING INDEX... ]"
 
 	# Build dialogue sequence
 	var dm = preload("res://scripts/narrative/dialogue_manager.gd").instance
@@ -99,14 +101,14 @@ func interact(by: Node) -> void:
 			"speaker": "AARAV",
 			"text": "\"Ninety days...\"",
 			"color": Color(0.35, 0.75, 0.95, 1.0),
-			"voice_stream": load(AUDIO_AARAV_90_DAYS) if ResourceLoader.exists(AUDIO_AARAV_90_DAYS) else null,
+			"voice_stream": null,
 			"duration": 2.2
 		},
 		{
 			"speaker": "AARAV",
 			"text": "\"Same corridor. Same time.\"",
 			"color": Color(0.35, 0.75, 0.95, 1.0),
-			"voice_stream": load(AUDIO_AARAV_SAME_CORRIDOR) if ResourceLoader.exists(AUDIO_AARAV_SAME_CORRIDOR) else null,
+			"voice_stream": null,
 			"duration": 2.4
 		},
 		{
@@ -120,7 +122,7 @@ func interact(by: Node) -> void:
 			"speaker": "AARAV",
 			"text": "\"You wanted me to.\"",
 			"color": Color(0.35, 0.75, 0.95, 1.0),
-			"voice_stream": load(AUDIO_AARAV_WANTED_ME_TO) if ResourceLoader.exists(AUDIO_AARAV_WANTED_ME_TO) else null,
+			"voice_stream": null,
 			"duration": 2.2
 		},
 		{
@@ -136,7 +138,9 @@ func interact(by: Node) -> void:
 	var monitor_timer := get_tree().create_timer(3.0)
 	monitor_timer.timeout.connect(func():
 		if monitor_label:
-			monitor_label.text = "SECURITY ARCHIVE\n\n90 DAY INDEX\nCORRIDOR B\n02:17:00"
+			monitor_label.font_size = 26
+			monitor_label.modulate = Color(0.25, 0.95, 0.55, 1.0)
+			monitor_label.text = "[ SURVEILLANCE ARCHIVE // DEPT 04 ]\n[ RECORD: 90-DAY ACCESS LOG ]\n[ SECTOR: CORRIDOR B ]\n[ TIMESTAMP: 02:17:00 IST ]\n[ STATUS: RECURRING ANOMALY MATCH ]"
 	)
 
 	if dm:
@@ -154,7 +158,7 @@ func _on_dialogue_completed() -> void:
 	# 2. Update narrative objective toward Phase 8 service access
 	var om = preload("res://scripts/narrative/objective_manager.gd").instance
 	if om:
-		om.set_objective("INVESTIGATE THE SERVICE ACCESS")
+		om.set_objective("PROCEED TO SERVICE ACCESS // ENTER LOADING SECTOR")
 
 	terminal_investigation_completed.emit()
 
@@ -168,13 +172,13 @@ func _on_service_access_entered(body: Node3D) -> void:
 		service_access_reached.emit()
 		var om = preload("res://scripts/narrative/objective_manager.gd").instance
 		if om:
-			om.set_objective("SERVICE ACCESS REACHED // PROCEED WITH CAUTION")
+			om.set_objective("SERVICE SECTOR // OBSERVE GUARD PATROL")
 
 
 func reset_state() -> void:
 	is_investigated = false
 	service_access_logged = false
-	prompt_text = "Investigate Terminal"
+	prompt_text = "Access Security Archive"
 	if monitor_label:
 		monitor_label.text = "0\n\nWELCOME, AARAV."
 	if player and player.has_method("set_player_control_enabled"):
