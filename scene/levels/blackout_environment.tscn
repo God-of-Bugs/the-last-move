@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://civ62slxll547"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_env"]
 sky_top_color = Color(0.15, 0.18, 0.22, 1)
@@ -40,37 +40,9 @@ size = Vector3(30, 0.04, 24)
 [sub_resource type="BoxShape3D" id="BoxShape3D_hall_floor"]
 size = Vector3(30, 0.04, 24)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hall_wall"]
-albedo_color = Color(0.42, 0.42, 0.44, 1)
-roughness = 0.7
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mainhall_wall"]
 albedo_color = Color(0.48, 0.47, 0.44, 1)
 roughness = 0.72
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_institution_granite_dark"]
-albedo_color = Color(0.13, 0.14, 0.16, 1)
-metallic = 0.15
-roughness = 0.35
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_institution_sandstone"]
-albedo_color = Color(0.48, 0.47, 0.44, 1)
-roughness = 0.72
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_institution_bronze"]
-albedo_color = Color(0.42, 0.36, 0.24, 1)
-metallic = 0.75
-roughness = 0.38
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_institution_ceiling"]
-albedo_color = Color(0.36, 0.37, 0.39, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sign_metal"]
-albedo_color = Color(0.12, 0.13, 0.15, 1)
-metallic = 0.6
-roughness = 0.4
-
 
 [sub_resource type="BoxMesh" id="BoxMesh_south_wall_segment"]
 material = SubResource("StandardMaterial3D_mainhall_wall")
@@ -100,6 +72,156 @@ size = Vector3(0.4, 6, 12)
 [sub_resource type="BoxShape3D" id="BoxShape3D_east_wall_segment"]
 size = Vector3(0.4, 6, 12)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vault_steel"]
+albedo_color = Color(0.12, 0.14, 0.18, 1)
+metallic = 0.9
+roughness = 0.22
+
+[sub_resource type="BoxMesh" id="BoxMesh_hall_column"]
+material = SubResource("StandardMaterial3D_vault_steel")
+size = Vector3(1.2, 6, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hall_column"]
+size = Vector3(1.2, 6, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_institution_ceiling"]
+albedo_color = Color(0.36, 0.37, 0.39, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_hall_ceiling_slab"]
+material = SubResource("StandardMaterial3D_institution_ceiling")
+size = Vector3(30, 0.2, 24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_coffer_beam_long"]
+material = SubResource("StandardMaterial3D_institution_ceiling")
+size = Vector3(0.8, 0.45, 24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_coffer_beam_trans"]
+material = SubResource("StandardMaterial3D_institution_ceiling")
+size = Vector3(29.6, 0.45, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_coffer_beam_sub"]
+material = SubResource("StandardMaterial3D_institution_ceiling")
+size = Vector3(29.6, 0.35, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_institution_granite_dark"]
+albedo_color = Color(0.13, 0.14, 0.16, 1)
+metallic = 0.15
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_column_plinth"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(1.44, 0.7, 1.44)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_institution_sandstone"]
+albedo_color = Color(0.48, 0.47, 0.44, 1)
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="BoxMesh_column_shaft"]
+material = SubResource("StandardMaterial3D_institution_sandstone")
+size = Vector3(1.26, 4.2, 1.26)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_institution_bronze"]
+albedo_color = Color(0.42, 0.36, 0.24, 1)
+metallic = 0.75
+roughness = 0.38
+
+[sub_resource type="BoxMesh" id="BoxMesh_column_band"]
+material = SubResource("StandardMaterial3D_institution_bronze")
+size = Vector3(1.32, 0.12, 1.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_column_capital"]
+material = SubResource("StandardMaterial3D_institution_sandstone")
+size = Vector3(1.5, 0.6, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_portal_jamb_south"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(0.5, 5.4, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_portal_lintel_south"]
+material = SubResource("StandardMaterial3D_institution_sandstone")
+size = Vector3(7, 0.8, 0.65)
+
+[sub_resource type="BoxMesh" id="BoxMesh_portal_trim_south"]
+material = SubResource("StandardMaterial3D_institution_bronze")
+size = Vector3(6.2, 0.1, 0.68)
+
+[sub_resource type="BoxMesh" id="BoxMesh_portal_jamb_corridor"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(0.4, 5.4, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_portal_lintel_corridor"]
+material = SubResource("StandardMaterial3D_institution_sandstone")
+size = Vector3(5.8, 0.8, 0.65)
+
+[sub_resource type="BoxMesh" id="BoxMesh_portal_trim_corridor"]
+material = SubResource("StandardMaterial3D_institution_bronze")
+size = Vector3(5.2, 0.1, 0.68)
+
+[sub_resource type="BoxMesh" id="BoxMesh_portal_jamb_vault"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(0.6, 5.4, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_portal_lintel_vault"]
+material = SubResource("StandardMaterial3D_institution_sandstone")
+size = Vector3(0.65, 0.8, 5.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_portal_trim_vault"]
+material = SubResource("StandardMaterial3D_institution_bronze")
+size = Vector3(0.68, 0.1, 5.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_plinth_south"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(12.4, 0.3, 0.48)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_wainscot_south"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(12.4, 1.1, 0.44)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_rail_south"]
+material = SubResource("StandardMaterial3D_institution_bronze")
+size = Vector3(12.4, 0.08, 0.46)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_plinth_north"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(12.9, 0.3, 0.48)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_wainscot_north"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(12.9, 1.1, 0.44)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_rail_north"]
+material = SubResource("StandardMaterial3D_institution_bronze")
+size = Vector3(12.9, 0.08, 0.46)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_plinth_west"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(0.48, 0.3, 9.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_wainscot_west"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(0.44, 1.1, 9.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_rail_west"]
+material = SubResource("StandardMaterial3D_institution_bronze")
+size = Vector3(0.46, 0.08, 9.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_plinth_east"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(0.48, 0.3, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_wainscot_east"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(0.44, 1.1, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_rail_east"]
+material = SubResource("StandardMaterial3D_institution_bronze")
+size = Vector3(0.46, 0.08, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pilaster_east"]
+material = SubResource("StandardMaterial3D_institution_sandstone")
+size = Vector3(0.18, 5.6, 0.8)
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ld0xt"]
 albedo_color = Color(0.24, 0.23, 0.25, 1)
 roughness = 0.6
@@ -117,6 +239,10 @@ size = Vector3(18, 0.04, 16)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_s8at5"]
 size = Vector3(18, 0.04, 16)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hall_wall"]
+albedo_color = Color(0.42, 0.42, 0.44, 1)
+roughness = 0.7
 
 [sub_resource type="BoxMesh" id="BoxMesh_4maow"]
 material = SubResource("StandardMaterial3D_hall_wall")
@@ -173,6 +299,122 @@ size = Vector3(6, 0.2, 6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mmc26"]
 size = Vector3(6, 0.2, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_jamb"]
+material = SubResource("StandardMaterial3D_vault_steel")
+size = Vector3(0.8, 5.5, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vault_jamb"]
+size = Vector3(0.8, 5.5, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_lintel"]
+material = SubResource("StandardMaterial3D_vault_steel")
+size = Vector3(0.8, 1.2, 6.4)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_vault_bulkhead"]
+material = SubResource("StandardMaterial3D_vault_steel")
+top_radius = 2.1
+bottom_radius = 2.1
+height = 0.65
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vault_gold"]
+albedo_color = Color(0.65, 0.52, 0.22, 1)
+metallic = 0.8
+roughness = 0.35
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_vault_wheel"]
+material = SubResource("StandardMaterial3D_vault_gold")
+top_radius = 0.6
+bottom_radius = 0.6
+height = 0.18
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_hinge"]
+material = SubResource("StandardMaterial3D_vault_steel")
+size = Vector3(0.4, 1.8, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_lockers"]
+material = SubResource("StandardMaterial3D_vault_steel")
+size = Vector3(0.4, 4, 4.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_vest_ceiling"]
+material = SubResource("StandardMaterial3D_institution_ceiling")
+size = Vector3(4.2, 0.2, 5.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_main_ceiling"]
+material = SubResource("StandardMaterial3D_institution_ceiling")
+size = Vector3(18.2, 0.2, 16.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vault_rib_steel"]
+albedo_color = Color(0.18, 0.2, 0.23, 1)
+metallic = 0.85
+roughness = 0.32
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_girder"]
+material = SubResource("StandardMaterial3D_vault_rib_steel")
+size = Vector3(0.6, 0.4, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_girder_long"]
+material = SubResource("StandardMaterial3D_vault_rib_steel")
+size = Vector3(18, 0.4, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_rib_vert"]
+material = SubResource("StandardMaterial3D_vault_rib_steel")
+size = Vector3(0.6, 5.4, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_surround_header"]
+material = SubResource("StandardMaterial3D_vault_steel")
+size = Vector3(0.6, 0.8, 7.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_surround_col"]
+material = SubResource("StandardMaterial3D_vault_steel")
+size = Vector3(0.6, 5.4, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_utility_pipe"]
+albedo_color = Color(0.26, 0.28, 0.3, 1)
+metallic = 0.7
+roughness = 0.38
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_hydraulic"]
+material = SubResource("StandardMaterial3D_utility_pipe")
+size = Vector3(0.3, 4.2, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sign_metal"]
+albedo_color = Color(0.12, 0.13, 0.15, 1)
+metallic = 0.6
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_plaque"]
+material = SubResource("StandardMaterial3D_sign_metal")
+size = Vector3(0.04, 0.6, 3.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vest_wainscot"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(4.2, 0.9, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vest_border"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(3.9, 0.01, 4.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_airlock_jamb"]
+material = SubResource("StandardMaterial3D_vault_steel")
+size = Vector3(0.5, 5.4, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_airlock_lintel"]
+material = SubResource("StandardMaterial3D_vault_steel")
+size = Vector3(0.5, 0.5, 5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_card_reader"]
+albedo_color = Color(0.08, 0.09, 0.1, 1)
+metallic = 0.5
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_card_reader"]
+material = SubResource("StandardMaterial3D_card_reader")
+size = Vector3(0.08, 0.28, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_medallion"]
+material = SubResource("StandardMaterial3D_institution_bronze")
+size = Vector3(3.2, 0.01, 3.2)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_alp4o"]
 albedo_color = Color(0.26, 0.27, 0.29, 1)
@@ -248,6 +490,62 @@ size = Vector3(0.4, 6, 5.8)
 [sub_resource type="BoxShape3D" id="BoxShape3D_5kvgs"]
 size = Vector3(0.4, 6, 5.8)
 
+[sub_resource type="BoxMesh" id="BoxMesh_corridor_ceiling"]
+material = SubResource("StandardMaterial3D_institution_ceiling")
+size = Vector3(50.4, 0.2, 5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_corridor_beam"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(0.4, 0.35, 4.9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fixture_luminaire"]
+albedo_color = Color(0.92, 0.9, 0.85, 1)
+emission_enabled = true
+emission = Color(0.92, 0.9, 0.85, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_corridor_troffer"]
+material = SubResource("StandardMaterial3D_fixture_luminaire")
+size = Vector3(2.2, 0.08, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_corridor_tile"]
+albedo_color = Color(0.24, 0.25, 0.27, 1)
+metallic = 0.12
+roughness = 0.22
+
+[sub_resource type="BoxMesh" id="BoxMesh_corridor_runner"]
+material = SubResource("StandardMaterial3D_corridor_tile")
+size = Vector3(50.2, 0.01, 3.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_corridor_border"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(50.2, 0.015, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_corridor_pilaster"]
+material = SubResource("StandardMaterial3D_institution_sandstone")
+size = Vector3(0.25, 5.4, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_corridor_portal_jamb"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(0.4, 5.4, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_corridor_portal_lintel"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(3.8, 0.5, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_corridor_end_panel"]
+material = SubResource("StandardMaterial3D_vault_steel")
+size = Vector3(0.1, 5.4, 4.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_exit_sign_red"]
+albedo_color = Color(0.92, 0.12, 0.1, 1)
+emission_enabled = true
+emission = Color(0.92, 0.12, 0.1, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="BoxMesh" id="BoxMesh_corridor_indicator_red"]
+material = SubResource("StandardMaterial3D_exit_sign_red")
+size = Vector3(0.12, 0.12, 0.12)
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_haqty"]
 albedo_color = Color(0.24, 0.27, 0.25, 1)
 roughness = 0.6
@@ -280,44 +578,367 @@ size = Vector3(0.4, 6, 10.4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_7uir5"]
 size = Vector3(0.4, 6, 10.4)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8axau"]
-albedo_color = Color(0.28, 0.24, 0.24, 1)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_office_wall"]
+albedo_color = Color(0.28, 0.3, 0.32, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_sec_office_ceiling"]
+material = SubResource("StandardMaterial3D_office_wall")
+size = Vector3(12, 0.2, 9.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_office_troffer"]
+material = SubResource("StandardMaterial3D_fixture_luminaire")
+size = Vector3(1.6, 0.1, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fixture_housing"]
+albedo_color = Color(0.12, 0.13, 0.15, 1)
+metallic = 0.65
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_cctv_frame_office"]
+material = SubResource("StandardMaterial3D_fixture_housing")
+size = Vector3(6.2, 3.2, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cctv_screen"]
+albedo_color = Color(0.04, 0.08, 0.06, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.04, 0.15, 0.08, 1)
+emission_energy_multiplier = 0.3
+
+[sub_resource type="BoxMesh" id="BoxMesh_cctv_screen_office"]
+material = SubResource("StandardMaterial3D_cctv_screen")
+size = Vector3(1.4, 0.9, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_comm_rack"]
+material = SubResource("StandardMaterial3D_fixture_housing")
+size = Vector3(0.8, 1.8, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_file_cabinet_bank"]
+material = SubResource("StandardMaterial3D_fixture_housing")
+size = Vector3(0.6, 2.2, 5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_doc_locker"]
+material = SubResource("StandardMaterial3D_vault_steel")
+size = Vector3(0.6, 2.2, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pinboard"]
+material = SubResource("StandardMaterial3D_office_wall")
+size = Vector3(0.04, 1.8, 3.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_badge_rack"]
+material = SubResource("StandardMaterial3D_fixture_housing")
+size = Vector3(0.1, 1, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_console_desk"]
+albedo_color = Color(0.16, 0.18, 0.2, 1)
+metallic = 0.4
 roughness = 0.6
 
-[sub_resource type="BoxMesh" id="BoxMesh_y7xpi"]
-material = SubResource("StandardMaterial3D_8axau")
-size = Vector3(16, 0.04, 11)
+[sub_resource type="BoxMesh" id="BoxMesh_security_desk"]
+material = SubResource("StandardMaterial3D_console_desk")
+size = Vector3(4.2, 0.85, 1.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_inhd5"]
-size = Vector3(16, 0.04, 11)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_op_wall"]
+albedo_color = Color(0.35, 0.36, 0.38, 1)
+roughness = 0.7
 
-[sub_resource type="BoxMesh" id="BoxMesh_hjtti"]
-material = SubResource("StandardMaterial3D_hall_wall")
-size = Vector3(16.4, 6, 0.4)
+[sub_resource type="BoxMesh" id="BoxMesh_cp_wall"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(2.6, 6, 0.6)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_v5247"]
-size = Vector3(16.4, 6, 0.4)
+[sub_resource type="BoxShape3D" id="BoxShape3D_cp_wall"]
+size = Vector3(2.6, 6, 0.6)
 
-[sub_resource type="BoxMesh" id="BoxMesh_36tgx"]
-material = SubResource("StandardMaterial3D_hall_wall")
+[sub_resource type="BoxMesh" id="BoxMesh_cp_lintel"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(8.2, 2, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cp_lintel"]
+size = Vector3(8.2, 2, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_checkpoint_jamb_clad"]
+material = SubResource("StandardMaterial3D_vault_steel")
+size = Vector3(2.7, 5.8, 0.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_checkpoint_shutter"]
+material = SubResource("StandardMaterial3D_fixture_housing")
+size = Vector3(5.6, 0.5, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hazard_stripe"]
+albedo_color = Color(0.85, 0.72, 0.12, 1)
+metallic = 0.1
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="BoxMesh_hazard_threshold"]
+material = SubResource("StandardMaterial3D_hazard_stripe")
+size = Vector3(5.4, 0.015, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cctv_camera"]
+material = SubResource("StandardMaterial3D_fixture_housing")
+size = Vector3(0.25, 0.25, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_op_floor"]
+albedo_color = Color(0.22, 0.24, 0.26, 1)
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="BoxMesh_pass_floor"]
+material = SubResource("StandardMaterial3D_op_floor")
+size = Vector3(4, 0.04, 9.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pass_floor"]
+size = Vector3(5.6, 0.04, 9.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pass_west_wall"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(0.4, 6, 9.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pass_west_wall"]
+size = Vector3(0.4, 6, 9.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pass_east_wall"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(0.4, 6, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pass_east_wall"]
+size = Vector3(0.4, 6, 9.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dogleg_bulkhead"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(3.6, 6, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dogleg_bulkhead"]
+size = Vector3(3.2, 6, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_industrial_concrete"]
+albedo_color = Color(0.32, 0.33, 0.34, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_ops_pass_ceiling"]
+material = SubResource("StandardMaterial3D_industrial_concrete")
+size = Vector3(5.4, 0.2, 9.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cable_tray_ops"]
+material = SubResource("StandardMaterial3D_fixture_housing")
+size = Vector3(0.6, 0.12, 9.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vent_duct_ops"]
+material = SubResource("StandardMaterial3D_utility_pipe")
+size = Vector3(1, 0.35, 9.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_breaker_panel"]
+material = SubResource("StandardMaterial3D_fixture_housing")
+size = Vector3(0.15, 1.4, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pipe_red"]
+albedo_color = Color(0.65, 0.15, 0.12, 1)
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="BoxMesh_eyewash_station"]
+material = SubResource("StandardMaterial3D_pipe_red")
+size = Vector3(0.15, 0.8, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kickplate_ops"]
+material = SubResource("StandardMaterial3D_vault_steel")
+size = Vector3(0.04, 0.35, 9.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cr_v2_floor"]
+material = SubResource("StandardMaterial3D_op_floor")
+size = Vector3(18, 0.04, 11)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cr_v2_floor"]
+size = Vector3(18, 0.04, 11)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cr_v2_north_wall"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(18.4, 6, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cr_v2_north_wall"]
+size = Vector3(18.4, 6, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cr_v2_south_wall"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(7, 6, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cr_v2_south_wall"]
+size = Vector3(7.2, 6, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cr_v2_west_wall"]
+material = SubResource("StandardMaterial3D_op_wall")
 size = Vector3(0.4, 6, 11.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_0ior8"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_cr_v2_west_wall"]
 size = Vector3(0.4, 6, 11.4)
 
-[sub_resource type="BoxMesh" id="BoxMesh_03ds2"]
-material = SubResource("StandardMaterial3D_hall_wall")
-size = Vector3(0.4, 6, 11.4)
+[sub_resource type="BoxMesh" id="BoxMesh_cr_v2_east_wall_n"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(0.4, 6, 5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_jsbvn"]
-size = Vector3(0.4, 6, 11.4)
+[sub_resource type="BoxShape3D" id="BoxShape3D_cr_v2_east_wall_n"]
+size = Vector3(0.4, 6, 5)
 
-[sub_resource type="BoxMesh" id="BoxMesh_bx63y"]
-material = SubResource("StandardMaterial3D_hall_wall")
-size = Vector3(5, 0.2, 3)
+[sub_resource type="BoxMesh" id="BoxMesh_cr_v2_east_wall_s"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(0.4, 6, 4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_e22e1"]
-size = Vector3(5, 0.2, 3)
+[sub_resource type="BoxShape3D" id="BoxShape3D_cr_v2_east_wall_s"]
+size = Vector3(0.4, 6, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cr_v2_dais"]
+material = SubResource("StandardMaterial3D_op_floor")
+size = Vector3(6, 0.2, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cr_v2_dais"]
+size = Vector3(6, 0.2, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cctv_aux"]
+material = SubResource("StandardMaterial3D_cctv_screen")
+size = Vector3(1.6, 1, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_server_rack"]
+albedo_color = Color(0.1, 0.11, 0.13, 1)
+metallic = 0.5
+roughness = 0.65
+
+[sub_resource type="BoxMesh" id="BoxMesh_server_rack"]
+material = SubResource("StandardMaterial3D_server_rack")
+size = Vector3(1.2, 5.2, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_server_rack"]
+size = Vector3(1.2, 5.2, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_console_desk"]
+material = SubResource("StandardMaterial3D_console_desk")
+size = Vector3(5.5, 0.85, 1.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_console_desk"]
+size = Vector3(5.5, 0.85, 1.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cctv_frame"]
+material = SubResource("StandardMaterial3D_server_rack")
+size = Vector3(14, 4.8, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_acoustic_panel"]
+albedo_color = Color(0.16, 0.17, 0.19, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="BoxMesh_ctrl_room_ceiling"]
+material = SubResource("StandardMaterial3D_acoustic_panel")
+size = Vector3(18.2, 0.2, 11.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ring_segment"]
+material = SubResource("StandardMaterial3D_fixture_luminaire")
+size = Vector3(1.8, 0.15, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cctv_header_beam"]
+material = SubResource("StandardMaterial3D_fixture_housing")
+size = Vector3(16.8, 0.6, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cctv_col"]
+material = SubResource("StandardMaterial3D_fixture_housing")
+size = Vector3(0.6, 4.8, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cctv_header_plaque"]
+material = SubResource("StandardMaterial3D_sign_metal")
+size = Vector3(10, 0.5, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dais_bevel"]
+material = SubResource("StandardMaterial3D_institution_bronze")
+size = Vector3(6.2, 0.04, 4.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_console_wing"]
+material = SubResource("StandardMaterial3D_console_desk")
+size = Vector3(1.2, 0.85, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cable_umbilical"]
+material = SubResource("StandardMaterial3D_utility_pipe")
+size = Vector3(0.3, 4.6, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rack_ladder"]
+material = SubResource("StandardMaterial3D_fixture_housing")
+size = Vector3(0.6, 0.3, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_server_indicator_blue"]
+albedo_color = Color(0.1, 0.65, 0.95, 1)
+emission_enabled = true
+emission = Color(0.1, 0.65, 0.95, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_status_strip_blue"]
+material = SubResource("StandardMaterial3D_server_indicator_blue")
+size = Vector3(0.04, 3.8, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_server_indicator_green"]
+albedo_color = Color(0.15, 0.85, 0.3, 1)
+emission_enabled = true
+emission = Color(0.15, 0.85, 0.3, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_status_strip_green"]
+material = SubResource("StandardMaterial3D_server_indicator_green")
+size = Vector3(0.04, 3.8, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_acoustic_wall_panel"]
+material = SubResource("StandardMaterial3D_acoustic_panel")
+size = Vector3(0.05, 5.2, 10.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_telemetry_board"]
+material = SubResource("StandardMaterial3D_cctv_screen")
+size = Vector3(0.04, 1.8, 3.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_svc_trans_floor1"]
+material = SubResource("StandardMaterial3D_op_floor")
+size = Vector3(13, 0.04, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_svc_trans_floor1"]
+size = Vector3(13, 0.04, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_svc_trans_floor2"]
+material = SubResource("StandardMaterial3D_op_floor")
+size = Vector3(4, 0.04, 18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_svc_trans_floor2"]
+size = Vector3(4, 0.04, 18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trans_ceiling_ew"]
+material = SubResource("StandardMaterial3D_industrial_concrete")
+size = Vector3(13, 0.2, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trans_ceiling_ns"]
+material = SubResource("StandardMaterial3D_industrial_concrete")
+size = Vector3(4, 0.2, 18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obs_niche"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(3, 1.2, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_obs_niche"]
+size = Vector3(2.5, 1.1, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cover_prop"]
+albedo_color = Color(0.25, 0.3, 0.35, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_cover_rack"]
+material = SubResource("StandardMaterial3D_cover_prop")
+size = Vector3(1.2, 2.4, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cover_rack"]
+size = Vector3(1.2, 2.4, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cover_crates"]
+material = SubResource("StandardMaterial3D_cover_prop")
+size = Vector3(2, 1.2, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cover_crates"]
+size = Vector3(2, 1.2, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cover_divider"]
+material = SubResource("StandardMaterial3D_cover_prop")
+size = Vector3(0.4, 2.4, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cover_divider"]
+size = Vector3(0.4, 2.4, 3.5)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gj72q"]
 albedo_color = Color(0.25, 0.24, 0.28, 1)
@@ -357,6 +978,26 @@ size = Vector3(0.4, 6, 5.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_v0wwv"]
 size = Vector3(0.4, 6, 5.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_server_wing_ceiling"]
+material = SubResource("StandardMaterial3D_acoustic_panel")
+size = Vector3(14.2, 0.2, 12.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cable_ladder_srv"]
+material = SubResource("StandardMaterial3D_fixture_housing")
+size = Vector3(0.8, 0.12, 11.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hvac_srv"]
+material = SubResource("StandardMaterial3D_utility_pipe")
+size = Vector3(1.2, 0.45, 11.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_server_rack_unit"]
+material = SubResource("StandardMaterial3D_server_rack")
+size = Vector3(1.1, 4.2, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_server_floor_grid"]
+material = SubResource("StandardMaterial3D_corridor_tile")
+size = Vector3(13.8, 0.015, 11.8)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s1284"]
 albedo_color = Color(0.22, 0.22, 0.23, 1)
@@ -453,6 +1094,30 @@ size = Vector3(0.4, 6, 12)
 [sub_resource type="BoxShape3D" id="BoxShape3D_a7f75"]
 size = Vector3(0.4, 6, 12)
 
+[sub_resource type="BoxMesh" id="BoxMesh_svc_corr_ceiling"]
+material = SubResource("StandardMaterial3D_industrial_concrete")
+size = Vector3(3.6, 0.2, 23.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_svc_loading_ceiling"]
+material = SubResource("StandardMaterial3D_industrial_concrete")
+size = Vector3(13.2, 0.2, 10.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_svc_maint_ceiling"]
+material = SubResource("StandardMaterial3D_industrial_concrete")
+size = Vector3(13.2, 0.2, 11.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sprinkler_pipe"]
+material = SubResource("StandardMaterial3D_pipe_red")
+size = Vector3(0.08, 0.08, 12.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hazard_floor_strip"]
+material = SubResource("StandardMaterial3D_hazard_stripe")
+size = Vector3(12.8, 0.015, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_industrial_shelf"]
+material = SubResource("StandardMaterial3D_fixture_housing")
+size = Vector3(1, 3.2, 3)
+
 [sub_resource type="BoxMesh" id="BoxMesh_eycxi"]
 material = SubResource("StandardMaterial3D_s1284")
 size = Vector3(3.4, 0.04, 19.5)
@@ -495,366 +1160,30 @@ size = Vector3(7, 6, 0.4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_col0v"]
 size = Vector3(7, 6, 0.4)
 
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_op_floor"]
-albedo_color = Color(0.22, 0.24, 0.26, 1)
-roughness = 0.65
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_op_wall"]
-albedo_color = Color(0.35, 0.36, 0.38, 1)
-roughness = 0.7
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cctv_screen"]
-albedo_color = Color(0.04, 0.08, 0.06, 1)
-roughness = 0.3
-emission_enabled = true
-emission = Color(0.04, 0.15, 0.08, 1)
-emission_energy_multiplier = 0.3
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cover_prop"]
-albedo_color = Color(0.25, 0.3, 0.35, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_cp_wall"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(2.6, 6, 0.6)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_cp_wall"]
-size = Vector3(2.6, 6, 0.6)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cp_lintel"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(8.2, 2, 0.6)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_cp_lintel"]
-size = Vector3(8.2, 2, 0.6)
-
-[sub_resource type="BoxMesh" id="BoxMesh_pass_floor"]
-material = SubResource("StandardMaterial3D_op_floor")
-size = Vector3(4, 0.04, 9.5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_pass_floor"]
-size = Vector3(5.6, 0.04, 9.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_pass_west_wall"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(0.4, 6, 9.5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_pass_west_wall"]
-size = Vector3(0.4, 6, 9.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_pass_east_wall"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(0.4, 6, 4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_pass_east_wall"]
-size = Vector3(0.4, 6, 9.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_dogleg_bulkhead"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(3.6, 6, 0.4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_dogleg_bulkhead"]
-size = Vector3(3.2, 6, 0.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_dogleg_floor"]
-material = SubResource("StandardMaterial3D_op_floor")
-size = Vector3(6, 0.04, 4.5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_dogleg_floor"]
-size = Vector3(6, 0.04, 4.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cr_v2_floor"]
-material = SubResource("StandardMaterial3D_op_floor")
-size = Vector3(18, 0.04, 11)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_cr_v2_floor"]
-size = Vector3(18, 0.04, 11)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cr_v2_north_wall"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(18.4, 6, 0.4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_cr_v2_north_wall"]
-size = Vector3(18.4, 6, 0.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cr_v2_south_wall"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(7, 6, 0.4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_cr_v2_south_wall"]
-size = Vector3(7.2, 6, 0.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cr_v2_west_wall"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(0.4, 6, 11.4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_cr_v2_west_wall"]
-size = Vector3(0.4, 6, 11.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cr_v2_east_wall_n"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(0.4, 6, 5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_cr_v2_east_wall_n"]
-size = Vector3(0.4, 6, 5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cr_v2_east_wall_s"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(0.4, 6, 4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_cr_v2_east_wall_s"]
-size = Vector3(0.4, 6, 4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cr_v2_dais"]
-material = SubResource("StandardMaterial3D_op_floor")
-size = Vector3(6, 0.2, 4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_cr_v2_dais"]
-size = Vector3(6, 0.2, 4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_svc_trans_floor1"]
-material = SubResource("StandardMaterial3D_op_floor")
-size = Vector3(13, 0.04, 4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_svc_trans_floor1"]
-size = Vector3(13, 0.04, 4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_svc_trans_floor2"]
-material = SubResource("StandardMaterial3D_op_floor")
-size = Vector3(4, 0.04, 18)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_svc_trans_floor2"]
-size = Vector3(4, 0.04, 18)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cover_rack"]
-material = SubResource("StandardMaterial3D_cover_prop")
-size = Vector3(1.2, 2.4, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_cover_rack"]
-size = Vector3(1.2, 2.4, 3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cover_crates"]
-material = SubResource("StandardMaterial3D_cover_prop")
-size = Vector3(2, 1.2, 2)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_cover_crates"]
-size = Vector3(2, 1.2, 2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cover_divider"]
-material = SubResource("StandardMaterial3D_cover_prop")
-size = Vector3(0.4, 2.4, 3.5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_cover_divider"]
-size = Vector3(0.4, 2.4, 3.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_obs_niche"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(3, 1.2, 0.4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_obs_niche"]
-size = Vector3(2.5, 1.1, 0.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cctv_aux"]
-material = SubResource("StandardMaterial3D_cctv_screen")
-size = Vector3(1.6, 1, 0.08)
-
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vault_steel"]
-albedo_color = Color(0.12, 0.14, 0.18, 1)
-metallic = 0.9
-roughness = 0.22
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vault_gold"]
-albedo_color = Color(0.65, 0.52, 0.22, 1)
-metallic = 0.8
-roughness = 0.35
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_server_rack"]
-albedo_color = Color(0.1, 0.11, 0.13, 1)
-metallic = 0.5
-roughness = 0.65
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_console_desk"]
-albedo_color = Color(0.16, 0.18, 0.2, 1)
-metallic = 0.4
-roughness = 0.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_vault_jamb"]
-material = SubResource("StandardMaterial3D_vault_steel")
-size = Vector3(0.8, 5.5, 0.8)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_vault_jamb"]
-size = Vector3(0.8, 5.5, 0.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_vault_lintel"]
-material = SubResource("StandardMaterial3D_vault_steel")
-size = Vector3(0.8, 1.2, 6.4)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_vault_bulkhead"]
-material = SubResource("StandardMaterial3D_vault_steel")
-top_radius = 2.1
-bottom_radius = 2.1
-height = 0.65
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_vault_wheel"]
-material = SubResource("StandardMaterial3D_vault_gold")
-top_radius = 0.6
-bottom_radius = 0.6
-height = 0.18
-
-[sub_resource type="BoxMesh" id="BoxMesh_vault_hinge"]
-material = SubResource("StandardMaterial3D_vault_steel")
-size = Vector3(0.4, 1.8, 0.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_vault_lockers"]
-material = SubResource("StandardMaterial3D_vault_steel")
-size = Vector3(0.4, 4, 4.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_hall_column"]
-material = SubResource("StandardMaterial3D_vault_steel")
-size = Vector3(1.2, 6, 1.2)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_hall_column"]
-size = Vector3(1.2, 6, 1.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_server_rack"]
-material = SubResource("StandardMaterial3D_server_rack")
-size = Vector3(1.2, 5.2, 2)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_server_rack"]
-size = Vector3(1.2, 5.2, 2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_console_desk"]
-material = SubResource("StandardMaterial3D_console_desk")
-size = Vector3(5.5, 0.85, 1.8)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_console_desk"]
-size = Vector3(5.5, 0.85, 1.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cctv_frame"]
-material = SubResource("StandardMaterial3D_server_rack")
-size = Vector3(14, 4.8, 0.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_hall_ceiling_slab"]
-material = SubResource("StandardMaterial3D_institution_ceiling")
-size = Vector3(30, 0.2, 24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_coffer_beam_long"]
-material = SubResource("StandardMaterial3D_institution_ceiling")
-size = Vector3(0.8, 0.45, 24)
-
-[sub_resource type="BoxMesh" id="BoxMesh_coffer_beam_trans"]
-material = SubResource("StandardMaterial3D_institution_ceiling")
-size = Vector3(29.6, 0.45, 0.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_coffer_beam_sub"]
-material = SubResource("StandardMaterial3D_institution_ceiling")
-size = Vector3(29.6, 0.35, 0.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_column_plinth"]
-material = SubResource("StandardMaterial3D_institution_granite_dark")
-size = Vector3(1.44, 0.7, 1.44)
-
-[sub_resource type="BoxMesh" id="BoxMesh_column_shaft"]
-material = SubResource("StandardMaterial3D_institution_sandstone")
-size = Vector3(1.26, 4.2, 1.26)
-
-[sub_resource type="BoxMesh" id="BoxMesh_column_band"]
-material = SubResource("StandardMaterial3D_institution_bronze")
-size = Vector3(1.32, 0.12, 1.32)
-
-[sub_resource type="BoxMesh" id="BoxMesh_column_capital"]
-material = SubResource("StandardMaterial3D_institution_sandstone")
-size = Vector3(1.5, 0.6, 1.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_portal_jamb_south"]
-material = SubResource("StandardMaterial3D_institution_granite_dark")
-size = Vector3(0.5, 5.4, 0.6)
-
-[sub_resource type="BoxMesh" id="BoxMesh_portal_lintel_south"]
-material = SubResource("StandardMaterial3D_institution_sandstone")
-size = Vector3(7, 0.8, 0.65)
-
-[sub_resource type="BoxMesh" id="BoxMesh_portal_jamb_corridor"]
-material = SubResource("StandardMaterial3D_institution_granite_dark")
-size = Vector3(0.4, 5.4, 0.6)
-
-[sub_resource type="BoxMesh" id="BoxMesh_portal_lintel_corridor"]
-material = SubResource("StandardMaterial3D_institution_sandstone")
-size = Vector3(5.8, 0.8, 0.65)
-
-[sub_resource type="BoxMesh" id="BoxMesh_portal_jamb_vault"]
-material = SubResource("StandardMaterial3D_institution_granite_dark")
-size = Vector3(0.6, 5.4, 0.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_portal_lintel_vault"]
-material = SubResource("StandardMaterial3D_institution_sandstone")
-size = Vector3(0.65, 0.8, 5.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_portal_trim_south"]
-material = SubResource("StandardMaterial3D_institution_bronze")
-size = Vector3(6.2, 0.1, 0.68)
-
-[sub_resource type="BoxMesh" id="BoxMesh_portal_trim_corridor"]
-material = SubResource("StandardMaterial3D_institution_bronze")
-size = Vector3(5.2, 0.1, 0.68)
-
-[sub_resource type="BoxMesh" id="BoxMesh_portal_trim_vault"]
-material = SubResource("StandardMaterial3D_institution_bronze")
-size = Vector3(0.68, 0.1, 5.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_plinth_south"]
-material = SubResource("StandardMaterial3D_institution_granite_dark")
-size = Vector3(12.4, 0.3, 0.48)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_wainscot_south"]
-material = SubResource("StandardMaterial3D_institution_granite_dark")
-size = Vector3(12.4, 1.1, 0.44)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_rail_south"]
-material = SubResource("StandardMaterial3D_institution_bronze")
-size = Vector3(12.4, 0.08, 0.46)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_plinth_north"]
-material = SubResource("StandardMaterial3D_institution_granite_dark")
-size = Vector3(12.9, 0.3, 0.48)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_wainscot_north"]
-material = SubResource("StandardMaterial3D_institution_granite_dark")
-size = Vector3(12.9, 1.1, 0.44)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_rail_north"]
-material = SubResource("StandardMaterial3D_institution_bronze")
-size = Vector3(12.9, 0.08, 0.46)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_plinth_west"]
-material = SubResource("StandardMaterial3D_institution_granite_dark")
-size = Vector3(0.48, 0.3, 9.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_wainscot_west"]
-material = SubResource("StandardMaterial3D_institution_granite_dark")
-size = Vector3(0.44, 1.1, 9.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_rail_west"]
-material = SubResource("StandardMaterial3D_institution_bronze")
-size = Vector3(0.46, 0.08, 9.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_plinth_east"]
-material = SubResource("StandardMaterial3D_institution_granite_dark")
-size = Vector3(0.48, 0.3, 12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_wainscot_east"]
-material = SubResource("StandardMaterial3D_institution_granite_dark")
-size = Vector3(0.44, 1.1, 12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wall_rail_east"]
-material = SubResource("StandardMaterial3D_institution_bronze")
-size = Vector3(0.46, 0.08, 12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_pilaster_east"]
-material = SubResource("StandardMaterial3D_institution_sandstone")
-size = Vector3(0.18, 5.6, 0.8)
+[sub_resource type="BoxMesh" id="BoxMesh_stealth_ceiling_ns"]
+material = SubResource("StandardMaterial3D_industrial_concrete")
+size = Vector3(3.4, 0.2, 19.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stealth_ceiling_conn"]
+material = SubResource("StandardMaterial3D_industrial_concrete")
+size = Vector3(8.8, 0.2, 2.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stealth_grate"]
+albedo_color = Color(0.15, 0.16, 0.17, 1)
+metallic = 0.75
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_stealth_grate_ns"]
+material = SubResource("StandardMaterial3D_stealth_grate")
+size = Vector3(2.6, 0.015, 19)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stealth_grate_conn"]
+material = SubResource("StandardMaterial3D_stealth_grate")
+size = Vector3(8.4, 0.015, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stealth_exit_sign"]
+material = SubResource("StandardMaterial3D_exit_sign_red")
+size = Vector3(0.6, 0.3, 0.08)
 
 [node name="BlackoutEnvironment" type="Node3D" unique_id=664998281]
 
@@ -979,177 +1308,176 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0, 8)
 [node name="HallCenterMarker" type="Marker3D" parent="Architecture/MainHall/Markers" unique_id=1261352785]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 
-[node name="HallColumns" type="Node3D" parent="Architecture/MainHall"]
+[node name="HallColumns" type="Node3D" parent="Architecture/MainHall" unique_id=550700809]
 
-[node name="Column_NW" type="StaticBody3D" parent="Architecture/MainHall/HallColumns"]
+[node name="Column_NW" type="StaticBody3D" parent="Architecture/MainHall/HallColumns" unique_id=2083927468]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3, 4)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/MainHall/HallColumns/Column_NW"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/MainHall/HallColumns/Column_NW" unique_id=1708741429]
 mesh = SubResource("BoxMesh_hall_column")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/HallColumns/Column_NW"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/HallColumns/Column_NW" unique_id=2066894191]
 shape = SubResource("BoxShape3D_hall_column")
 
-[node name="Column_NE" type="StaticBody3D" parent="Architecture/MainHall/HallColumns"]
+[node name="Column_NE" type="StaticBody3D" parent="Architecture/MainHall/HallColumns" unique_id=1964437455]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3, 4)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/MainHall/HallColumns/Column_NE"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/MainHall/HallColumns/Column_NE" unique_id=1937225888]
 mesh = SubResource("BoxMesh_hall_column")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/HallColumns/Column_NE"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/HallColumns/Column_NE" unique_id=1434986319]
 shape = SubResource("BoxShape3D_hall_column")
 
-[node name="Column_SW" type="StaticBody3D" parent="Architecture/MainHall/HallColumns"]
+[node name="Column_SW" type="StaticBody3D" parent="Architecture/MainHall/HallColumns" unique_id=1051103779]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3, 14)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/MainHall/HallColumns/Column_SW"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/MainHall/HallColumns/Column_SW" unique_id=568066456]
 mesh = SubResource("BoxMesh_hall_column")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/HallColumns/Column_SW"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/HallColumns/Column_SW" unique_id=1752870187]
 shape = SubResource("BoxShape3D_hall_column")
 
-[node name="Column_SE" type="StaticBody3D" parent="Architecture/MainHall/HallColumns"]
+[node name="Column_SE" type="StaticBody3D" parent="Architecture/MainHall/HallColumns" unique_id=1341574604]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3, 14)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/MainHall/HallColumns/Column_SE"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/MainHall/HallColumns/Column_SE" unique_id=550290273]
 mesh = SubResource("BoxMesh_hall_column")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/HallColumns/Column_SE"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/HallColumns/Column_SE" unique_id=261054904]
 shape = SubResource("BoxShape3D_hall_column")
 
+[node name="VisualDressing" type="Node3D" parent="Architecture/MainHall" unique_id=723434975]
 
-[node name="VisualDressing" type="Node3D" parent="Architecture/MainHall"]
+[node name="Ceiling" type="Node3D" parent="Architecture/MainHall/VisualDressing" unique_id=1347893871]
 
-[node name="Ceiling" type="Node3D" parent="Architecture/MainHall/VisualDressing"]
-
-[node name="CeilingSlab" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Ceiling"]
+[node name="CeilingSlab" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Ceiling" unique_id=1633808451]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.85, 8)
 mesh = SubResource("BoxMesh_hall_ceiling_slab")
 
-[node name="Beam_Long_West" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Ceiling"]
+[node name="Beam_Long_West" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Ceiling" unique_id=683729409]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 5.6, 8)
 mesh = SubResource("BoxMesh_coffer_beam_long")
 
-[node name="Beam_Long_East" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Ceiling"]
+[node name="Beam_Long_East" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Ceiling" unique_id=684790488]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 5.6, 8)
 mesh = SubResource("BoxMesh_coffer_beam_long")
 
-[node name="Beam_Long_Center" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Ceiling"]
+[node name="Beam_Long_Center" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Ceiling" unique_id=1979324310]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.65, 8)
 mesh = SubResource("BoxMesh_coffer_beam_long")
 
-[node name="Beam_Trans_North" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Ceiling"]
+[node name="Beam_Trans_North" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Ceiling" unique_id=362157842]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.6, 4)
 mesh = SubResource("BoxMesh_coffer_beam_trans")
 
-[node name="Beam_Trans_South" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Ceiling"]
+[node name="Beam_Trans_South" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Ceiling" unique_id=1969104041]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.6, 14)
 mesh = SubResource("BoxMesh_coffer_beam_trans")
 
-[node name="Beam_Trans_Center" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Ceiling"]
+[node name="Beam_Trans_Center" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Ceiling" unique_id=2082374210]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.65, 8)
 mesh = SubResource("BoxMesh_coffer_beam_sub")
 
-[node name="Columns" type="Node3D" parent="Architecture/MainHall/VisualDressing"]
+[node name="Columns" type="Node3D" parent="Architecture/MainHall/VisualDressing" unique_id=278918879]
 
-[node name="ColCladding_NW" type="Node3D" parent="Architecture/MainHall/VisualDressing/Columns"]
+[node name="ColCladding_NW" type="Node3D" parent="Architecture/MainHall/VisualDressing/Columns" unique_id=58837172]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 4)
 
-[node name="Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_NW"]
+[node name="Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_NW" unique_id=1848661866]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
 mesh = SubResource("BoxMesh_column_plinth")
 
-[node name="Shaft" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_NW"]
+[node name="Shaft" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_NW" unique_id=1704874698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
 mesh = SubResource("BoxMesh_column_shaft")
 
-[node name="Band" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_NW"]
+[node name="Band" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_NW" unique_id=38873517]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 mesh = SubResource("BoxMesh_column_band")
 
-[node name="Capital" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_NW"]
+[node name="Capital" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_NW" unique_id=859637845]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
 mesh = SubResource("BoxMesh_column_capital")
 
-[node name="ColCladding_NE" type="Node3D" parent="Architecture/MainHall/VisualDressing/Columns"]
+[node name="ColCladding_NE" type="Node3D" parent="Architecture/MainHall/VisualDressing/Columns" unique_id=1886180855]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 4)
 
-[node name="Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_NE"]
+[node name="Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_NE" unique_id=1970969449]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
 mesh = SubResource("BoxMesh_column_plinth")
 
-[node name="Shaft" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_NE"]
+[node name="Shaft" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_NE" unique_id=1975400582]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
 mesh = SubResource("BoxMesh_column_shaft")
 
-[node name="Band" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_NE"]
+[node name="Band" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_NE" unique_id=1217992992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 mesh = SubResource("BoxMesh_column_band")
 
-[node name="Capital" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_NE"]
+[node name="Capital" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_NE" unique_id=21957898]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
 mesh = SubResource("BoxMesh_column_capital")
 
-[node name="ColCladding_SW" type="Node3D" parent="Architecture/MainHall/VisualDressing/Columns"]
+[node name="ColCladding_SW" type="Node3D" parent="Architecture/MainHall/VisualDressing/Columns" unique_id=578499764]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 14)
 
-[node name="Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_SW"]
+[node name="Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_SW" unique_id=291451998]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
 mesh = SubResource("BoxMesh_column_plinth")
 
-[node name="Shaft" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_SW"]
+[node name="Shaft" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_SW" unique_id=971833853]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
 mesh = SubResource("BoxMesh_column_shaft")
 
-[node name="Band" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_SW"]
+[node name="Band" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_SW" unique_id=1543465157]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 mesh = SubResource("BoxMesh_column_band")
 
-[node name="Capital" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_SW"]
+[node name="Capital" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_SW" unique_id=1431840999]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
 mesh = SubResource("BoxMesh_column_capital")
 
-[node name="ColCladding_SE" type="Node3D" parent="Architecture/MainHall/VisualDressing/Columns"]
+[node name="ColCladding_SE" type="Node3D" parent="Architecture/MainHall/VisualDressing/Columns" unique_id=1620482815]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 14)
 
-[node name="Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_SE"]
+[node name="Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_SE" unique_id=1628391528]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
 mesh = SubResource("BoxMesh_column_plinth")
 
-[node name="Shaft" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_SE"]
+[node name="Shaft" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_SE" unique_id=2004993309]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
 mesh = SubResource("BoxMesh_column_shaft")
 
-[node name="Band" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_SE"]
+[node name="Band" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_SE" unique_id=316134735]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 mesh = SubResource("BoxMesh_column_band")
 
-[node name="Capital" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_SE"]
+[node name="Capital" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Columns/ColCladding_SE" unique_id=191001458]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
 mesh = SubResource("BoxMesh_column_capital")
 
-[node name="Portals" type="Node3D" parent="Architecture/MainHall/VisualDressing"]
+[node name="Portals" type="Node3D" parent="Architecture/MainHall/VisualDressing" unique_id=2133521079]
 
-[node name="Portal_SouthEntrance" type="Node3D" parent="Architecture/MainHall/VisualDressing/Portals"]
+[node name="Portal_SouthEntrance" type="Node3D" parent="Architecture/MainHall/VisualDressing/Portals" unique_id=934478063]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 20.2)
 
-[node name="Jamb_West" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance"]
+[node name="Jamb_West" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance" unique_id=1983057878]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 2.7, 0)
 mesh = SubResource("BoxMesh_portal_jamb_south")
 
-[node name="Jamb_East" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance"]
+[node name="Jamb_East" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance" unique_id=1920779559]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 2.7, 0)
 mesh = SubResource("BoxMesh_portal_jamb_south")
 
-[node name="Lintel" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance"]
+[node name="Lintel" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance" unique_id=1326751878]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
 mesh = SubResource("BoxMesh_portal_lintel_south")
 
-[node name="BronzeTrim" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance"]
+[node name="BronzeTrim" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance" unique_id=1947698667]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.75, 0)
 mesh = SubResource("BoxMesh_portal_trim_south")
 
-[node name="Sign" type="Label3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance"]
+[node name="Sign" type="Label3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance" unique_id=1695012100]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, -0.35)
 modulate = Color(0.85, 0.78, 0.65, 1)
 outline_modulate = Color(0.1, 0.08, 0.05, 1)
@@ -1157,26 +1485,26 @@ text = "NATIONAL RESERVE OF INDIA // CENTRAL ATRIUM"
 font_size = 20
 outline_size = 4
 
-[node name="Portal_CorridorB" type="Node3D" parent="Architecture/MainHall/VisualDressing/Portals"]
+[node name="Portal_CorridorB" type="Node3D" parent="Architecture/MainHall/VisualDressing/Portals" unique_id=653434308]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.2)
 
-[node name="Jamb_West" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_CorridorB"]
+[node name="Jamb_West" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_CorridorB" unique_id=1462060602]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 2.7, 0)
 mesh = SubResource("BoxMesh_portal_jamb_corridor")
 
-[node name="Jamb_East" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_CorridorB"]
+[node name="Jamb_East" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_CorridorB" unique_id=1593060622]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 2.7, 0)
 mesh = SubResource("BoxMesh_portal_jamb_corridor")
 
-[node name="Lintel" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_CorridorB"]
+[node name="Lintel" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_CorridorB" unique_id=1380811528]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
 mesh = SubResource("BoxMesh_portal_lintel_corridor")
 
-[node name="BronzeTrim" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_CorridorB"]
+[node name="BronzeTrim" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_CorridorB" unique_id=144196936]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.75, 0)
 mesh = SubResource("BoxMesh_portal_trim_corridor")
 
-[node name="Sign" type="Label3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_CorridorB"]
+[node name="Sign" type="Label3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_CorridorB" unique_id=1391772462]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0.35)
 modulate = Color(0.85, 0.78, 0.65, 1)
 outline_modulate = Color(0.1, 0.08, 0.05, 1)
@@ -1184,26 +1512,26 @@ text = "SECTOR B // ARCHIVE CORRIDOR // AUTHORIZED ACCESS ONLY"
 font_size = 18
 outline_size = 4
 
-[node name="Portal_VaultWing" type="Node3D" parent="Architecture/MainHall/VisualDressing/Portals"]
+[node name="Portal_VaultWing" type="Node3D" parent="Architecture/MainHall/VisualDressing/Portals" unique_id=255840172]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0, 8)
 
-[node name="Jamb_North" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing"]
+[node name="Jamb_North" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing" unique_id=782942860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -2.7)
 mesh = SubResource("BoxMesh_portal_jamb_vault")
 
-[node name="Jamb_South" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing"]
+[node name="Jamb_South" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing" unique_id=1675771181]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 2.7)
 mesh = SubResource("BoxMesh_portal_jamb_vault")
 
-[node name="Lintel" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing"]
+[node name="Lintel" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing" unique_id=1615643380]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
 mesh = SubResource("BoxMesh_portal_lintel_vault")
 
-[node name="BronzeTrim" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing"]
+[node name="BronzeTrim" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing" unique_id=1126838495]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.75, 0)
 mesh = SubResource("BoxMesh_portal_trim_vault")
 
-[node name="Sign" type="Label3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing"]
+[node name="Sign" type="Label3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing" unique_id=662139938]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.35, 5.2, 0)
 modulate = Color(0.85, 0.78, 0.65, 1)
 outline_modulate = Color(0.1, 0.08, 0.05, 1)
@@ -1211,113 +1539,113 @@ text = "TREASURY VAULT 01 // SECURE CORRIDOR // LEVEL 4 CLEARANCE"
 font_size = 18
 outline_size = 4
 
-[node name="WallDressing" type="Node3D" parent="Architecture/MainHall/VisualDressing"]
+[node name="WallDressing" type="Node3D" parent="Architecture/MainHall/VisualDressing" unique_id=1274002058]
 
-[node name="SouthWall_West_Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="SouthWall_West_Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=1376133838]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 0.15, 20.2)
 mesh = SubResource("BoxMesh_wall_plinth_south")
 
-[node name="SouthWall_West_Wainscot" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="SouthWall_West_Wainscot" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=794931067]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 0.85, 20.2)
 mesh = SubResource("BoxMesh_wall_wainscot_south")
 
-[node name="SouthWall_West_Rail" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="SouthWall_West_Rail" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=252047675]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 1.4, 20.2)
 mesh = SubResource("BoxMesh_wall_rail_south")
 
-[node name="SouthWall_East_Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="SouthWall_East_Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=1890533890]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0.15, 20.2)
 mesh = SubResource("BoxMesh_wall_plinth_south")
 
-[node name="SouthWall_East_Wainscot" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="SouthWall_East_Wainscot" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=844152121]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0.85, 20.2)
 mesh = SubResource("BoxMesh_wall_wainscot_south")
 
-[node name="SouthWall_East_Rail" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="SouthWall_East_Rail" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=286396766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 1.4, 20.2)
 mesh = SubResource("BoxMesh_wall_rail_south")
 
-[node name="NorthWall_West_Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="NorthWall_West_Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=1197305547]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.95, 0.15, -4.2)
 mesh = SubResource("BoxMesh_wall_plinth_north")
 
-[node name="NorthWall_West_Wainscot" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="NorthWall_West_Wainscot" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=913347688]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.95, 0.85, -4.2)
 mesh = SubResource("BoxMesh_wall_wainscot_north")
 
-[node name="NorthWall_West_Rail" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="NorthWall_West_Rail" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=1258077277]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.95, 1.4, -4.2)
 mesh = SubResource("BoxMesh_wall_rail_north")
 
-[node name="NorthWall_East_Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="NorthWall_East_Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=1048016871]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.95, 0.15, -4.2)
 mesh = SubResource("BoxMesh_wall_plinth_north")
 
-[node name="NorthWall_East_Wainscot" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="NorthWall_East_Wainscot" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=1557101166]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.95, 0.85, -4.2)
 mesh = SubResource("BoxMesh_wall_wainscot_north")
 
-[node name="NorthWall_East_Rail" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="NorthWall_East_Rail" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=1452658629]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.95, 1.4, -4.2)
 mesh = SubResource("BoxMesh_wall_rail_north")
 
-[node name="WestWall_North_Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="WestWall_North_Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=404984059]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0.15, 0.75)
 mesh = SubResource("BoxMesh_wall_plinth_west")
 
-[node name="WestWall_North_Wainscot" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="WestWall_North_Wainscot" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=1091251959]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0.85, 0.75)
 mesh = SubResource("BoxMesh_wall_wainscot_west")
 
-[node name="WestWall_North_Rail" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="WestWall_North_Rail" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=1215729384]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 1.4, 0.75)
 mesh = SubResource("BoxMesh_wall_rail_west")
 
-[node name="WestWall_South_Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="WestWall_South_Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=890771157]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0.15, 15.25)
 mesh = SubResource("BoxMesh_wall_plinth_west")
 
-[node name="WestWall_South_Wainscot" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="WestWall_South_Wainscot" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=1478407579]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 0.85, 15.25)
 mesh = SubResource("BoxMesh_wall_wainscot_west")
 
-[node name="WestWall_South_Rail" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="WestWall_South_Rail" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=595757894]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 1.4, 15.25)
 mesh = SubResource("BoxMesh_wall_rail_west")
 
-[node name="EastWall_North_Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="EastWall_North_Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=1541252619]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 0.15, 2)
 mesh = SubResource("BoxMesh_wall_plinth_east")
 
-[node name="EastWall_North_Wainscot" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="EastWall_North_Wainscot" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=1663720034]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 0.85, 2)
 mesh = SubResource("BoxMesh_wall_wainscot_east")
 
-[node name="EastWall_North_Rail" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="EastWall_North_Rail" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=628373236]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 1.4, 2)
 mesh = SubResource("BoxMesh_wall_rail_east")
 
-[node name="EastWall_South_Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="EastWall_South_Plinth" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=278645083]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 0.15, 14)
 mesh = SubResource("BoxMesh_wall_plinth_east")
 
-[node name="EastWall_South_Wainscot" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="EastWall_South_Wainscot" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=857178022]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 0.85, 14)
 mesh = SubResource("BoxMesh_wall_wainscot_east")
 
-[node name="EastWall_South_Rail" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="EastWall_South_Rail" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=1300877744]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 1.4, 14)
 mesh = SubResource("BoxMesh_wall_rail_east")
 
-[node name="EastWall_Pilaster_1" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="EastWall_Pilaster_1" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=1816866360]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.05, 3, 4)
 mesh = SubResource("BoxMesh_pilaster_east")
 
-[node name="EastWall_Pilaster_2" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="EastWall_Pilaster_2" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=269042808]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.05, 3, 8)
 mesh = SubResource("BoxMesh_pilaster_east")
 
-[node name="EastWall_Pilaster_3" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing"]
+[node name="EastWall_Pilaster_3" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/WallDressing" unique_id=76776397]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.05, 3, 12)
 mesh = SubResource("BoxMesh_pilaster_east")
 
@@ -1407,62 +1735,62 @@ shape = SubResource("BoxShape3D_14q5c")
 [node name="VaultCrimeSceneDais" type="StaticBody3D" parent="Architecture/VaultWing" unique_id=558750034]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.4, 0.1, 8)
 
-[node name="HeroVaultDoorAssembly" type="Node3D" parent="Architecture/VaultWing"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/VaultWing/VaultCrimeSceneDais" unique_id=1612773802]
+mesh = SubResource("BoxMesh_clsy3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/VaultWing/VaultCrimeSceneDais" unique_id=1072786468]
+shape = SubResource("BoxShape3D_mmc26")
+
+[node name="HeroVaultDoorAssembly" type="Node3D" parent="Architecture/VaultWing" unique_id=1227963795]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.2, 0, 8)
 
-[node name="LeftJamb" type="StaticBody3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly"]
+[node name="LeftJamb" type="StaticBody3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly" unique_id=203157815]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, -2.8)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly/LeftJamb"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly/LeftJamb" unique_id=1030470539]
 mesh = SubResource("BoxMesh_vault_jamb")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly/LeftJamb"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly/LeftJamb" unique_id=1833341186]
 shape = SubResource("BoxShape3D_vault_jamb")
 
-[node name="RightJamb" type="StaticBody3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly"]
+[node name="RightJamb" type="StaticBody3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly" unique_id=1217333564]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 2.8)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly/RightJamb"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly/RightJamb" unique_id=1576462774]
 mesh = SubResource("BoxMesh_vault_jamb")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly/RightJamb"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly/RightJamb" unique_id=2136920262]
 shape = SubResource("BoxShape3D_vault_jamb")
 
-[node name="Lintel" type="StaticBody3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly"]
+[node name="Lintel" type="StaticBody3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly" unique_id=872828087]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 0)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly/Lintel"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly/Lintel" unique_id=720469591]
 mesh = SubResource("BoxMesh_vault_lintel")
 
-[node name="VaultBulkheadMesh" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly"]
+[node name="VaultBulkheadMesh" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly" unique_id=1044541348]
 transform = Transform3D(0.258819, 0, 0.965926, 0, 1, 0, -0.965926, 0, 0.258819, 0.4, 2.7, 0)
 mesh = SubResource("CylinderMesh_vault_bulkhead")
 
-[node name="CentralWheelMesh" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly"]
+[node name="CentralWheelMesh" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly" unique_id=1054222118]
 transform = Transform3D(0.258819, 0, 0.965926, 0, 1, 0, -0.965926, 0, 0.258819, 0.75, 2.7, 0)
 mesh = SubResource("CylinderMesh_vault_wheel")
 
-[node name="HingeArmMesh" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly"]
+[node name="HingeArmMesh" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly" unique_id=1385526017]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 2.7, -2.4)
 mesh = SubResource("BoxMesh_vault_hinge")
 
-[node name="InteriorLockersMesh" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly"]
+[node name="InteriorLockersMesh" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly" unique_id=1375353885]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 2.7, 0)
 mesh = SubResource("BoxMesh_vault_lockers")
 
-[node name="VaultDoorLabel" type="Label3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly"]
+[node name="VaultDoorLabel" type="Label3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly" unique_id=788068051]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 5.4, 0)
 modulate = Color(0.9, 0.75, 0.25, 1)
 outline_modulate = Color(0.1, 0.05, 0, 1)
 text = "TREASURY VAULT 01 // RESERVE BULKHEAD"
 font_size = 28
 outline_size = 6
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/VaultWing/VaultCrimeSceneDais" unique_id=1612773802]
-mesh = SubResource("BoxMesh_clsy3")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/VaultWing/VaultCrimeSceneDais" unique_id=1072786468]
-shape = SubResource("BoxShape3D_mmc26")
 
 [node name="Markers" type="Node3D" parent="Architecture/VaultWing" unique_id=302940122]
 
@@ -1474,6 +1802,159 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0, 8)
 
 [node name="VaultDoorFocalMarker" type="Marker3D" parent="Architecture/VaultWing/Markers" unique_id=768927705]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.4, 0, 8)
+
+[node name="VisualDressing" type="Node3D" parent="Architecture/VaultWing" unique_id=1486393656]
+
+[node name="Ceiling" type="Node3D" parent="Architecture/VaultWing/VisualDressing" unique_id=842050230]
+
+[node name="VestibuleCeiling" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/Ceiling" unique_id=519246296]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 5.5, 8)
+mesh = SubResource("BoxMesh_vault_vest_ceiling")
+
+[node name="VaultMainCeiling" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/Ceiling" unique_id=2042370750]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.4, 5.7, 8)
+mesh = SubResource("BoxMesh_vault_main_ceiling")
+
+[node name="Girder_1" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/Ceiling" unique_id=171818524]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 5.5, 8)
+mesh = SubResource("BoxMesh_vault_girder")
+
+[node name="Girder_2" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/Ceiling" unique_id=1739023546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 5.5, 8)
+mesh = SubResource("BoxMesh_vault_girder")
+
+[node name="Girder_3" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/Ceiling" unique_id=1222591591]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 5.5, 8)
+mesh = SubResource("BoxMesh_vault_girder")
+
+[node name="Girder_Long" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/Ceiling" unique_id=328826622]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 5.5, 8)
+mesh = SubResource("BoxMesh_vault_girder_long")
+
+[node name="StructuralRibs" type="Node3D" parent="Architecture/VaultWing/VisualDressing" unique_id=1446536614]
+
+[node name="Rib_N1" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/StructuralRibs" unique_id=306252472]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 2.8, 0.3)
+mesh = SubResource("BoxMesh_vault_rib_vert")
+
+[node name="Rib_N2" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/StructuralRibs" unique_id=733975530]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 2.8, 0.3)
+mesh = SubResource("BoxMesh_vault_rib_vert")
+
+[node name="Rib_N3" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/StructuralRibs" unique_id=1232257207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 2.8, 0.3)
+mesh = SubResource("BoxMesh_vault_rib_vert")
+
+[node name="Rib_S1" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/StructuralRibs" unique_id=161625936]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 2.8, 15.7)
+mesh = SubResource("BoxMesh_vault_rib_vert")
+
+[node name="Rib_S2" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/StructuralRibs" unique_id=431132731]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 2.8, 15.7)
+mesh = SubResource("BoxMesh_vault_rib_vert")
+
+[node name="Rib_S3" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/StructuralRibs" unique_id=1620595771]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 2.8, 15.7)
+mesh = SubResource("BoxMesh_vault_rib_vert")
+
+[node name="HeroVaultSurround" type="Node3D" parent="Architecture/VaultWing/VisualDressing" unique_id=1693418449]
+
+[node name="HeaderBeam" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/HeroVaultSurround" unique_id=1489600671]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 5.3, 8)
+mesh = SubResource("BoxMesh_vault_surround_header")
+
+[node name="ColNorth" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/HeroVaultSurround" unique_id=1377830366]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 2.8, 4.3)
+mesh = SubResource("BoxMesh_vault_surround_col")
+
+[node name="ColSouth" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/HeroVaultSurround" unique_id=1765093204]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 2.8, 11.7)
+mesh = SubResource("BoxMesh_vault_surround_col")
+
+[node name="HydraulicNorth" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/HeroVaultSurround" unique_id=203153508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.8, 2.8, 4.8)
+mesh = SubResource("BoxMesh_vault_hydraulic")
+
+[node name="HydraulicSouth" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/HeroVaultSurround" unique_id=482465359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.8, 2.8, 11.2)
+mesh = SubResource("BoxMesh_vault_hydraulic")
+
+[node name="VaultHeaderPlaque" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/HeroVaultSurround" unique_id=172751302]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.6, 5.2, 8)
+mesh = SubResource("BoxMesh_vault_plaque")
+
+[node name="VaultHeaderLabel" type="Label3D" parent="Architecture/VaultWing/VisualDressing/HeroVaultSurround" unique_id=1108265942]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36.55, 5.2, 8)
+text = "NATIONAL RESERVE TREASURY — VAULT 01
+राष्ट्रीय रिज़र्व कोष — मुख्य तिजोरी"
+font_size = 20
+outline_size = 4
+
+[node name="VestibuleDressing" type="Node3D" parent="Architecture/VaultWing/VisualDressing" unique_id=1402555515]
+
+[node name="WainscotNorth" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/VestibuleDressing" unique_id=627489109]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0.75, 5.45)
+mesh = SubResource("BoxMesh_vest_wainscot")
+
+[node name="WainscotSouth" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/VestibuleDressing" unique_id=1830469904]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0.75, 10.55)
+mesh = SubResource("BoxMesh_vest_wainscot")
+
+[node name="FloorBorder" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/VestibuleDressing" unique_id=1548006203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0.03, 8)
+mesh = SubResource("BoxMesh_vest_border")
+
+[node name="AirlockPortalJambN" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/VestibuleDressing" unique_id=1737729238]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3, 2.7, 5.7)
+mesh = SubResource("BoxMesh_airlock_jamb")
+
+[node name="AirlockPortalJambS" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/VestibuleDressing" unique_id=2054693883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3, 2.7, 10.3)
+mesh = SubResource("BoxMesh_airlock_jamb")
+
+[node name="AirlockPortalLintel" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/VestibuleDressing" unique_id=2029260961]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3, 5.2, 8)
+mesh = SubResource("BoxMesh_airlock_lintel")
+
+[node name="CardReader" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/VestibuleDressing" unique_id=1204871054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.1, 1.4, 5.9)
+mesh = SubResource("BoxMesh_card_reader")
+
+[node name="SignNorth" type="Label3D" parent="Architecture/VaultWing/VisualDressing/VestibuleDressing" unique_id=2058047719]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 2.6, 5.48)
+text = "HIGH SECURITY — AUTHORIZED PERSONNEL ONLY
+केवल अधिकृत कर्मी"
+font_size = 18
+outline_size = 4
+
+[node name="FloorMedallion" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing" unique_id=1840761800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.4, 0.21, 8)
+mesh = SubResource("BoxMesh_vault_medallion")
+
+[node name="Lighting" type="Node3D" parent="Architecture/VaultWing/VisualDressing" unique_id=1035309134]
+
+[node name="VestibuleSconce_N" type="OmniLight3D" parent="Architecture/VaultWing/VisualDressing/Lighting" unique_id=1942213616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 3, 5.7)
+light_color = Color(0.95, 0.88, 0.76, 1)
+light_energy = 0.75
+omni_range = 6.5
+
+[node name="VestibuleSconce_S" type="OmniLight3D" parent="Architecture/VaultWing/VisualDressing/Lighting" unique_id=2119926522]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 3, 10.3)
+light_color = Color(0.95, 0.88, 0.76, 1)
+light_energy = 0.75
+omni_range = 6.5
+
+[node name="VaultDoorTaskLight" type="OmniLight3D" parent="Architecture/VaultWing/VisualDressing/Lighting" unique_id=433162066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.5, 5, 8)
+light_color = Color(0.88, 0.92, 0.98, 1)
+omni_range = 10.0
+
+[node name="VaultCrimeSceneLight" type="OmniLight3D" parent="Architecture/VaultWing/VisualDressing/Lighting" unique_id=485075235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.4, 5.3, 8)
+light_color = Color(0.92, 0.94, 0.98, 1)
+light_energy = 0.85
+omni_range = 10.0
 
 [node name="CorridorB" type="Node3D" parent="Architecture" unique_id=776585005]
 
@@ -1578,6 +2059,231 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -6.9)
 [node name="CorridorBEastMarker" type="Marker3D" parent="Architecture/CorridorB/Markers" unique_id=845975819]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -6.9)
 
+[node name="VisualDressing" type="Node3D" parent="Architecture/CorridorB" unique_id=215647069]
+
+[node name="Ceiling" type="Node3D" parent="Architecture/CorridorB/VisualDressing" unique_id=2019690454]
+
+[node name="CeilingSlab" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=1076084033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, -6.9)
+mesh = SubResource("BoxMesh_corridor_ceiling")
+
+[node name="Beam_1" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=672460334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 5.2, -6.9)
+mesh = SubResource("BoxMesh_corridor_beam")
+
+[node name="Beam_2" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=122812392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5.2, -6.9)
+mesh = SubResource("BoxMesh_corridor_beam")
+
+[node name="Beam_3" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=1712590293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 5.2, -6.9)
+mesh = SubResource("BoxMesh_corridor_beam")
+
+[node name="Beam_4" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=318290298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 5.2, -6.9)
+mesh = SubResource("BoxMesh_corridor_beam")
+
+[node name="Beam_5" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=1654164352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, -6.9)
+mesh = SubResource("BoxMesh_corridor_beam")
+
+[node name="Beam_6" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=2030382555]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 5.2, -6.9)
+mesh = SubResource("BoxMesh_corridor_beam")
+
+[node name="Beam_7" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=371728786]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5.2, -6.9)
+mesh = SubResource("BoxMesh_corridor_beam")
+
+[node name="Beam_8" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=1966060582]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 5.2, -6.9)
+mesh = SubResource("BoxMesh_corridor_beam")
+
+[node name="Beam_9" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=911100805]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 5.2, -6.9)
+mesh = SubResource("BoxMesh_corridor_beam")
+
+[node name="Troffer_1" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=47932651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 5.3, -6.9)
+mesh = SubResource("BoxMesh_corridor_troffer")
+
+[node name="Troffer_2" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=1099819035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 5.3, -6.9)
+mesh = SubResource("BoxMesh_corridor_troffer")
+
+[node name="Troffer_3" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=796800983]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 5.3, -6.9)
+mesh = SubResource("BoxMesh_corridor_troffer")
+
+[node name="Troffer_4" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=964201503]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 5.3, -6.9)
+mesh = SubResource("BoxMesh_corridor_troffer")
+
+[node name="Troffer_5" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=738965774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 5.3, -6.9)
+mesh = SubResource("BoxMesh_corridor_troffer")
+
+[node name="Troffer_6" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=1104560474]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 5.3, -6.9)
+mesh = SubResource("BoxMesh_corridor_troffer")
+
+[node name="Troffer_7" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=2137438896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 5.3, -6.9)
+mesh = SubResource("BoxMesh_corridor_troffer")
+
+[node name="Troffer_8" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Ceiling" unique_id=2093336063]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 5.3, -6.9)
+mesh = SubResource("BoxMesh_corridor_troffer")
+
+[node name="Floor" type="Node3D" parent="Architecture/CorridorB/VisualDressing" unique_id=1457384226]
+
+[node name="Runner" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Floor" unique_id=786144704]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -6.9)
+mesh = SubResource("BoxMesh_corridor_runner")
+
+[node name="BorderNorth" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Floor" unique_id=169483600]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, -9.1)
+mesh = SubResource("BoxMesh_corridor_border")
+
+[node name="BorderSouth" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Floor" unique_id=863580058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, -4.7)
+mesh = SubResource("BoxMesh_corridor_border")
+
+[node name="Pilasters" type="Node3D" parent="Architecture/CorridorB/VisualDressing" unique_id=756850871]
+
+[node name="Pilaster_N1" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Pilasters" unique_id=2008835185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 2.7, -9.4)
+mesh = SubResource("BoxMesh_corridor_pilaster")
+
+[node name="Pilaster_N2" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Pilasters" unique_id=1361285803]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2.7, -9.4)
+mesh = SubResource("BoxMesh_corridor_pilaster")
+
+[node name="Pilaster_N3" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Pilasters" unique_id=599892138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.7, -9.4)
+mesh = SubResource("BoxMesh_corridor_pilaster")
+
+[node name="Pilaster_N4" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Pilasters" unique_id=1629028173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.7, -9.4)
+mesh = SubResource("BoxMesh_corridor_pilaster")
+
+[node name="Pilaster_N5" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Pilasters" unique_id=130647580]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.7, -9.4)
+mesh = SubResource("BoxMesh_corridor_pilaster")
+
+[node name="Pilaster_S1" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Pilasters" unique_id=2047981397]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 2.7, -4.4)
+mesh = SubResource("BoxMesh_corridor_pilaster")
+
+[node name="Pilaster_S2" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Pilasters" unique_id=316074740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6, 2.7, -4.4)
+mesh = SubResource("BoxMesh_corridor_pilaster")
+
+[node name="Pilaster_S3" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Pilasters" unique_id=950376320]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.3, 2.7, -4.4)
+mesh = SubResource("BoxMesh_corridor_pilaster")
+
+[node name="Portals" type="Node3D" parent="Architecture/CorridorB/VisualDressing" unique_id=1395200328]
+
+[node name="SecOffice_JambW" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Portals" unique_id=956063589]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.7, 2.7, -9.4)
+mesh = SubResource("BoxMesh_corridor_portal_jamb")
+
+[node name="SecOffice_JambE" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Portals" unique_id=833235178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3, 2.7, -9.4)
+mesh = SubResource("BoxMesh_corridor_portal_jamb")
+
+[node name="SecOffice_Lintel" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Portals" unique_id=2000234225]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 5.2, -9.4)
+mesh = SubResource("BoxMesh_corridor_portal_lintel")
+
+[node name="SecOffice_Sign" type="Label3D" parent="Architecture/CorridorB/VisualDressing/Portals" unique_id=1313805556]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 4.4, -9.35)
+text = "SECURITY OPERATIONS
+सुरक्षा नियंत्रण कक्ष"
+font_size = 18
+outline_size = 4
+
+[node name="Server_JambW" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Portals" unique_id=1554361876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.3, 2.7, -9.4)
+mesh = SubResource("BoxMesh_corridor_portal_jamb")
+
+[node name="Server_JambE" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Portals" unique_id=1946665193]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.7, 2.7, -9.4)
+mesh = SubResource("BoxMesh_corridor_portal_jamb")
+
+[node name="Server_Lintel" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Portals" unique_id=870167008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 5.2, -9.4)
+mesh = SubResource("BoxMesh_corridor_portal_lintel")
+
+[node name="Server_Sign" type="Label3D" parent="Architecture/CorridorB/VisualDressing/Portals" unique_id=1071849173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 4.4, -9.35)
+text = "DATA INFRASTRUCTURE & ARCHIVES
+डेटा अधोसंरचना एवं अभिलेख"
+font_size = 18
+outline_size = 4
+
+[node name="Service_JambW" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Portals" unique_id=1630572150]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9, 2.7, -4.4)
+mesh = SubResource("BoxMesh_corridor_portal_jamb")
+
+[node name="Service_JambE" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Portals" unique_id=253331417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.3, 2.7, -4.4)
+mesh = SubResource("BoxMesh_corridor_portal_jamb")
+
+[node name="Service_Lintel" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Portals" unique_id=509785781]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.6, 5.2, -4.4)
+mesh = SubResource("BoxMesh_corridor_portal_lintel")
+
+[node name="Service_Sign" type="Label3D" parent="Architecture/CorridorB/VisualDressing/Portals" unique_id=1944406516]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 19.6, 4.4, -4.45)
+text = "MAINTENANCE & LOGISTICS
+रखरखाव एवं संभार तंत्र"
+font_size = 18
+outline_size = 4
+
+[node name="WestEndDoor" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Portals" unique_id=890286526]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 2.8, -6.9)
+mesh = SubResource("BoxMesh_corridor_end_panel")
+
+[node name="WestEndIndicator" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Portals" unique_id=989236091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.9, 4.5, -6.9)
+mesh = SubResource("BoxMesh_corridor_indicator_red")
+
+[node name="EastEndDoor" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Portals" unique_id=740992629]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 2.8, -6.9)
+mesh = SubResource("BoxMesh_corridor_end_panel")
+
+[node name="EastEndIndicator" type="MeshInstance3D" parent="Architecture/CorridorB/VisualDressing/Portals" unique_id=26831220]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.9, 4.5, -6.9)
+mesh = SubResource("BoxMesh_corridor_indicator_red")
+
+[node name="Lighting" type="Node3D" parent="Architecture/CorridorB/VisualDressing" unique_id=2072921778]
+
+[node name="CorridorLight_1" type="OmniLight3D" parent="Architecture/CorridorB/VisualDressing/Lighting" unique_id=351671056]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5, -6.9)
+light_color = Color(0.94, 0.92, 0.86, 1)
+light_energy = 0.7
+omni_range = 8.0
+
+[node name="CorridorLight_2" type="OmniLight3D" parent="Architecture/CorridorB/VisualDressing/Lighting" unique_id=997013770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 5, -6.9)
+light_color = Color(0.94, 0.92, 0.86, 1)
+light_energy = 0.7
+omni_range = 8.0
+
+[node name="CorridorLight_3" type="OmniLight3D" parent="Architecture/CorridorB/VisualDressing/Lighting" unique_id=609632658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 5, -6.9)
+light_color = Color(0.94, 0.92, 0.86, 1)
+light_energy = 0.7
+omni_range = 8.0
+
+[node name="CorridorLight_4" type="OmniLight3D" parent="Architecture/CorridorB/VisualDressing/Lighting" unique_id=100945427]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 5, -6.9)
+light_color = Color(0.94, 0.92, 0.86, 1)
+light_energy = 0.7
+omni_range = 8.0
+
 [node name="SecurityOffice" type="Node3D" parent="Architecture" unique_id=1854417081]
 
 [node name="Floor" type="StaticBody3D" parent="Architecture/SecurityOffice" unique_id=1356632972]
@@ -1627,80 +2333,258 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -14.8)
 [node name="CCTVWallFocalMarker" type="Marker3D" parent="Architecture/SecurityOffice/Markers" unique_id=817254117]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -19.6)
 
-[node name="RestrictedCheckpointFrame" type="Node3D" parent="Architecture"]
+[node name="VisualDressing" type="Node3D" parent="Architecture/SecurityOffice" unique_id=905057487]
 
-[node name="CheckpointWall_West" type="StaticBody3D" parent="Architecture/RestrictedCheckpointFrame"]
+[node name="Ceiling" type="Node3D" parent="Architecture/SecurityOffice/VisualDressing" unique_id=430972018]
+
+[node name="CeilingSlab" type="MeshInstance3D" parent="Architecture/SecurityOffice/VisualDressing/Ceiling" unique_id=1955596561]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 5.2, -14.8)
+mesh = SubResource("BoxMesh_sec_office_ceiling")
+
+[node name="Troffer_1" type="MeshInstance3D" parent="Architecture/SecurityOffice/VisualDressing/Ceiling" unique_id=1230215013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 4.6, -15)
+mesh = SubResource("BoxMesh_office_troffer")
+
+[node name="Troffer_2" type="MeshInstance3D" parent="Architecture/SecurityOffice/VisualDressing/Ceiling" unique_id=622769195]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 4.6, -15)
+mesh = SubResource("BoxMesh_office_troffer")
+
+[node name="SurveillanceArray" type="Node3D" parent="Architecture/SecurityOffice/VisualDressing" unique_id=1376956990]
+
+[node name="WallFrame" type="MeshInstance3D" parent="Architecture/SecurityOffice/VisualDressing/SurveillanceArray" unique_id=206035843]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 2.6, -19.75)
+mesh = SubResource("BoxMesh_cctv_frame_office")
+
+[node name="Screen_1" type="MeshInstance3D" parent="Architecture/SecurityOffice/VisualDressing/SurveillanceArray" unique_id=1914145039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.8, 3.2, -19.7)
+mesh = SubResource("BoxMesh_cctv_screen_office")
+
+[node name="Screen_2" type="MeshInstance3D" parent="Architecture/SecurityOffice/VisualDressing/SurveillanceArray" unique_id=298695712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 3.2, -19.7)
+mesh = SubResource("BoxMesh_cctv_screen_office")
+
+[node name="Screen_3" type="MeshInstance3D" parent="Architecture/SecurityOffice/VisualDressing/SurveillanceArray" unique_id=1142910429]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 3.2, -19.7)
+mesh = SubResource("BoxMesh_cctv_screen_office")
+
+[node name="Screen_4" type="MeshInstance3D" parent="Architecture/SecurityOffice/VisualDressing/SurveillanceArray" unique_id=1504271903]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.8, 2, -19.7)
+mesh = SubResource("BoxMesh_cctv_screen_office")
+
+[node name="Screen_5" type="MeshInstance3D" parent="Architecture/SecurityOffice/VisualDressing/SurveillanceArray" unique_id=101974355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 2, -19.7)
+mesh = SubResource("BoxMesh_cctv_screen_office")
+
+[node name="Screen_6" type="MeshInstance3D" parent="Architecture/SecurityOffice/VisualDressing/SurveillanceArray" unique_id=1032685572]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 2, -19.7)
+mesh = SubResource("BoxMesh_cctv_screen_office")
+
+[node name="CommRack" type="MeshInstance3D" parent="Architecture/SecurityOffice/VisualDressing/SurveillanceArray" unique_id=1372692940]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 2.4, -19.75)
+mesh = SubResource("BoxMesh_comm_rack")
+
+[node name="OfficeProps" type="Node3D" parent="Architecture/SecurityOffice/VisualDressing" unique_id=829326833]
+
+[node name="FileCabinetBank" type="MeshInstance3D" parent="Architecture/SecurityOffice/VisualDressing/OfficeProps" unique_id=1336726525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.6, 1.2, -14.8)
+mesh = SubResource("BoxMesh_file_cabinet_bank")
+
+[node name="DocumentLocker" type="MeshInstance3D" parent="Architecture/SecurityOffice/VisualDressing/OfficeProps" unique_id=1137651067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.6, 1.2, -18.2)
+mesh = SubResource("BoxMesh_doc_locker")
+
+[node name="Pinboard" type="MeshInstance3D" parent="Architecture/SecurityOffice/VisualDressing/OfficeProps" unique_id=494242604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 2.4, -14.8)
+mesh = SubResource("BoxMesh_pinboard")
+
+[node name="BadgeRack" type="MeshInstance3D" parent="Architecture/SecurityOffice/VisualDressing/OfficeProps" unique_id=1435650875]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 2, -12)
+mesh = SubResource("BoxMesh_badge_rack")
+
+[node name="Desk" type="MeshInstance3D" parent="Architecture/SecurityOffice/VisualDressing/OfficeProps" unique_id=165098933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0.45, -17.5)
+mesh = SubResource("BoxMesh_security_desk")
+
+[node name="Lighting" type="Node3D" parent="Architecture/SecurityOffice/VisualDressing" unique_id=796692946]
+
+[node name="OfficeTaskLight" type="OmniLight3D" parent="Architecture/SecurityOffice/VisualDressing/Lighting" unique_id=1632081180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 4.4, -16)
+light_color = Color(0.88, 0.92, 0.98, 1)
+light_energy = 0.85
+omni_range = 8.0
+
+[node name="MonitorGlow" type="OmniLight3D" parent="Architecture/SecurityOffice/VisualDressing/Lighting" unique_id=1346199925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 2.6, -19)
+light_color = Color(0.2, 0.7, 0.9, 1)
+light_energy = 0.45
+
+[node name="RestrictedCheckpointFrame" type="Node3D" parent="Architecture" unique_id=221117913]
+
+[node name="CheckpointWall_West" type="StaticBody3D" parent="Architecture/RestrictedCheckpointFrame" unique_id=1928534387]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 3, -11)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/RestrictedCheckpointFrame/CheckpointWall_West"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/RestrictedCheckpointFrame/CheckpointWall_West" unique_id=1573944934]
 mesh = SubResource("BoxMesh_cp_wall")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/RestrictedCheckpointFrame/CheckpointWall_West"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/RestrictedCheckpointFrame/CheckpointWall_West" unique_id=352208497]
 shape = SubResource("BoxShape3D_cp_wall")
 
-[node name="CheckpointWall_East" type="StaticBody3D" parent="Architecture/RestrictedCheckpointFrame"]
+[node name="CheckpointWall_East" type="StaticBody3D" parent="Architecture/RestrictedCheckpointFrame" unique_id=578634868]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 3, -11)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/RestrictedCheckpointFrame/CheckpointWall_East"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/RestrictedCheckpointFrame/CheckpointWall_East" unique_id=1400843176]
 mesh = SubResource("BoxMesh_cp_wall")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/RestrictedCheckpointFrame/CheckpointWall_East"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/RestrictedCheckpointFrame/CheckpointWall_East" unique_id=1276167047]
 shape = SubResource("BoxShape3D_cp_wall")
 
-[node name="CheckpointLintel" type="StaticBody3D" parent="Architecture/RestrictedCheckpointFrame"]
+[node name="CheckpointLintel" type="StaticBody3D" parent="Architecture/RestrictedCheckpointFrame" unique_id=2001436367]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -11)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/RestrictedCheckpointFrame/CheckpointLintel"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/RestrictedCheckpointFrame/CheckpointLintel" unique_id=656062155]
 mesh = SubResource("BoxMesh_cp_lintel")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/RestrictedCheckpointFrame/CheckpointLintel"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/RestrictedCheckpointFrame/CheckpointLintel" unique_id=739485011]
 shape = SubResource("BoxShape3D_cp_lintel")
 
-[node name="OperationsPassage" type="Node3D" parent="Architecture"]
+[node name="VisualDressing" type="Node3D" parent="Architecture/RestrictedCheckpointFrame" unique_id=903701864]
 
-[node name="PassageFloor" type="StaticBody3D" parent="Architecture/OperationsPassage"]
+[node name="GateBulkhead" type="Node3D" parent="Architecture/RestrictedCheckpointFrame/VisualDressing" unique_id=489166351]
+
+[node name="WestCladding" type="MeshInstance3D" parent="Architecture/RestrictedCheckpointFrame/VisualDressing/GateBulkhead" unique_id=1793740071]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 2.9, -11)
+mesh = SubResource("BoxMesh_checkpoint_jamb_clad")
+
+[node name="EastCladding" type="MeshInstance3D" parent="Architecture/RestrictedCheckpointFrame/VisualDressing/GateBulkhead" unique_id=425566955]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 2.9, -11)
+mesh = SubResource("BoxMesh_checkpoint_jamb_clad")
+
+[node name="CenterShutter" type="MeshInstance3D" parent="Architecture/RestrictedCheckpointFrame/VisualDressing/GateBulkhead" unique_id=979218388]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -11)
+mesh = SubResource("BoxMesh_checkpoint_shutter")
+
+[node name="FloorHazard" type="Node3D" parent="Architecture/RestrictedCheckpointFrame/VisualDressing" unique_id=1193100851]
+
+[node name="HazardStrip" type="MeshInstance3D" parent="Architecture/RestrictedCheckpointFrame/VisualDressing/FloorHazard" unique_id=1307181334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -11)
+mesh = SubResource("BoxMesh_hazard_threshold")
+
+[node name="SecurityProps" type="Node3D" parent="Architecture/RestrictedCheckpointFrame/VisualDressing" unique_id=608058500]
+
+[node name="CCTVCamera" type="MeshInstance3D" parent="Architecture/RestrictedCheckpointFrame/VisualDressing/SecurityProps" unique_id=285228490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -10.6)
+mesh = SubResource("BoxMesh_cctv_camera")
+
+[node name="CardReader" type="MeshInstance3D" parent="Architecture/RestrictedCheckpointFrame/VisualDressing/SecurityProps" unique_id=716932213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.1, -10.8)
+mesh = SubResource("BoxMesh_card_reader")
+
+[node name="WarningSign" type="Label3D" parent="Architecture/RestrictedCheckpointFrame/VisualDressing/SecurityProps" unique_id=2039834051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, -10.65)
+text = "RESTRICTED SECURITY ZONE — CLEARANCE LEVEL 4
+प्रतिबंधित सुरक्षा क्षेत्र — स्तर 4 स्वीकृति"
+font_size = 18
+outline_size = 4
+
+[node name="Lighting" type="Node3D" parent="Architecture/RestrictedCheckpointFrame/VisualDressing" unique_id=1677762071]
+
+[node name="OverheadFlood" type="OmniLight3D" parent="Architecture/RestrictedCheckpointFrame/VisualDressing/Lighting" unique_id=1746093021]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, -11)
+light_color = Color(0.95, 0.92, 0.85, 1)
+light_energy = 0.7
+omni_range = 6.5
+
+[node name="OperationsPassage" type="Node3D" parent="Architecture" unique_id=2084491727]
+
+[node name="PassageFloor" type="StaticBody3D" parent="Architecture/OperationsPassage" unique_id=656382411]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -15.75)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/OperationsPassage/PassageFloor"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/OperationsPassage/PassageFloor" unique_id=165535692]
 mesh = SubResource("BoxMesh_pass_floor")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/OperationsPassage/PassageFloor"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/OperationsPassage/PassageFloor" unique_id=101529588]
 shape = SubResource("BoxShape3D_pass_floor")
 
-[node name="PassageWestWall" type="StaticBody3D" parent="Architecture/OperationsPassage"]
+[node name="PassageWestWall" type="StaticBody3D" parent="Architecture/OperationsPassage" unique_id=1543723466]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 3, -15.75)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/OperationsPassage/PassageWestWall"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/OperationsPassage/PassageWestWall" unique_id=1857497114]
 mesh = SubResource("BoxMesh_pass_west_wall")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/OperationsPassage/PassageWestWall"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/OperationsPassage/PassageWestWall" unique_id=1186413598]
 shape = SubResource("BoxShape3D_pass_west_wall")
 
-[node name="PassageEastWall" type="StaticBody3D" parent="Architecture/OperationsPassage"]
+[node name="PassageEastWall" type="StaticBody3D" parent="Architecture/OperationsPassage" unique_id=116778165]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 3, -15.75)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/OperationsPassage/PassageEastWall"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/OperationsPassage/PassageEastWall" unique_id=2061276460]
 mesh = SubResource("BoxMesh_pass_east_wall")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/OperationsPassage/PassageEastWall"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/OperationsPassage/PassageEastWall" unique_id=1277869058]
 shape = SubResource("BoxShape3D_pass_east_wall")
 
-[node name="SecurityPartition" type="StaticBody3D" parent="Architecture/OperationsPassage"]
+[node name="SecurityPartition" type="StaticBody3D" parent="Architecture/OperationsPassage" unique_id=1227965858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3, -15.5)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/OperationsPassage/SecurityPartition"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/OperationsPassage/SecurityPartition" unique_id=862102264]
 mesh = SubResource("BoxMesh_dogleg_bulkhead")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/OperationsPassage/SecurityPartition"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/OperationsPassage/SecurityPartition" unique_id=240051261]
 shape = SubResource("BoxShape3D_dogleg_bulkhead")
 
-[node name="DirectionSign" type="Label3D" parent="Architecture/OperationsPassage/SecurityPartition"]
+[node name="DirectionSign" type="Label3D" parent="Architecture/OperationsPassage/SecurityPartition" unique_id=789626866]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.22)
 modulate = Color(0.95, 0.7, 0.2, 1)
 outline_modulate = Color(0.1, 0.05, 0, 1)
 text = "SURVEILLANCE CONTROL ➔"
 font_size = 28
 outline_size = 6
+
+[node name="VisualDressing" type="Node3D" parent="Architecture/OperationsPassage" unique_id=1739494271]
+
+[node name="Ceiling" type="Node3D" parent="Architecture/OperationsPassage/VisualDressing" unique_id=351280518]
+
+[node name="CeilingSlab" type="MeshInstance3D" parent="Architecture/OperationsPassage/VisualDressing/Ceiling" unique_id=417690135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9, -15.75)
+mesh = SubResource("BoxMesh_ops_pass_ceiling")
+
+[node name="CableTray_W" type="MeshInstance3D" parent="Architecture/OperationsPassage/VisualDressing/Ceiling" unique_id=1589423110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 4.6, -15.75)
+mesh = SubResource("BoxMesh_cable_tray_ops")
+
+[node name="CableTray_E" type="MeshInstance3D" parent="Architecture/OperationsPassage/VisualDressing/Ceiling" unique_id=961048889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 4.6, -15.75)
+mesh = SubResource("BoxMesh_cable_tray_ops")
+
+[node name="VentDuct" type="MeshInstance3D" parent="Architecture/OperationsPassage/VisualDressing/Ceiling" unique_id=868144901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, -15.75)
+mesh = SubResource("BoxMesh_vent_duct_ops")
+
+[node name="Utilities" type="Node3D" parent="Architecture/OperationsPassage/VisualDressing" unique_id=1288864025]
+
+[node name="BreakerPanel" type="MeshInstance3D" parent="Architecture/OperationsPassage/VisualDressing/Utilities" unique_id=2020030023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 2.2, -13.5)
+mesh = SubResource("BoxMesh_breaker_panel")
+
+[node name="EyewashStation" type="MeshInstance3D" parent="Architecture/OperationsPassage/VisualDressing/Utilities" unique_id=777633282]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 1.8, -18)
+mesh = SubResource("BoxMesh_eyewash_station")
+
+[node name="Kickplate_W" type="MeshInstance3D" parent="Architecture/OperationsPassage/VisualDressing/Utilities" unique_id=1427130830]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.55, 0.2, -15.75)
+mesh = SubResource("BoxMesh_kickplate_ops")
+
+[node name="Kickplate_E" type="MeshInstance3D" parent="Architecture/OperationsPassage/VisualDressing/Utilities" unique_id=1004469716]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0.2, -15.75)
+mesh = SubResource("BoxMesh_kickplate_ops")
+
+[node name="Lighting" type="Node3D" parent="Architecture/OperationsPassage/VisualDressing" unique_id=566600641]
+
+[node name="PassageLight" type="OmniLight3D" parent="Architecture/OperationsPassage/VisualDressing/Lighting" unique_id=745664998]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, -15.75)
+light_color = Color(0.92, 0.9, 0.85, 1)
+light_energy = 0.7
+omni_range = 8.0
 
 [node name="ControlRoom" type="Node3D" parent="Architecture" unique_id=1295123961]
 
@@ -1722,28 +2606,28 @@ mesh = SubResource("BoxMesh_cr_v2_north_wall")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ControlNorthWall" unique_id=724851905]
 shape = SubResource("BoxShape3D_cr_v2_north_wall")
 
-[node name="ControlSouthWall_West" type="StaticBody3D" parent="Architecture/ControlRoom"]
+[node name="ControlSouthWall_West" type="StaticBody3D" parent="Architecture/ControlRoom" unique_id=1721378993]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 3, -20.5)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ControlRoom/ControlSouthWall_West"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ControlRoom/ControlSouthWall_West" unique_id=255031430]
 mesh = SubResource("BoxMesh_cr_v2_south_wall")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ControlSouthWall_West"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ControlSouthWall_West" unique_id=1904864675]
 shape = SubResource("BoxShape3D_cr_v2_south_wall")
 
-[node name="ControlSouthWall_East" type="StaticBody3D" parent="Architecture/ControlRoom"]
+[node name="ControlSouthWall_East" type="StaticBody3D" parent="Architecture/ControlRoom" unique_id=1977734225]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 3, -20.5)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ControlRoom/ControlSouthWall_East"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ControlRoom/ControlSouthWall_East" unique_id=1902338504]
 mesh = SubResource("BoxMesh_cr_v2_south_wall")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ControlSouthWall_East"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ControlSouthWall_East" unique_id=1663272176]
 shape = SubResource("BoxShape3D_cr_v2_south_wall")
 
-[node name="EntrancePortal" type="StaticBody3D" parent="Architecture/ControlRoom"]
+[node name="EntrancePortal" type="StaticBody3D" parent="Architecture/ControlRoom" unique_id=1549114403]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -20.5)
 
-[node name="PortalSign" type="Label3D" parent="Architecture/ControlRoom/EntrancePortal"]
+[node name="PortalSign" type="Label3D" parent="Architecture/ControlRoom/EntrancePortal" unique_id=1104545992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.22)
 modulate = Color(0.85, 0.88, 0.95, 1)
 outline_modulate = Color(0.05, 0.05, 0.1, 1)
@@ -1760,22 +2644,22 @@ mesh = SubResource("BoxMesh_cr_v2_west_wall")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ControlWestWall" unique_id=1455097190]
 shape = SubResource("BoxShape3D_cr_v2_west_wall")
 
-[node name="ControlEastWall_North" type="StaticBody3D" parent="Architecture/ControlRoom"]
+[node name="ControlEastWall_North" type="StaticBody3D" parent="Architecture/ControlRoom" unique_id=1252100319]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 3, -29)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ControlRoom/ControlEastWall_North"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ControlRoom/ControlEastWall_North" unique_id=895901223]
 mesh = SubResource("BoxMesh_cr_v2_east_wall_n")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ControlEastWall_North"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ControlEastWall_North" unique_id=94659797]
 shape = SubResource("BoxShape3D_cr_v2_east_wall_n")
 
-[node name="ControlEastWall_South" type="StaticBody3D" parent="Architecture/ControlRoom"]
+[node name="ControlEastWall_South" type="StaticBody3D" parent="Architecture/ControlRoom" unique_id=764702852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 3, -22.5)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ControlRoom/ControlEastWall_South"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ControlRoom/ControlEastWall_South" unique_id=1586270367]
 mesh = SubResource("BoxMesh_cr_v2_east_wall_s")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ControlEastWall_South"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ControlEastWall_South" unique_id=1362553185]
 shape = SubResource("BoxShape3D_cr_v2_east_wall_s")
 
 [node name="ControlConsoleDais" type="StaticBody3D" parent="Architecture/ControlRoom" unique_id=1289443863]
@@ -1787,30 +2671,30 @@ mesh = SubResource("BoxMesh_cr_v2_dais")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ControlConsoleDais" unique_id=180527965]
 shape = SubResource("BoxShape3D_cr_v2_dais")
 
-[node name="CCTVWallPlaceholders" type="Node3D" parent="Architecture/ControlRoom"]
+[node name="CCTVWallPlaceholders" type="Node3D" parent="Architecture/ControlRoom" unique_id=1186350570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -31.2)
 
-[node name="Screen_L3" type="MeshInstance3D" parent="Architecture/ControlRoom/CCTVWallPlaceholders"]
+[node name="Screen_L3" type="MeshInstance3D" parent="Architecture/ControlRoom/CCTVWallPlaceholders" unique_id=1417729898]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.6, 0)
 mesh = SubResource("BoxMesh_cctv_aux")
 
-[node name="Screen_L2" type="MeshInstance3D" parent="Architecture/ControlRoom/CCTVWallPlaceholders"]
+[node name="Screen_L2" type="MeshInstance3D" parent="Architecture/ControlRoom/CCTVWallPlaceholders" unique_id=511894374]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 0.6, 0)
 mesh = SubResource("BoxMesh_cctv_aux")
 
-[node name="Screen_L1" type="MeshInstance3D" parent="Architecture/ControlRoom/CCTVWallPlaceholders"]
+[node name="Screen_L1" type="MeshInstance3D" parent="Architecture/ControlRoom/CCTVWallPlaceholders" unique_id=202468626]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0.6, 0)
 mesh = SubResource("BoxMesh_cctv_aux")
 
-[node name="Screen_R1" type="MeshInstance3D" parent="Architecture/ControlRoom/CCTVWallPlaceholders"]
+[node name="Screen_R1" type="MeshInstance3D" parent="Architecture/ControlRoom/CCTVWallPlaceholders" unique_id=784207463]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0.6, 0)
 mesh = SubResource("BoxMesh_cctv_aux")
 
-[node name="Screen_R2" type="MeshInstance3D" parent="Architecture/ControlRoom/CCTVWallPlaceholders"]
+[node name="Screen_R2" type="MeshInstance3D" parent="Architecture/ControlRoom/CCTVWallPlaceholders" unique_id=338442411]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 0.6, 0)
 mesh = SubResource("BoxMesh_cctv_aux")
 
-[node name="Screen_R3" type="MeshInstance3D" parent="Architecture/ControlRoom/CCTVWallPlaceholders"]
+[node name="Screen_R3" type="MeshInstance3D" parent="Architecture/ControlRoom/CCTVWallPlaceholders" unique_id=1335933608]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.6, 0)
 mesh = SubResource("BoxMesh_cctv_aux")
 
@@ -1825,69 +2709,212 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -26)
 [node name="ZeroSequenceMarker" type="Marker3D" parent="Architecture/ControlRoom/Markers" unique_id=1158945036]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28.5)
 
-[node name="ServerRack_West" type="StaticBody3D" parent="Architecture/ControlRoom"]
+[node name="ServerRack_West" type="StaticBody3D" parent="Architecture/ControlRoom" unique_id=1081656548]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 2.6, -29)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ControlRoom/ServerRack_West"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ControlRoom/ServerRack_West" unique_id=1541868165]
 mesh = SubResource("BoxMesh_server_rack")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ServerRack_West"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ServerRack_West" unique_id=1565455400]
 shape = SubResource("BoxShape3D_server_rack")
 
-[node name="ServerRack_East" type="StaticBody3D" parent="Architecture/ControlRoom"]
+[node name="ServerRack_East" type="StaticBody3D" parent="Architecture/ControlRoom" unique_id=414688962]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 2.6, -29)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ControlRoom/ServerRack_East"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ControlRoom/ServerRack_East" unique_id=1031728377]
 mesh = SubResource("BoxMesh_server_rack")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ServerRack_East"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ServerRack_East" unique_id=540652259]
 shape = SubResource("BoxShape3D_server_rack")
 
-[node name="ConsoleDesk" type="StaticBody3D" parent="Architecture/ControlRoom"]
+[node name="ConsoleDesk" type="StaticBody3D" parent="Architecture/ControlRoom" unique_id=2138311975]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -26.5)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ControlRoom/ConsoleDesk"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ControlRoom/ConsoleDesk" unique_id=1883557266]
 mesh = SubResource("BoxMesh_console_desk")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ConsoleDesk"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ConsoleDesk" unique_id=774622243]
 shape = SubResource("BoxShape3D_console_desk")
 
-[node name="CCTVWallFrame" type="MeshInstance3D" parent="Architecture/ControlRoom"]
+[node name="CCTVWallFrame" type="MeshInstance3D" parent="Architecture/ControlRoom" unique_id=2118099025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -31.35)
 mesh = SubResource("BoxMesh_cctv_frame")
 
-[node name="OperationsServiceTransition" type="Node3D" parent="Architecture"]
+[node name="VisualDressing" type="Node3D" parent="Architecture/ControlRoom" unique_id=735004168]
 
-[node name="TransitionFloor_EastWest" type="StaticBody3D" parent="Architecture/OperationsServiceTransition"]
+[node name="Ceiling" type="Node3D" parent="Architecture/ControlRoom/VisualDressing" unique_id=1952727755]
+
+[node name="CeilingSlab" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/Ceiling" unique_id=1085334576]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.7, -26)
+mesh = SubResource("BoxMesh_ctrl_room_ceiling")
+
+[node name="Ring_1" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/Ceiling" unique_id=936855693]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.1, -23.8)
+mesh = SubResource("BoxMesh_ring_segment")
+
+[node name="Ring_2" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/Ceiling" unique_id=2069405987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.1, -28.2)
+mesh = SubResource("BoxMesh_ring_segment")
+
+[node name="Ring_3" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/Ceiling" unique_id=1164030639]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.2, 5.1, -26)
+mesh = SubResource("BoxMesh_ring_segment")
+
+[node name="Ring_4" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/Ceiling" unique_id=696788903]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 5.1, -26)
+mesh = SubResource("BoxMesh_ring_segment")
+
+[node name="CCTVWallSurround" type="Node3D" parent="Architecture/ControlRoom/VisualDressing" unique_id=198682937]
+
+[node name="HeaderBeam" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/CCTVWallSurround" unique_id=385576172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.1, -31.3)
+mesh = SubResource("BoxMesh_cctv_header_beam")
+
+[node name="ColLeft" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/CCTVWallSurround" unique_id=1360074933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 2.6, -31.3)
+mesh = SubResource("BoxMesh_cctv_col")
+
+[node name="ColRight" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/CCTVWallSurround" unique_id=1732445424]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 2.6, -31.3)
+mesh = SubResource("BoxMesh_cctv_col")
+
+[node name="HeaderPlaque" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/CCTVWallSurround" unique_id=1018741761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -31.15)
+mesh = SubResource("BoxMesh_cctv_header_plaque")
+
+[node name="HeaderLabel" type="Label3D" parent="Architecture/ControlRoom/VisualDressing/CCTVWallSurround" unique_id=1062257391]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -31.1)
+text = "CENTRAL COMMAND & OPERATIONS — NATIONAL RESERVE
+केंद्रीय नियंत्रण एवं परिचालन प्रणाली"
+font_size = 20
+outline_size = 4
+
+[node name="DaisAndConsole" type="Node3D" parent="Architecture/ControlRoom/VisualDressing" unique_id=180139482]
+
+[node name="DaisBevel" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/DaisAndConsole" unique_id=1321216776]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, -26)
+mesh = SubResource("BoxMesh_dais_bevel")
+
+[node name="WingLeft" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/DaisAndConsole" unique_id=1494757710]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0.5, -26.5)
+mesh = SubResource("BoxMesh_console_wing")
+
+[node name="WingRight" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/DaisAndConsole" unique_id=1928884426]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0.5, -26.5)
+mesh = SubResource("BoxMesh_console_wing")
+
+[node name="CableUmbilical" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/DaisAndConsole" unique_id=790057871]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -27.5)
+mesh = SubResource("BoxMesh_cable_umbilical")
+
+[node name="ServerRackDetail" type="Node3D" parent="Architecture/ControlRoom/VisualDressing" unique_id=2077514404]
+
+[node name="WestRackLadder" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/ServerRackDetail" unique_id=1508190068]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 5.3, -29)
+mesh = SubResource("BoxMesh_rack_ladder")
+
+[node name="EastRackLadder" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/ServerRackDetail" unique_id=640301377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 5.3, -29)
+mesh = SubResource("BoxMesh_rack_ladder")
+
+[node name="WestStatusStrip" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/ServerRackDetail" unique_id=276903954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.55, 2.6, -29)
+mesh = SubResource("BoxMesh_status_strip_blue")
+
+[node name="EastStatusStrip" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/ServerRackDetail" unique_id=808335012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.55, 2.6, -29)
+mesh = SubResource("BoxMesh_status_strip_green")
+
+[node name="WallAcoustics" type="Node3D" parent="Architecture/ControlRoom/VisualDressing" unique_id=1760106320]
+
+[node name="PanelWest" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/WallAcoustics" unique_id=998042370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.95, 2.7, -26)
+mesh = SubResource("BoxMesh_acoustic_wall_panel")
+
+[node name="PanelEast" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/WallAcoustics" unique_id=1182075252]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.95, 2.7, -26)
+mesh = SubResource("BoxMesh_acoustic_wall_panel")
+
+[node name="TelemetryBoard" type="MeshInstance3D" parent="Architecture/ControlRoom/VisualDressing/WallAcoustics" unique_id=1314534113]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.95, 2.6, -23)
+mesh = SubResource("BoxMesh_telemetry_board")
+
+[node name="Lighting" type="Node3D" parent="Architecture/ControlRoom/VisualDressing" unique_id=1319652315]
+
+[node name="CentralCommandLight" type="OmniLight3D" parent="Architecture/ControlRoom/VisualDressing/Lighting" unique_id=38054774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9, -26)
+light_color = Color(0.88, 0.92, 0.98, 1)
+light_energy = 0.85
+omni_range = 10.0
+
+[node name="TerminalDeskLight" type="OmniLight3D" parent="Architecture/ControlRoom/VisualDressing/Lighting" unique_id=1250421653]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -26.5)
+light_color = Color(0.95, 0.95, 0.98, 1)
+light_energy = 0.7
+omni_range = 4.5
+
+[node name="CCTVScreenGlow" type="OmniLight3D" parent="Architecture/ControlRoom/VisualDressing/Lighting" unique_id=2011116347]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -30)
+light_color = Color(0.2, 0.7, 0.8, 1)
+light_energy = 0.6
+omni_range = 8.0
+
+[node name="OperationsServiceTransition" type="Node3D" parent="Architecture" unique_id=1471989953]
+
+[node name="TransitionFloor_EastWest" type="StaticBody3D" parent="Architecture/OperationsServiceTransition" unique_id=2091698137]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.02, -26)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/OperationsServiceTransition/TransitionFloor_EastWest"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/OperationsServiceTransition/TransitionFloor_EastWest" unique_id=513171884]
 mesh = SubResource("BoxMesh_svc_trans_floor1")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/OperationsServiceTransition/TransitionFloor_EastWest"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/OperationsServiceTransition/TransitionFloor_EastWest" unique_id=666891076]
 shape = SubResource("BoxShape3D_svc_trans_floor1")
 
-[node name="TransitionFloor_NorthSouth" type="StaticBody3D" parent="Architecture/OperationsServiceTransition"]
+[node name="TransitionFloor_NorthSouth" type="StaticBody3D" parent="Architecture/OperationsServiceTransition" unique_id=1753025463]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.02, -15)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/OperationsServiceTransition/TransitionFloor_NorthSouth"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/OperationsServiceTransition/TransitionFloor_NorthSouth" unique_id=1892141940]
 mesh = SubResource("BoxMesh_svc_trans_floor2")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/OperationsServiceTransition/TransitionFloor_NorthSouth"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/OperationsServiceTransition/TransitionFloor_NorthSouth" unique_id=1229807157]
 shape = SubResource("BoxShape3D_svc_trans_floor2")
 
-[node name="ServiceWingCoverProps" type="Node3D" parent="Architecture"]
+[node name="VisualDressing" type="Node3D" parent="Architecture/OperationsServiceTransition" unique_id=1654856751]
 
-[node name="ObservationNiche" type="StaticBody3D" parent="Architecture/ServiceWingCoverProps"]
+[node name="CeilingEW" type="MeshInstance3D" parent="Architecture/OperationsServiceTransition/VisualDressing" unique_id=1880633263]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 5.1, -26)
+mesh = SubResource("BoxMesh_trans_ceiling_ew")
+
+[node name="CeilingNS" type="MeshInstance3D" parent="Architecture/OperationsServiceTransition/VisualDressing" unique_id=1555881236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 5.1, -15)
+mesh = SubResource("BoxMesh_trans_ceiling_ns")
+
+[node name="Lighting" type="Node3D" parent="Architecture/OperationsServiceTransition/VisualDressing" unique_id=1603810804]
+
+[node name="TransLight_EW" type="OmniLight3D" parent="Architecture/OperationsServiceTransition/VisualDressing/Lighting" unique_id=370425210]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 4.6, -26)
+light_color = Color(0.9, 0.88, 0.82, 1)
+light_energy = 0.65
+omni_range = 8.0
+
+[node name="TransLight_NS" type="OmniLight3D" parent="Architecture/OperationsServiceTransition/VisualDressing/Lighting" unique_id=579318066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 4.6, -15)
+light_color = Color(0.9, 0.88, 0.82, 1)
+light_energy = 0.65
+omni_range = 8.0
+
+[node name="ServiceWingCoverProps" type="Node3D" parent="Architecture" unique_id=1940207636]
+
+[node name="ObservationNiche" type="StaticBody3D" parent="Architecture/ServiceWingCoverProps" unique_id=1284554606]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0.6, 0.5)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ServiceWingCoverProps/ObservationNiche"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ServiceWingCoverProps/ObservationNiche" unique_id=760788582]
 mesh = SubResource("BoxMesh_obs_niche")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ServiceWingCoverProps/ObservationNiche"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ServiceWingCoverProps/ObservationNiche" unique_id=1185463103]
 shape = SubResource("BoxShape3D_obs_niche")
 
-[node name="ObservationSign" type="Label3D" parent="Architecture/ServiceWingCoverProps/ObservationNiche"]
+[node name="ObservationSign" type="Label3D" parent="Architecture/ServiceWingCoverProps/ObservationNiche" unique_id=1462006024]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.16)
 modulate = Color(0.9, 0.75, 0.3, 1)
 outline_modulate = Color(0.1, 0.05, 0, 1)
@@ -1895,31 +2922,31 @@ text = "DISPATCH FLOOR // ACTIVE PATROL"
 font_size = 20
 outline_size = 4
 
-[node name="CoverRack_A" type="StaticBody3D" parent="Architecture/ServiceWingCoverProps"]
+[node name="CoverRack_A" type="StaticBody3D" parent="Architecture/ServiceWingCoverProps" unique_id=662881007]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.2, 1)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ServiceWingCoverProps/CoverRack_A"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ServiceWingCoverProps/CoverRack_A" unique_id=1535748059]
 mesh = SubResource("BoxMesh_cover_rack")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ServiceWingCoverProps/CoverRack_A"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ServiceWingCoverProps/CoverRack_A" unique_id=1581398160]
 shape = SubResource("BoxShape3D_cover_rack")
 
-[node name="CoverCrates_B" type="StaticBody3D" parent="Architecture/ServiceWingCoverProps"]
+[node name="CoverCrates_B" type="StaticBody3D" parent="Architecture/ServiceWingCoverProps" unique_id=1481073698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 1, 4)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ServiceWingCoverProps/CoverCrates_B"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ServiceWingCoverProps/CoverCrates_B" unique_id=1523001659]
 mesh = SubResource("BoxMesh_cover_crates")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ServiceWingCoverProps/CoverCrates_B"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ServiceWingCoverProps/CoverCrates_B" unique_id=242852050]
 shape = SubResource("BoxShape3D_cover_crates")
 
-[node name="CoverDivider_C" type="StaticBody3D" parent="Architecture/ServiceWingCoverProps"]
+[node name="CoverDivider_C" type="StaticBody3D" parent="Architecture/ServiceWingCoverProps" unique_id=16281788]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 1.2, -1.5)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ServiceWingCoverProps/CoverDivider_C"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ServiceWingCoverProps/CoverDivider_C" unique_id=281310195]
 mesh = SubResource("BoxMesh_cover_divider")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ServiceWingCoverProps/CoverDivider_C"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ServiceWingCoverProps/CoverDivider_C" unique_id=1989188433]
 shape = SubResource("BoxShape3D_cover_divider")
 
 [node name="ServerWing" type="Node3D" parent="Architecture" unique_id=239775294]
@@ -1979,6 +3006,71 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -15.8)
 
 [node name="ServerStealthExitMarker" type="Marker3D" parent="Architecture/ServerWing/Markers" unique_id=518853612]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.2, 0, -16.5)
+
+[node name="VisualDressing" type="Node3D" parent="Architecture/ServerWing" unique_id=622221093]
+
+[node name="Ceiling" type="Node3D" parent="Architecture/ServerWing/VisualDressing" unique_id=460923872]
+
+[node name="CeilingSlab" type="MeshInstance3D" parent="Architecture/ServerWing/VisualDressing/Ceiling" unique_id=1707907366]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 5.3, -15.8)
+mesh = SubResource("BoxMesh_server_wing_ceiling")
+
+[node name="CableLadder_W" type="MeshInstance3D" parent="Architecture/ServerWing/VisualDressing/Ceiling" unique_id=1618725910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 4.8, -15.8)
+mesh = SubResource("BoxMesh_cable_ladder_srv")
+
+[node name="CableLadder_E" type="MeshInstance3D" parent="Architecture/ServerWing/VisualDressing/Ceiling" unique_id=835656177]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 4.8, -15.8)
+mesh = SubResource("BoxMesh_cable_ladder_srv")
+
+[node name="HVACDuct" type="MeshInstance3D" parent="Architecture/ServerWing/VisualDressing/Ceiling" unique_id=1482342173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 4.7, -15.8)
+mesh = SubResource("BoxMesh_hvac_srv")
+
+[node name="ServerBanks" type="Node3D" parent="Architecture/ServerWing/VisualDressing" unique_id=183326953]
+
+[node name="Rack_W1" type="MeshInstance3D" parent="Architecture/ServerWing/VisualDressing/ServerBanks" unique_id=1901135523]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 2.1, -19)
+mesh = SubResource("BoxMesh_server_rack_unit")
+
+[node name="Rack_W2" type="MeshInstance3D" parent="Architecture/ServerWing/VisualDressing/ServerBanks" unique_id=1360432511]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 2.1, -15.8)
+mesh = SubResource("BoxMesh_server_rack_unit")
+
+[node name="Rack_W3" type="MeshInstance3D" parent="Architecture/ServerWing/VisualDressing/ServerBanks" unique_id=94327660]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 2.1, -12.6)
+mesh = SubResource("BoxMesh_server_rack_unit")
+
+[node name="Rack_E1" type="MeshInstance3D" parent="Architecture/ServerWing/VisualDressing/ServerBanks" unique_id=1538044793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 2.1, -19)
+mesh = SubResource("BoxMesh_server_rack_unit")
+
+[node name="Rack_E2" type="MeshInstance3D" parent="Architecture/ServerWing/VisualDressing/ServerBanks" unique_id=1291969903]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 2.1, -15.8)
+mesh = SubResource("BoxMesh_server_rack_unit")
+
+[node name="Rack_E3" type="MeshInstance3D" parent="Architecture/ServerWing/VisualDressing/ServerBanks" unique_id=1303810580]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 2.1, -12.6)
+mesh = SubResource("BoxMesh_server_rack_unit")
+
+[node name="FloorGrid" type="MeshInstance3D" parent="Architecture/ServerWing/VisualDressing" unique_id=1114007174]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0.03, -15.8)
+mesh = SubResource("BoxMesh_server_floor_grid")
+
+[node name="EntrancePlaque" type="Label3D" parent="Architecture/ServerWing/VisualDressing" unique_id=388605545]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 4.2, -9.9)
+text = "SECURE DATA VAULT — CORE 01
+सुरक्षित डेटा वॉल्ट — मुख्य सर्वर"
+font_size = 18
+outline_size = 4
+
+[node name="Lighting" type="Node3D" parent="Architecture/ServerWing/VisualDressing" unique_id=1558493587]
+
+[node name="ServerHallLight" type="OmniLight3D" parent="Architecture/ServerWing/VisualDressing/Lighting" unique_id=1898241251]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 4.8, -15.8)
+light_color = Color(0.78, 0.88, 0.98, 1)
+light_energy = 0.8
+omni_range = 10.0
 
 [node name="ServiceWing" type="Node3D" parent="Architecture" unique_id=6880913]
 
@@ -2110,6 +3202,69 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 0, 1.5)
 [node name="ServiceMaintenanceMarker" type="Marker3D" parent="Architecture/ServiceWing/Markers" unique_id=136190812]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 0, 13.3)
 
+[node name="VisualDressing" type="Node3D" parent="Architecture/ServiceWing" unique_id=10599484]
+
+[node name="Ceiling" type="Node3D" parent="Architecture/ServiceWing/VisualDressing" unique_id=202866653]
+
+[node name="CorridorCeiling" type="MeshInstance3D" parent="Architecture/ServiceWing/VisualDressing/Ceiling" unique_id=1973375763]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 5.1, 7.6)
+mesh = SubResource("BoxMesh_svc_corr_ceiling")
+
+[node name="LoadingCeiling" type="MeshInstance3D" parent="Architecture/ServiceWing/VisualDressing/Ceiling" unique_id=851356604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 5.3, 1.5)
+mesh = SubResource("BoxMesh_svc_loading_ceiling")
+
+[node name="MaintenanceCeiling" type="MeshInstance3D" parent="Architecture/ServiceWing/VisualDressing/Ceiling" unique_id=417854178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 5.3, 13.3)
+mesh = SubResource("BoxMesh_svc_maint_ceiling")
+
+[node name="SprinklerPipe" type="MeshInstance3D" parent="Architecture/ServiceWing/VisualDressing/Ceiling" unique_id=80703138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 4.9, 1.5)
+mesh = SubResource("BoxMesh_sprinkler_pipe")
+
+[node name="HazardFloors" type="Node3D" parent="Architecture/ServiceWing/VisualDressing" unique_id=977413458]
+
+[node name="LoadingThreshold" type="MeshInstance3D" parent="Architecture/ServiceWing/VisualDressing/HazardFloors" unique_id=1401675173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 0.03, -3.8)
+mesh = SubResource("BoxMesh_hazard_floor_strip")
+
+[node name="DividerThreshold" type="MeshInstance3D" parent="Architecture/ServiceWing/VisualDressing/HazardFloors" unique_id=916841809]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 0.03, 7)
+mesh = SubResource("BoxMesh_hazard_floor_strip")
+
+[node name="IndustrialProps" type="Node3D" parent="Architecture/ServiceWing/VisualDressing" unique_id=356923712]
+
+[node name="StorageShelf" type="MeshInstance3D" parent="Architecture/ServiceWing/VisualDressing/IndustrialProps" unique_id=1197340669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 1.6, 10)
+mesh = SubResource("BoxMesh_industrial_shelf")
+
+[node name="ServiceSign" type="Label3D" parent="Architecture/ServiceWing/VisualDressing/IndustrialProps" unique_id=1643550732]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 4.4, -4)
+text = "SERVICE & LOGISTICS — AUTHORIZED PERSONNEL ONLY
+सेवा एवं संभार तंत्र प्रभाग"
+font_size = 18
+outline_size = 4
+
+[node name="Lighting" type="Node3D" parent="Architecture/ServiceWing/VisualDressing" unique_id=1739189552]
+
+[node name="CorridorLight" type="OmniLight3D" parent="Architecture/ServiceWing/VisualDressing/Lighting" unique_id=1377612660]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 4.7, 6)
+light_color = Color(0.92, 0.9, 0.85, 1)
+light_energy = 0.7
+omni_range = 8.0
+
+[node name="LoadingBayLight" type="OmniLight3D" parent="Architecture/ServiceWing/VisualDressing/Lighting" unique_id=1278320153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 4.9, 1.5)
+light_color = Color(0.9, 0.88, 0.82, 1)
+light_energy = 0.8
+omni_range = 10.0
+
+[node name="MaintenanceBayLight" type="OmniLight3D" parent="Architecture/ServiceWing/VisualDressing/Lighting" unique_id=1402426896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 4.9, 13.3)
+light_color = Color(0.9, 0.88, 0.82, 1)
+light_energy = 0.8
+omni_range = 10.0
+
 [node name="AlternateStealthRoute" type="Node3D" parent="Architecture" unique_id=1513432060]
 
 [node name="StealthFloor_NorthSouth" type="StaticBody3D" parent="Architecture/AlternateStealthRoute" unique_id=30091679]
@@ -2176,6 +3331,55 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.3, 0, -6)
 
 [node name="StealthRouteExitMarker" type="Marker3D" parent="Architecture/AlternateStealthRoute/Markers" unique_id=1408591641]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.2, 0, -16.5)
+
+[node name="VisualDressing" type="Node3D" parent="Architecture/AlternateStealthRoute" unique_id=86037902]
+
+[node name="Ceiling" type="Node3D" parent="Architecture/AlternateStealthRoute/VisualDressing" unique_id=1630804163]
+
+[node name="CeilingNS" type="MeshInstance3D" parent="Architecture/AlternateStealthRoute/VisualDressing/Ceiling" unique_id=1241089362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.3, 4.5, -6.75)
+mesh = SubResource("BoxMesh_stealth_ceiling_ns")
+
+[node name="CeilingConnector" type="MeshInstance3D" parent="Architecture/AlternateStealthRoute/VisualDressing/Ceiling" unique_id=149293208]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.8, 4.5, -16.5)
+mesh = SubResource("BoxMesh_stealth_ceiling_conn")
+
+[node name="GrateRunner" type="Node3D" parent="Architecture/AlternateStealthRoute/VisualDressing" unique_id=1130384611]
+
+[node name="GrateNS" type="MeshInstance3D" parent="Architecture/AlternateStealthRoute/VisualDressing/GrateRunner" unique_id=1661446981]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.3, 0.03, -6.75)
+mesh = SubResource("BoxMesh_stealth_grate_ns")
+
+[node name="GrateConnector" type="MeshInstance3D" parent="Architecture/AlternateStealthRoute/VisualDressing/GrateRunner" unique_id=1118518711]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.8, 0.03, -16.5)
+mesh = SubResource("BoxMesh_stealth_grate_conn")
+
+[node name="UtilityProps" type="Node3D" parent="Architecture/AlternateStealthRoute/VisualDressing" unique_id=292044581]
+
+[node name="ExitSign" type="MeshInstance3D" parent="Architecture/AlternateStealthRoute/VisualDressing/UtilityProps" unique_id=840632759]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.3, 3.2, 3)
+mesh = SubResource("BoxMesh_stealth_exit_sign")
+
+[node name="StealthRouteSign" type="Label3D" parent="Architecture/AlternateStealthRoute/VisualDressing/UtilityProps" unique_id=349507157]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.8, 3.8, -18)
+text = "PERIMETER MAINTENANCE CONDUIT — ACCESS RESTRICTED
+परिधि रखरखाव मार्ग"
+font_size = 18
+outline_size = 4
+
+[node name="Lighting" type="Node3D" parent="Architecture/AlternateStealthRoute/VisualDressing" unique_id=1325244543]
+
+[node name="PassageLight" type="OmniLight3D" parent="Architecture/AlternateStealthRoute/VisualDressing/Lighting" unique_id=1926340440]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.3, 4.1, -6)
+light_color = Color(0.85, 0.85, 0.8, 1)
+light_energy = 0.55
+omni_range = 6.5
+
+[node name="ExitBeacon" type="OmniLight3D" parent="Architecture/AlternateStealthRoute/VisualDressing/Lighting" unique_id=1155632304]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.3, 3.2, 2.8)
+light_color = Color(0.95, 0.15, 0.1, 1)
+light_energy = 0.6
+omni_range = 4.0
 
 [node name="Props" type="Node3D" parent="." unique_id=1226314028]
 
