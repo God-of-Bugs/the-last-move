@@ -1041,11 +1041,89 @@ Technical PASS alone does NOT mean experience approval. Subjective gameplay feel
 - **Phase 7**: EXPERIENCE NOT YET APPROVED
 - **Phase 8**: EXPERIENCE NOT YET APPROVED
 - **Phase 9**: NOT STARTED
-- **Current Baseline Commit**: `1d35bf650b3f3bfb0184548bd273d59b24ce1212` (Prior WIP safety checkpoint)
+- **Current Baseline Commit**: `d4e3c7a3a9339c0091c98f7e0c0ba01e4b5aa516` (Art: complete National Reserve environment architecture and lighting pass)
 - **Status Details**:
-  - National Reserve V3 pre-playtest safety checkpoint preserving validated V3 candidate.
-  - V3 is NOT approved or layout-locked; manual user playtest pending.
+  - Full National Reserve environment pass committed and pushed at `d4e3c7a3a9339c0091c98f7e0c0ba01e4b5aa516`.
+  - National Reserve Level Integrity & Gameplay Bug Fix Pass applied locally (working tree uncommitted, clean rollback available).
   - Aarav is strictly text-only; ZERO and Facility voices active; manual [E] progression verified.
   - All automated validation checks passed cleanly (0 errors).
-- **Next Step**: User manual playtest of the National Reserve V3 Layout Lock Candidate.
+- **Next Step**: User verification and playtest of level integrity bug fixes.
 - **Phase 9 Status**: NOT STARTED
+
+---
+
+### National Reserve — Level Integrity & Gameplay Bug Fix Pass (Technical Record)
+
+- **Date**: 2026-11-01
+- **Status**: LOCAL BUG FIX PASS COMPLETED — AWAITING PLAYTEST VERIFICATION (UNCOMMITTED)
+- **Root Cause Analysis & Fixes**:
+  1. **Player Boundary & Foundation Escape (P0)**:
+     - *Issue*: `PlayerSpawn` in `blackout_playable.tscn` was located at $(0, 1, 24)$ on the raw foundation ground plane outside the facility. The South Entrance archway at $Z = 20.2$ had a $6.0\text{m}$ opening with no doors or colliders.
+     - *Fix*: Moved `PlayerSpawn` and `Player` initial transform inside the Main Hall at $(0, 1, 18)$ facing North $(0, 0, 0)$. Added `SouthEntranceDoors` `StaticBody3D` (`BoxShape3D` $6.2 \times 5.0 \times 0.6$, `BoxMesh` $6.0 \times 4.8 \times 0.4$, dark granite material) at $(0, 2.5, 20.2)$, sealing the southern perimeter.
+  2. **Vault West Wall Breach & Visual Clipping (P0)**:
+     - *Issue*: `HeroVaultDoorAssembly` had an `InteriorLockersMesh` component protruding $0.2\text{m}$ past the thin $0.4\text{m}$ `VaultWestWall` collider out to $X = -38.0$ with no collision. Players approaching the exterior west wall walked directly into the black mesh, clipping into the vault interior.
+     - *Fix*: Repositioned `InteriorLockersMesh` to local $X = -0.1$ and reduced its depth from $1.6\text{m}$ to $0.8\text{m}$ so it resides entirely inside the room. Thickened `VaultWestWall` collider from $0.4\text{m}$ to $1.2\text{m}$ (offset $-0.4\text{m}$ outward). Added `VaultDoorBackplate` `StaticBody3D` (`BoxShape3D` $4.4 \times 4.4 \times 0.6$) directly behind the bulkhead.
+  3. **Evidence Interaction Through Solid Walls (P0)**:
+     - *Issue*: `player.gd` used `get_overlapping_areas()` on Area3D layer 2 without performing a physics line-of-sight raycast against collision layer 1 solid geometry. Evidence props located within $1.8\text{m}$ of outer walls could be prompted and collected from outside the building.
+     - *Fix*: Added `_has_line_of_sight(candidate: Interactable) -> bool` to `scripts/player.gd` firing a raycast with collision mask 1 between player head/chest and interactable target. Added distance clamp ($d \le 2.8\text{m}$). Added defense-in-depth LOS raycast check and $d \le 3.2\text{m}$ distance check to `scripts/investigation/evidence_interactable.gd`. Verified all 5 canonical evidence items cannot be collected through walls.
+  4. **OperationsServiceTransition Corridor Missing Walls & Blocked Loading Portal (P1)**:
+     - *Issue*: The transition corridor connecting Control Room ($Z = -26.0$) to the Service Wing was completely missing east/west/north/south walls, exposing raw void. Furthermore, the corridor terminated into the solid backside of `LoadingNorthWall` at $Z = -4.2$, dead-ending the player and preventing access to the Loading Hall and stealth sequence.
+     - *Fix*: Enclosed `OperationsServiceTransition` by adding 4 perimeter wall static bodies (`TransNorthWall`, `TransEastWall`, `TransSouthWall`, `TransWestWall`) and extended the floor and ceiling from length 18 to 22. Adjusted `CorridorBSouth_East2` and split `LoadingNorthWall` to carve out a traversable $4.0\text{m}$ wide doorway beneath `LoadingNorthDoorLintel`, connecting directly into `ObservationNiche` overlooking the Guard patrol.
+  5. **Main Hall Illumination Restoration (P1)**:
+     - *Issue*: Enclosing the Main Hall with an opaque architectural ceiling at $Y = 5.85\text{m}$ fully occluded exterior `DirectionalLight3D`, leaving the Main Hall completely unlit and pitch black because no interior lights had been assigned to the room.
+     - *Fix*: Added 4 warm architectural lighting fixtures under `Architecture/MainHall/VisualDressing/Lighting`: `HallLight_Entrance` (energy 1.6, range 14m), `HallLight_Center` (energy 2.2, range 18m), `HallLight_North` (energy 1.8, range 14m), and `HallLight_West` (energy 1.5, range 14m), creating atmospheric, readable navigation and architectural depth.
+  6. **Stealth Route Trigger & Guard Visibility Verification (P1)**:
+     - *Issue*: `StealthCheckpointTrigger` at $(20, 1.5, -1)$ had a narrow box collider ($8 \times 3 \times 2$) that could be bypassed, and `guard.gd` accumulated suspicion even when invisible/inactive if player was within detection radius.
+     - *Fix*: Expanded `StealthCheckpointTrigger` collider to $(12, 3, 6)$ covering both entry avenues. Added `if not is_visible_in_tree() or player_ref == null: return false` in `guard.gd:_can_see_player()` to ensure inactive guards cannot detect the player.
+- **Verification Summary**:
+  - `scratch/validate_bugfixes.gd`: 7/7 automated checks PASSED (Godot 4.7.2 headless).
+  - `scratch/test_evidence_los_frame.gd`: 5/5 canonical evidence items PASSED (clear LOS from inside, strictly obstructed from outside).
+  - `scratch/test_perimeter_sealing.gd`: 7/7 physics raycasts PASSED (South doors, all transition corridor walls, vault exterior wall sealed, loading doorway traversable).
+- **Git State**: Local modifications uncommitted. HEAD matches `origin/main` at `d4e3c7a3a9339c0091c98f7e0c0ba01e4b5aa516`. No commits or pushes made. Phase 9 NOT started.
+
+---
+
+### National Reserve — Architecture Correction & Geometry Cleanup (Technical Record)
+
+- **Date**: 2026-11-01
+- **Status**: LOCAL CORRECTION & CLEANUP COMPLETED — AWAITING PLAYTEST VERIFICATION (UNCOMMITTED)
+- **Root Cause Analysis & Exact Fixes**:
+  1. **Player Spawn Correction (P0)**:
+     - *Root Cause*: Placing player spawn at $(0, 1, 18)$ in the previous pass positioned the third-person camera ($2.6\text{m}$ spring arm) at $Z = 20.6$, colliding directly with `SouthEntranceDoors` at $Z = 20.2$. This squeezed the camera into the player's back, heavily occluding the view and making the player appear trapped inside a dark enclosure behind a wall.
+     - *Fix*: Repositioned `PlayerSpawn` and `Player` in `blackout_playable.tscn` to $(0, 1, 12)$ facing North $(0, 0, 0)$. This provides $8.2\text{m}$ of clearance to the south wall, allowing the camera to sit naturally at $Z = 14.6$ with $5.6\text{m}$ of open clearance behind it, framing the grand Central Atrium and monumental columns directly ahead.
+  2. **Architectural Main Entrance Door Assembly (P0)**:
+     - *Root Cause*: Previous bug-fix pass inserted a single monolithic $6.2\text{m} \times 5.0\text{m} \times 0.6\text{m}$ greybox block (`SouthEntranceDoors`) across the entrance archway, appearing as an arbitrary obstruction.
+     - *Fix*: Replaced the block with an authentic institutional entrance double-door assembly recessed within `Portal_SouthEntrance`: dual dark bronze door leaves (`DoorLeaf_West`, `DoorLeaf_East` size $2.85 \times 4.2 \times 0.15\text{m}$) with a transom header panel (`TransomPanel` size $5.9 \times 0.8 \times 0.15\text{m}$) and metallic brushed bronze material (`StandardMaterial3D_entrance_doors`), matching the surrounding portal jambs and bronze signage.
+  3. **Dispatch / Stealth Junction Exterior Escape Exploit (P0)**:
+     - *Root Cause*: The actual exterior escape route was not the south entrance. At the eastern corner between the Dispatch/Loading hall and the Alternate Stealth Route, `StealthSouthCap` terminated at $Z = 3.2$ while `LoadingEastWall_South` started at $Z = 4.0$, leaving an open $0.8\text{m}$ physical hole at $X = 33.2, Z \in [3.2, 4.0]$ where the player could walk out onto the raw exterior foundation plane.
+     - *Fix*: Repositioned and lengthened `LoadingEastWall_South` from $(33.2, 3.0, 5.6)$ size $(0.4, 6.0, 3.2)$ to $(33.2, 3.0, 5.2)$ size $(0.4, 6.0, 4.0)$. Its boundaries now span $Z \in [3.2, 7.2]$, perfectly closing the $0.8\text{m}$ gap and joining `StealthSouthCap` at $Z = 3.2$ and `UtilityDividerWall` at $Z = 7.2$.
+  4. **Dispatch Floor Gap Closure (P1)**:
+     - *Root Cause*: `LoadingFloor` ended at $Z = 7.0$ while `MaintenanceFloor` started at $Z = 7.5$, creating a $0.5\text{m}$ floor gap under `UtilityDividerWall`.
+     - *Fix*: Extended `LoadingFloor` to $Z = 7.2$ (length $11.4\text{m}$) and `MaintenanceFloor` to $Z = 7.2$ (length $12.2\text{m}$), joining seamlessly at $Z = 7.2$ under the divider wall.
+  5. **Service Area Modular Roof Enclosure (P1)**:
+     - *Root Cause*: `LoadingCeiling` ($Z \in [-3.9, 6.9]$) and `MaintenanceCeiling` ($Z \in [7.6, 19.0]$) left a $0.7\text{m}$ open roof gap across the entire room width at $Z \in [6.9, 7.6]$, plus $0.4\text{m}$ gaps along the west and north perimeters, exposing open sky.
+     - *Fix*: Corrected modular ceiling dimensions without adding primitive cubes: resized `LoadingCeiling` to $(13.6, 0.2, 11.6)$ spanning $Z \in [-4.3, 7.3]$ and $X \in [19.6, 33.2]$; resized `MaintenanceCeiling` to $(13.6, 0.2, 12.4)$ spanning $Z \in [7.1, 19.5]$; resized `CorridorCeiling` to $(4.0, 0.2, 24.0)$ meeting the service ceilings at $X = 19.6$. Zero roof gaps remain.
+  6. **Surveillance Control Wall Enclosure & Portal Lintel (P1)**:
+     - *Root Cause*: `EntrancePortal` at $(0, 5.1, -20.5)$ had only a `Label3D` with no mesh or collision, leaving a $4.2\text{m}$ wide hole from $Y = 4.2$ to $Y = 6.0$ with a floating sign in mid-air. Additionally, `PanelEast` acoustic dressing was an unbroken $10.8\text{m}$ slab blocking the doorway into `OperationsServiceTransition`.
+     - *Fix*: Added architectural lintel mesh (`BoxMesh_cr_portal_lintel` size $4.2 \times 1.8 \times 0.4\text{m}$) and collider to `EntrancePortal`, providing continuous wall geometry behind `PortalSign`. Split `PanelEast` into `PanelEast_North` and `PanelEast_South`, leaving the $2.0\text{m}$ transition corridor doorway at $Z \in [-26.5, -24.5]$ completely unobstructed.
+  7. **Vault Signage Readability & Eye-Line Correction (P1)**:
+     - *Root Cause*: Redundant, conflicting labels existed: `VaultDoorLabel` was positioned at $Y = 5.4\text{m}$ rotated $90^\circ$ perpendicular to the player, while `VaultHeaderLabel` / `VaultHeaderPlaque` sat at $Y = 5.2\text{m}$ near dark ceiling girders, far above the player's natural viewing line.
+     - *Fix*: Removed redundant `VaultDoorLabel`. Lowered `VaultHeaderPlaque` and `VaultHeaderLabel` to $Y = 3.6\text{m}$ directly on the architectural lintel above the circular bulkhead door, aligned to face East ($+X$) directly toward the player entering from the corridor.
+- **Geometry Classification & Optimization**:
+  - *A. Essential Architecture*: Retained 97 StaticBody3D collision nodes, 60 structural wall segments, floors, and enclosed modular ceilings.
+  - *B. Functional Gameplay Objects*: Retained all 5 evidence fixtures, `TerminalInteractable`, `RestrictedCheckpoint`, and `Guard`/`GuardManager` nodes.
+  - *C. Decorative Geometry*: Preserved institutional columns, pilasters, plinths, wainscots, and portal bronze trims.
+  - *D. Redundant / Temporary Geometry Removed*:
+    - Removed redundant misoriented `VaultDoorLabel` Label3D.
+    - Removed monolithic `SouthEntranceDoors` single box mesh and replaced with modular 2-leaf + transom architectural door assembly.
+    - Removed monolithic `PanelEast` acoustic slab and replaced with split panels.
+- **Verification Summary**:
+  - `scratch/validate_architecture_cleanup.gd`: **11/11 TESTS PASSED** (Production scene, spawn clearance, double doors, exploit corner sealed, floor continuity, modular roof closed, portal lintel, transition doorway open, vault label eye-line, 5/5 clues, guard setup).
+  - `scratch/test_evidence_los_frame.gd`: **5/5 PASS** (Inside LOS clear, outside LOS strictly obstructed by geometry).
+  - `scratch/test_perimeter_sealing.gd`: **7/7 PASS** (South doors, transition walls, vault wall sealed, loading doorway traversable).
+- **Known Remaining Items & Bugs Pending Manual Review**:
+  - *Stealth Encounter Pacing*: Guard vision cone detection curve, peripheral awareness, and patrol loop timing require manual in-game playtesting.
+  - *Subjective Lighting Balance*: Visual shadow density and contrast ratios across Vault and Service areas require windowed/full-screen player evaluation.
+  - *Checkpoints & Navigation*: Traversal feel through the Operations Passage into the Control Room requires end-to-end human verification.
+  - *Note*: This is an intermediate WIP development checkpoint, NOT a final stable release. Unresolved gameplay feel items remain pending manual verification.
+- **Git State**: Intermediate WIP checkpoint staged for commit. Phase 9 strictly NOT STARTED.

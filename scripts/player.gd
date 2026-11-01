@@ -63,7 +63,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		)
 		
 	if event.is_action_pressed("interact") and current_interactable:
-		current_interactable.interact(self)
+		if _has_line_of_sight(current_interactable):
+			current_interactable.interact(self)
 		
 	if event.is_action_pressed("ui_cancel"):  # Esc = mouse free/capture
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -131,8 +132,42 @@ func _update_interactable() -> void:
 			var candidate := a as Interactable
 			if not candidate.prompt_text.is_empty():
 				var d := global_position.distance_to(a.global_position)
-				if d < best:
-					best = d
-					closest = candidate
+				if d < best and d <= 2.8:
+					if _has_line_of_sight(candidate):
+						best = d
+						closest = candidate
 	current_interactable = closest
 	prompt_label.text = ("[E] " + closest.prompt_text) if (closest and not closest.prompt_text.is_empty()) else ""
+
+
+func _has_line_of_sight(target: Interactable) -> bool:
+	if not is_inside_tree() or not target or not target.is_inside_tree():
+		return false
+	var space := get_world_3d().direct_space_state
+	if not space:
+		return true
+
+	var from_pos := global_position + Vector3(0.0, 1.2, 0.0)
+	var to_pos := target.global_position
+	var col := target.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if col:
+		to_pos = col.global_position
+
+	var query := PhysicsRayQueryParameters3D.create(from_pos, to_pos)
+	query.collision_mask = 1  # Solid world geometry (layer 1)
+	query.exclude = [get_rid()]
+
+	var hit := space.intersect_ray(query)
+	if hit.is_empty():
+		return true
+
+	var hit_collider: Object = hit.get("collider")
+	if hit_collider:
+		if hit_collider == target or hit_collider.get_parent() == target or hit_collider.get_parent() == target.get_parent():
+			return true
+
+	var hit_pos: Vector3 = hit.get("position", Vector3.ZERO)
+	if hit_pos.distance_to(to_pos) < 0.35:
+		return true
+
+	return false

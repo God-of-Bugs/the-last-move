@@ -58,6 +58,33 @@ func interact(by: Node) -> void:
 	if not evidence_data:
 		return
 
+	# Verification guard: distance & line of sight check
+	if by is Node3D:
+		var dist := (by as Node3D).global_position.distance_to(global_position)
+		if dist > 3.2:
+			return
+		if is_inside_tree() and get_world_3d():
+			var space := get_world_3d().direct_space_state
+			if space:
+				var from_pos: Vector3 = (by as Node3D).global_position + Vector3(0.0, 1.2, 0.0)
+				var to_pos: Vector3 = global_position
+				var col := get_node_or_null("CollisionShape3D") as CollisionShape3D
+				if col:
+					to_pos = col.global_position
+				var query := PhysicsRayQueryParameters3D.create(from_pos, to_pos)
+				query.collision_mask = 1
+				if by is CollisionObject3D:
+					query.exclude = [(by as CollisionObject3D).get_rid()]
+				var hit := space.intersect_ray(query)
+				if not hit.is_empty():
+					var hit_col: Object = hit.get("collider")
+					var hit_pos: Vector3 = hit.get("position", Vector3.ZERO)
+					var is_prop: bool = false
+					if hit_col and (hit_col == self or hit_col.get_parent() == self or hit_col.get_parent() == get_parent()):
+						is_prop = true
+					if not is_prop and hit_pos.distance_to(to_pos) >= 0.35:
+						return  # Obstructed by wall, abort
+
 	# Look for InspectionModal in the scene
 	var root := get_tree().current_scene
 	var modal = root.get_node_or_null("UI/InspectionModal") if root else null

@@ -143,7 +143,7 @@ size = Vector3(3, 3, 4)
 size = Vector3(6, 3, 2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_stealth_checkpoint"]
-size = Vector3(6, 3, 4)
+size = Vector3(12, 3, 6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_stealth_exit"]
 size = Vector3(8, 3, 4)
@@ -175,10 +175,10 @@ radius = 2.0
 [node name="Environment" parent="." unique_id=664998281 instance=ExtResource("1_10dlo")]
 
 [node name="PlayerSpawn" type="Marker3D" parent="." unique_id=503919081]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 12)
 
 [node name="Player" parent="." unique_id=1182551763 instance=ExtResource("2_12oqy")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 12)
 
 [node name="PerimeterBoundaries" type="Node3D" parent="." unique_id=1421925960]
 
@@ -542,7 +542,7 @@ patrol_waypoints = [Vector3(25, 1, 2.5), Vector3(30, 1, 2.5), Vector3(30, 1, 5),
 script = ExtResource("32_guard_mgr")
 
 [node name="StealthCheckpointTrigger" type="Area3D" parent="." unique_id=180000002]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 1.5, -1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 1.5, -1)
 collision_layer = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StealthCheckpointTrigger" unique_id=180000003]

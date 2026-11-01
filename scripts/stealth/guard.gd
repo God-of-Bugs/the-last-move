@@ -198,7 +198,7 @@ func _update_detection(delta: float) -> void:
 
 
 func _can_see_player() -> bool:
-	if player_ref == null:
+	if not is_visible_in_tree() or player_ref == null:
 		return false
 
 	# ── Distance check ──
