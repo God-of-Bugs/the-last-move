@@ -6,7 +6,7 @@ extends Node3D
 signal stealth_section_completed()
 signal player_reset_to_checkpoint()
 
-@export var checkpoint_reset_position: Vector3 = Vector3(17.6, 1.0, 8.0)
+@export var checkpoint_reset_position: Vector3 = Vector3(0.0, 1.0, -2.0)
 
 var _guard: CharacterBody3D = null
 var _stealth_hud: CanvasLayer = null
@@ -31,6 +31,9 @@ func _resolve_references() -> void:
 	_guard = root_playable.get_node_or_null("Guard") as CharacterBody3D
 	_stealth_hud = root_playable.get_node_or_null("UI/StealthHUD") as CanvasLayer
 	_objective_manager = preload("res://scripts/narrative/objective_manager.gd").instance
+
+	if _guard and not _stealth_complete:
+		_guard.visible = true
 
 
 func _connect_signals() -> void:

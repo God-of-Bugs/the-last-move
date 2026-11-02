@@ -71,18 +71,26 @@ func _ready() -> void:
 
 
 func _setup_vision_raycast() -> void:
-	# Vision origin sits at ~eye height (1.65m above guard feet)
-	_vision_origin = Node3D.new()
-	_vision_origin.name = "VisionOrigin"
-	_vision_origin.position = Vector3(0.0, 1.65, 0.0)
-	add_child(_vision_origin)
+	# If VisionOrigin already exists in the scene hierarchy (e.g. from guard.tscn), reuse it
+	_vision_origin = get_node_or_null("VisionOrigin") as Node3D
+	if _vision_origin == null:
+		_vision_origin = Node3D.new()
+		_vision_origin.name = "VisionOrigin"
+		_vision_origin.position = Vector3(0.0, 1.65, 0.0)
+		add_child(_vision_origin)
 
-	_raycast = RayCast3D.new()
-	_raycast.name = "VisionRayCast"
-	_raycast.enabled = true
-	_raycast.collision_mask = 1  # Default world geometry only (layer 1)
-	_raycast.exclude_parent = true
-	_vision_origin.add_child(_raycast)
+	_raycast = _vision_origin.get_node_or_null("VisionRayCast") as RayCast3D
+	if _raycast == null:
+		_raycast = RayCast3D.new()
+		_raycast.name = "VisionRayCast"
+		_raycast.enabled = true
+		_raycast.collision_mask = 1  # Default world geometry only (layer 1)
+		_raycast.exclude_parent = true
+		_vision_origin.add_child(_raycast)
+	else:
+		_raycast.enabled = true
+		_raycast.collision_mask = 1
+		_raycast.exclude_parent = true
 
 
 func _resolve_player() -> void:
@@ -203,23 +211,22 @@ func _can_see_player() -> bool:
 
 	# ── Distance check ──
 	var dist := global_position.distance_to(player_ref.global_position)
-
-	# ── Peripheral / proximity: always see very close player ──
-	if dist <= peripheral_range:
-		return true
-
 	if dist > vision_range:
 		return false
 
-	# ── FOV angle check ──
-	var dir_to_player := (player_ref.global_position - global_position).normalized()
-	var guard_forward := -global_transform.basis.z  # Godot: forward = -Z
-	var angle_deg := rad_to_deg(guard_forward.angle_to(dir_to_player))
+	# ── FOV angle check (unless within immediate close peripheral range) ──
+	var in_fov := true
+	if dist > peripheral_range:
+		var dir_to_player := (player_ref.global_position - global_position).normalized()
+		var guard_forward := -global_transform.basis.z  # Godot: forward = -Z
+		var angle_deg := rad_to_deg(guard_forward.angle_to(dir_to_player))
+		if angle_deg > fov_half_angle_deg:
+			in_fov = false
 
-	if angle_deg > fov_half_angle_deg:
+	if not in_fov:
 		return false
 
-	# ── Line-of-sight raycast ──
+	# ── Line-of-sight raycast (MUST be checked: never see through opaque walls) ──
 	if _raycast == null:
 		return false
 
@@ -233,7 +240,7 @@ func _can_see_player() -> bool:
 		# If the raycast hits the player (or player's child) — clear LOS
 		if collider == player_ref or (collider and collider.get_parent() == player_ref):
 			return true
-		# Otherwise an obstacle is blocking LOS
+		# Otherwise an obstacle (opaque wall/geometry) is blocking LOS
 		return false
 
 	# No collision = direct line-of-sight clear

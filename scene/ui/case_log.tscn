@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://v15lq1f6rlew"]
 
-[ext_resource type="Script" path="res://scripts/ui/case_log.gd" id="1_clog"]
+[ext_resource type="Script" uid="uid://dfr6q1lkilbos" path="res://scripts/ui/case_log.gd" id="1_clog"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
 bg_color = Color(0.06, 0.08, 0.11, 0.98)
@@ -44,12 +44,12 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[node name="CaseLog" type="CanvasLayer"]
+[node name="CaseLog" type="CanvasLayer" unique_id=7411564]
 process_mode = 3
 layer = 20
 script = ExtResource("1_clog")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=2093714099]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -57,7 +57,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.02, 0.03, 0.05, 0.75)
 
-[node name="ModalPanel" type="PanelContainer" parent="Backdrop"]
+[node name="ModalPanel" type="PanelContainer" parent="Backdrop" unique_id=1896132576]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -72,98 +72,98 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
-[node name="MarginContainer" type="MarginContainer" parent="Backdrop/ModalPanel"]
+[node name="MarginContainer" type="MarginContainer" parent="Backdrop/ModalPanel" unique_id=710010470]
 layout_mode = 2
 theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 20
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer" unique_id=639361671]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Header" type="HBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer"]
+[node name="Header" type="HBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer" unique_id=2075256508]
 layout_mode = 2
 
-[node name="TitleVBox" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header"]
+[node name="TitleVBox" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header" unique_id=710845721]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="TitleLabel" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header/TitleVBox"]
+[node name="TitleLabel" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header/TitleVBox" unique_id=852956694]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.96, 0.98, 1)
 theme_override_font_sizes/font_size = 18
 text = "NATIONAL RESERVE // CASE DOSSIER"
 
-[node name="SubtitleLabel" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header/TitleVBox"]
+[node name="SubtitleLabel" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header/TitleVBox" unique_id=2051679519]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.48, 0.58, 0.68, 1)
 theme_override_font_sizes/font_size = 11
 text = "CASE FILE #0217-NR — 02:17 AM INCIDENT LOG"
 
-[node name="Spacer" type="Control" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header"]
+[node name="Spacer" type="Control" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header" unique_id=1977045147]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ProgressBadge" type="PanelContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header"]
+[node name="ProgressBadge" type="PanelContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header" unique_id=1819182891]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
 
-[node name="Margin" type="MarginContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header/ProgressBadge"]
+[node name="Margin" type="MarginContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header/ProgressBadge" unique_id=522321468]
 layout_mode = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 4
 
-[node name="ProgressLabel" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header/ProgressBadge/Margin"]
+[node name="ProgressLabel" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header/ProgressBadge/Margin" unique_id=524565373]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.72, 0.28, 1)
 theme_override_font_sizes/font_size = 12
 text = "EVIDENCE: 0 / 5"
 
-[node name="CloseButton" type="Button" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header"]
+[node name="CloseButton" type="Button" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/Header" unique_id=922236807]
 layout_mode = 2
 text = "  ✕ CLOSE [TAB]  "
 
-[node name="HSeparator" type="HSeparator" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer"]
+[node name="HSeparator" type="HSeparator" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer" unique_id=1872561363]
 layout_mode = 2
 
-[node name="ContentSplit" type="HBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer"]
+[node name="ContentSplit" type="HBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer" unique_id=80621850]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 18
 
-[node name="LeftColumn" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit"]
+[node name="LeftColumn" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit" unique_id=2129550424]
 custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="ListHeader" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/LeftColumn"]
+[node name="ListHeader" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/LeftColumn" unique_id=1099154277]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.65, 0.75, 1)
 theme_override_font_sizes/font_size = 11
 text = "INCIDENT EVIDENCE LOG"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/LeftColumn"]
+[node name="ScrollContainer" type="ScrollContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/LeftColumn" unique_id=636360695]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="EvidenceList" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/LeftColumn/ScrollContainer"]
+[node name="EvidenceList" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/LeftColumn/ScrollContainer" unique_id=1557193737]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="VSeparator" type="VSeparator" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit"]
+[node name="VSeparator" type="VSeparator" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit" unique_id=8735762]
 layout_mode = 2
 
-[node name="RightColumn" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit"]
+[node name="RightColumn" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit" unique_id=2049338500]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="EmptyDetailsLabel" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn"]
+[node name="EmptyDetailsLabel" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn" unique_id=283005509]
 layout_mode = 2
 size_flags_vertical = 6
 theme_override_colors/font_color = Color(0.48, 0.55, 0.65, 1)
@@ -172,66 +172,66 @@ text = "No evidence selected.
 Explore the facility to discover clues and populate the case file."
 horizontal_alignment = 1
 
-[node name="DetailsVBox" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn"]
+[node name="DetailsVBox" type="VBoxContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn" unique_id=186276373]
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="DetailTitle" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox"]
+[node name="DetailTitle" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox" unique_id=301572883]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.96, 0.98, 1)
 theme_override_font_sizes/font_size = 18
 text = "Evidence Title"
 
-[node name="DetailLocation" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox"]
+[node name="DetailLocation" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox" unique_id=297546963]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.38, 0.65, 0.88, 1)
 theme_override_font_sizes/font_size = 11
 text = "LOCATION: FACILITY"
 
-[node name="FindingsLabel" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox"]
+[node name="FindingsLabel" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox" unique_id=146842099]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.72, 0.82, 1)
 theme_override_font_sizes/font_size = 11
 text = "FORENSIC FINDINGS"
 
-[node name="FindingsCard" type="PanelContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox"]
+[node name="FindingsCard" type="PanelContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox" unique_id=985428445]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
-[node name="Margin" type="MarginContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox/FindingsCard"]
+[node name="Margin" type="MarginContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox/FindingsCard" unique_id=243911228]
 layout_mode = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 10
 
-[node name="FindingsText" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox/FindingsCard/Margin"]
+[node name="FindingsText" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox/FindingsCard/Margin" unique_id=64741099]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.9, 0.94, 1)
 theme_override_font_sizes/font_size = 13
 text = "\"Evidence findings text\""
 autowrap_mode = 3
 
-[node name="SignificanceLabel" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox"]
+[node name="SignificanceLabel" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox" unique_id=909703074]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.85, 0.7, 0.4, 1)
 theme_override_font_sizes/font_size = 11
 text = "INVESTIGATION SIGNIFICANCE"
 
-[node name="SignificanceCard" type="PanelContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox"]
+[node name="SignificanceCard" type="PanelContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox" unique_id=1073555414]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_signif_card")
 
-[node name="Margin" type="MarginContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox/SignificanceCard"]
+[node name="Margin" type="MarginContainer" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox/SignificanceCard" unique_id=1512903089]
 layout_mode = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 10
 
-[node name="SignificanceText" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox/SignificanceCard/Margin"]
+[node name="SignificanceText" type="Label" parent="Backdrop/ModalPanel/MarginContainer/VBoxContainer/ContentSplit/RightColumn/DetailsVBox/SignificanceCard/Margin" unique_id=1846958756]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.9, 0.94, 1)
 theme_override_font_sizes/font_size = 13

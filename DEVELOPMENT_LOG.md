@@ -1127,3 +1127,51 @@ Technical PASS alone does NOT mean experience approval. Subjective gameplay feel
   - *Checkpoints & Navigation*: Traversal feel through the Operations Passage into the Control Room requires end-to-end human verification.
   - *Note*: This is an intermediate WIP development checkpoint, NOT a final stable release. Unresolved gameplay feel items remain pending manual verification.
 - **Git State**: Intermediate WIP checkpoint staged for commit. Phase 9 strictly NOT STARTED.
+
+
+---
+
+### National Reserve — Environment Correction Pass (Technical Record)
+
+- **Date**: 2026-11-02
+- **Status**: LOCAL CORRECTION PASS COMPLETED — AWAITING PLAYTEST FEEDBACK (UNCOMMITTED)
+- **Git State**: Clean intermediate WIP working-tree on `main` (`4b75eb1`). No commit or push performed. Phase 9 strictly NOT STARTED.
+- **Original Problems & Root Causes**:
+  1. **Right-Side Unused Area Waste (Task 1)**:
+     - *Issue*: A large $216\text{m}^2$ dead footprint existed on the right side south of $Z = 7.2$ (`MaintenanceFloor` $13.6 \times 12.2\text{m}$ and southern `ServiceCorridorFloor` $4.0 \times 12.4\text{m}$) containing zero evidence, zero triggers, zero narrative items, and no gameplay connections.
+     - *Root Cause*: Legacy greybox expansion space left after the main layout lock.
+     - *Fix*: Safely excised `MaintenanceFloor`, `MaintenanceSouthWall`, `MaintenanceEastWall`, `ServiceCorridorEast_3`, `ServiceMaintenanceMarker`, `MaintenanceCeiling`, `DividerThreshold`, `StorageShelf`, and `MaintenanceBayLight`. Compacted `ServiceCorridorFloor` and `CorridorCeiling` to terminate at $Z = 7.2$ (length $11.2\text{m}$, center $Z = 1.6$). Relocated `ServiceCorridorSouthWall` to $Z = 7.2$, seamlessly capping the corridor and meeting `UtilityDividerWall` ($X \in [19.6, 33.2]$) and Main Hall East Wall ($X = 15.6$) as an unbroken, continuous sealed south perimeter wall. 100% of the active Dispatch area (`LoadingFloor`), Observation Niche, cover props, and `AlternateStealthRoute` are retained.
+  2. **Missing Active Guard & Unobstructed Vision Wall Glitch (Task 2)**:
+     - *Issue*: No guard was visible or patrolling during gameplay in the expected Vault/corridor sectors.
+     - *Root Cause*: In `blackout_playable.tscn`, `Guard` was hidden (`visible = false`) in the service wing and deferred behind terminal interaction in `guard_manager.gd`. Furthermore, in `scripts/stealth/guard.gd`, `_can_see_player()` returned `true` immediately when `dist <= peripheral_range` without raycast verification, allowing detection through solid opaque walls within 3.5m.
+     - *Fix*: Relocated `Guard` to Corridor B at $(-16.0, 1.0, -6.9)$ facing East, enabled visibility by default, and set 4 reachable patrol waypoints: `[(-16, 1, -6.9), (-2, 1, -6.9), (4, 1, -6.9), (-2, 1, -6.9)]` along the clear $4.5\text{m}$ corridor width. In `guard.gd`, updated `_setup_vision_raycast()` to reuse existing scene tree nodes and restructured `_can_see_player()` so LOS raycasting is strictly enforced even within peripheral range, completely preventing detection through opaque walls. Updated `guard_manager.gd` to maintain guard visibility on start and reset caught players safely to the Corridor B entrance portal at $(0.0, 1.0, -2.0)$.
+  3. **Main Vault Right-Side Wall Collision Breach (Task 3)**:
+     - *Issue*: Players could penetrate the right-side wall of the Main Vault and discover an unintended empty $3.8\text{m} \times 9.5\text{m}$ void corridor between the Vault, Main Hall, and Corridor B.
+     - *Root Cause*: `VaultNorthWall` and `VaultEastWall_North` had thin $0.4\text{m}$ colliders (`BoxShape3D_njx57` and `BoxShape3D_3ryp8`), which allowed tunneling at acute angles, particularly at the North-East corner junction.
+     - *Fix*: Thickened `VaultNorthWall` collider from $0.4\text{m}$ to $1.2\text{m}$ (`size = Vector3(18.8, 6.0, 1.2)`) with an outward offset $(0, 0, -0.4)$, and thickened `VaultEastWall_North` collider from $0.4\text{m}$ to $1.2\text{m}$ (`size = Vector3(1.2, 6.0, 6.2)`) with outward offset $(0.4, 0, 0)$. Both visual wall meshes remain untouched and flush with the floor, while the colliders solidly overlap across a $1.2 \times 0.8\text{m}$ volume at the corner, completely sealing the Vault against clipping and making the void corridor inaccessible.
+  4. **Main Vault Entrance Gate Gaps (Task 4)**:
+     - *Issue*: The Main Vault entrance gate had incomplete wall coverage in three areas: (A) open space above the gate, (B) open wall gap on the left (south) side, and (C) open wall gap on the right (north) side.
+     - *Root Cause*: `VaultEastWall_North` and `VaultEastWall_South` ended at $Z = 6.0$ and $Z = 10.0$ respectively with no lintel wall above the $Y = 4.2$ doorway. The decorative lintel mesh `AirlockPortalLintel` had no collision, leaving a $4.0\text{m} \times 1.8\text{m}$ hole up to the ceiling. On the left side, `VaultEastWall_South` had a gap against `VestibuleWall_South` ($Z \in [10.0, 10.7]$). On the right side, `VaultEastWall_North` had a gap against `VestibuleWall_North` ($Z \in [5.3, 6.0]$).
+     - *Fix*:
+       - *Above the Gate*: Added `VaultEntranceLintel` StaticBody3D (`BoxMesh` and `BoxShape3D` size $0.5 \times 1.8 \times 4.4\text{m}$) at $(-19.2, 5.1, 8.0)$, seamlessly sealing $Y \in [4.2, 6.0]$ up to the ceiling. Added `VaultPortalLintelWall` StaticBody3D (`BoxMesh` and `BoxShape3D` size $0.4 \times 1.8 \times 5.0\text{m}$) at $(-15.2, 5.1, 8.0)$ sealing above the Main Hall portal. Added missing `CollisionShape3D` (`BoxShape3D` size $0.8 \times 1.2 \times 6.4\text{m}$) to `HeroVaultDoorAssembly/Lintel`.
+       - *Left Side of Gate*: Thickened and extended `VaultEastWall_South` collider to `size = Vector3(1.2, 6.0, 6.4)` with offset $(0.4, 0, -0.1)$, perfectly closing the left gate return seam between $Z = 9.8$ and $Z = 10.7$.
+       - *Right Side of Gate*: Thickened and extended `VaultEastWall_North` collider to `size = Vector3(1.2, 6.0, 6.2)` with offset $(0.4, 0, 0)$, fully overlapping the right gate return seam against `VestibuleWall_North`. The legitimate central doorway at $(Z = 8.0, Y \in [0, 4.2])$ remains 100% open and traversable.
+- **Scene Nodes & Geometry Summary**:
+  - *Nodes Removed*: `MaintenanceFloor`, `MaintenanceSouthWall`, `MaintenanceEastWall`, `ServiceCorridorEast_3`, `ServiceMaintenanceMarker`, `MaintenanceCeiling`, `DividerThreshold`, `StorageShelf`, `MaintenanceBayLight`, plus all associated orphaned child nodes.
+  - *Nodes Compacted*: `ServiceCorridorFloor` (compacted to $11.2\text{m}$, $Z \in [-4.0, 7.2]$), `CorridorCeiling` (compacted to $11.2\text{m}$), `ServiceCorridorSouthWall` (relocated to $Z = 7.2$).
+  - *Nodes Added*: `VaultEntranceLintel` (StaticBody3D with mesh + collider at $(-19.2, 5.1, 8.0)$), `VaultPortalLintelWall` (StaticBody3D with mesh + collider at $(-15.2, 5.1, 8.0)$), `HeroVaultDoorAssembly/Lintel/CollisionShape3D` (BoxShape3D).
+  - *Nodes Repositioned*: `Guard` in `blackout_playable.tscn` moved from $(25, 1, 2.5)$ to $(-16, 1, -6.9)$ with visible patrol route.
+- **Automated Validation Results (`scratch/validate_environment_fixes.gd`)**:
+  - **34/34 CHECKS PASSED (0 FAILURES)**:
+    - Scene & Resource integrity: `blackout_playable.tscn` and `blackout_environment.tscn` load with 0 missing resources and 0 warnings.
+    - Player spawn: Inside Main Hall at $(0, 0.94, 12.0)$ with clear camera spring arm.
+    - Lighting: 41 active light sources verified functional.
+    - Right-side compaction: Dead footprint excised, south boundary sealed at $Z = 7.2$, Dispatch & Alternate Stealth Route intact.
+    - Vault right-side collision: `VaultNorthWall` and `VaultEastWall_North` block all raycasts; NE corner junction sealed.
+    - Vault entrance gaps: Upper gate sealed, left side sealed, right side sealed, central doorway open, hero lintel solid.
+    - Guard patrol: Instance active in Corridor B on valid ground ($Y = 0.79$), waypoints verified, opaque walls strictly block LOS, state transitions verified (PATROL -> SUSPICIOUS -> ALERT -> reset_to_patrol).
+    - Evidence regression: 5/5 canonical clues verified present and functional (`blackout_11_seconds`, `vault_alarm_missing`, `cleaner_pattern`, `cleaner_absent`, `dead_identity`).
+- **Remaining Known Items & Manual Playtesting Required**:
+  - *Stealth Gameplay Feel*: Guard patrol pacing, flashlight shadow readability, and sneaking difficulty around pilasters in Corridor B require developer hands-on gameplay evaluation.
+  - *Checkpoint Reset Pacing*: Player reset delay (1.8s) and audio-visual cues on detection require manual review.
+  - *Subjective Lighting*: Balance between corridor troffers and guard flashlight dynamic shadows requires windowed playtesting.

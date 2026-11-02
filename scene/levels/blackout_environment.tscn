@@ -51,6 +51,22 @@ size = Vector3(12.4, 6, 0.4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_south_wall_segment"]
 size = Vector3(12.4, 6, 0.4)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_entrance_doors"]
+albedo_color = Color(0.18, 0.16, 0.15, 1)
+metallic = 0.65
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_entrance_door_leaf"]
+material = SubResource("StandardMaterial3D_entrance_doors")
+size = Vector3(2.85, 4.2, 0.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_entrance_transom"]
+material = SubResource("StandardMaterial3D_entrance_doors")
+size = Vector3(5.9, 0.8, 0.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_south_entrance_doors"]
+size = Vector3(6.2, 5, 0.6)
+
 [sub_resource type="BoxMesh" id="BoxMesh_north_wall_segment"]
 material = SubResource("StandardMaterial3D_mainhall_wall")
 size = Vector3(12.9, 6, 0.4)
@@ -263,21 +279,21 @@ material = SubResource("StandardMaterial3D_hall_wall")
 size = Vector3(0.4, 6, 6.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3ryp8"]
-size = Vector3(0.4, 6, 6.2)
+size = Vector3(1.2, 6, 6.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_s3a3n"]
 material = SubResource("StandardMaterial3D_hall_wall")
 size = Vector3(0.4, 6, 6.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_yo577"]
-size = Vector3(0.4, 6, 6.2)
+size = Vector3(1.2, 6, 6.4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_c4g1q"]
 material = SubResource("StandardMaterial3D_hall_wall")
 size = Vector3(18.8, 6, 0.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_njx57"]
-size = Vector3(18.8, 6, 0.4)
+size = Vector3(18.8, 6, 1.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ahpld"]
 material = SubResource("StandardMaterial3D_hall_wall")
@@ -336,6 +352,18 @@ size = Vector3(0.4, 1.8, 0.8)
 material = SubResource("StandardMaterial3D_vault_steel")
 size = Vector3(0.15, 4, 4.5)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vault_rib_steel"]
+albedo_color = Color(0.18, 0.2, 0.23, 1)
+metallic = 0.85
+roughness = 0.32
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_backplate"]
+material = SubResource("StandardMaterial3D_vault_rib_steel")
+size = Vector3(0.2, 5, 5.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vault_backplate"]
+size = Vector3(0.4, 5, 5.6)
+
 [sub_resource type="BoxMesh" id="BoxMesh_vault_vest_ceiling"]
 material = SubResource("StandardMaterial3D_institution_ceiling")
 size = Vector3(4.2, 0.2, 5.2)
@@ -343,11 +371,6 @@ size = Vector3(4.2, 0.2, 5.2)
 [sub_resource type="BoxMesh" id="BoxMesh_vault_main_ceiling"]
 material = SubResource("StandardMaterial3D_institution_ceiling")
 size = Vector3(18.2, 0.2, 16.2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vault_rib_steel"]
-albedo_color = Color(0.18, 0.2, 0.23, 1)
-metallic = 0.85
-roughness = 0.32
 
 [sub_resource type="BoxMesh" id="BoxMesh_vault_girder"]
 material = SubResource("StandardMaterial3D_vault_rib_steel")
@@ -763,6 +786,13 @@ size = Vector3(7, 6, 0.4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_cr_v2_south_wall"]
 size = Vector3(7.2, 6, 0.4)
 
+[sub_resource type="BoxMesh" id="BoxMesh_cr_portal_lintel"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(4.2, 1.8, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cr_portal_lintel"]
+size = Vector3(4.2, 1.8, 0.4)
+
 [sub_resource type="BoxMesh" id="BoxMesh_cr_v2_west_wall"]
 material = SubResource("StandardMaterial3D_op_wall")
 size = Vector3(0.4, 6, 11.4)
@@ -908,6 +938,34 @@ size = Vector3(13, 0.2, 4)
 material = SubResource("StandardMaterial3D_industrial_concrete")
 size = Vector3(4, 0.2, 22)
 
+[sub_resource type="BoxMesh" id="BoxMesh_trans_north_wall"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(15.2, 6, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trans_north_wall"]
+size = Vector3(15.2, 6, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trans_east_wall"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(0.4, 6, 24.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trans_east_wall"]
+size = Vector3(0.4, 6, 24.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trans_south_wall"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(11, 6, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trans_south_wall"]
+size = Vector3(11, 6, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trans_west_wall"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(0.4, 6, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trans_west_wall"]
+size = Vector3(0.4, 6, 20)
+
 [sub_resource type="BoxMesh" id="BoxMesh_obs_niche"]
 material = SubResource("StandardMaterial3D_op_wall")
 size = Vector3(3, 1.2, 0.4)
@@ -1005,10 +1063,10 @@ roughness = 0.7
 
 [sub_resource type="BoxMesh" id="BoxMesh_3jen6"]
 material = SubResource("StandardMaterial3D_s1284")
-size = Vector3(3.6, 0.04, 23.6)
+size = Vector3(4, 0.04, 11.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_gumjr"]
-size = Vector3(3.6, 0.04, 23.6)
+size = Vector3(4, 0.04, 11.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_a8vlb"]
 material = SubResource("StandardMaterial3D_hall_wall")
@@ -1045,12 +1103,19 @@ size = Vector3(13.6, 0.04, 11.4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_3xmrh"]
 size = Vector3(13.6, 0.04, 11.4)
 
-[sub_resource type="BoxMesh" id="BoxMesh_32b3l"]
-material = SubResource("StandardMaterial3D_hall_wall")
-size = Vector3(13.6, 6, 0.4)
+[sub_resource type="BoxMesh" id="BoxMesh_loading_north_wall"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(9.2, 6, 0.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_j2hsd"]
-size = Vector3(13.6, 6, 0.4)
+[sub_resource type="BoxShape3D" id="BoxShape3D_loading_north_wall"]
+size = Vector3(9.2, 6, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_loading_north_lintel"]
+material = SubResource("StandardMaterial3D_op_wall")
+size = Vector3(4, 1.6, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_loading_north_lintel"]
+size = Vector3(4, 1.6, 0.4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_2ij3p"]
 material = SubResource("StandardMaterial3D_hall_wall")
@@ -1068,10 +1133,10 @@ size = Vector3(0.4, 6, 5.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_sbwqv"]
 material = SubResource("StandardMaterial3D_hall_wall")
-size = Vector3(0.4, 6, 4.0)
+size = Vector3(0.4, 6, 4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_qqopl"]
-size = Vector3(0.4, 6, 4.0)
+size = Vector3(0.4, 6, 4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_3f8d0"]
 material = SubResource("StandardMaterial3D_s1284")
@@ -1096,7 +1161,7 @@ size = Vector3(0.4, 6, 12)
 
 [sub_resource type="BoxMesh" id="BoxMesh_svc_corr_ceiling"]
 material = SubResource("StandardMaterial3D_industrial_concrete")
-size = Vector3(4.0, 0.2, 24.0)
+size = Vector3(4, 0.2, 11.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_svc_loading_ceiling"]
 material = SubResource("StandardMaterial3D_industrial_concrete")
@@ -1185,89 +1250,22 @@ size = Vector3(8.4, 0.015, 2.2)
 material = SubResource("StandardMaterial3D_exit_sign_red")
 size = Vector3(0.6, 0.3, 0.08)
 
-[sub_resource type="BoxMesh" id="BoxMesh_south_entrance_doors"]
-material = SubResource("StandardMaterial3D_institution_granite_dark")
-size = Vector3(6, 4.8, 0.4)
+[sub_resource type="BoxShape3D" id="BoxShape3D_vault_lintel"]
+size = Vector3(0.8, 1.2, 6.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_south_entrance_doors"]
-size = Vector3(6.2, 5, 0.6)
-
-[sub_resource type="BoxMesh" id="BoxMesh_vault_backplate"]
+[sub_resource type="BoxMesh" id="BoxMesh_vault_entrance_lintel"]
 material = SubResource("StandardMaterial3D_vault_rib_steel")
-size = Vector3(0.2, 5, 5.6)
+size = Vector3(0.5, 1.8, 4.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_vault_backplate"]
-size = Vector3(0.4, 5, 5.6)
+[sub_resource type="BoxShape3D" id="BoxShape3D_vault_entrance_lintel"]
+size = Vector3(0.5, 1.8, 4.4)
 
-[sub_resource type="BoxMesh" id="BoxMesh_trans_north_wall"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(15.2, 6, 0.4)
+[sub_resource type="BoxMesh" id="BoxMesh_vault_portal_lintel"]
+material = SubResource("StandardMaterial3D_mainhall_wall")
+size = Vector3(0.4, 1.8, 5)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_trans_north_wall"]
-size = Vector3(15.2, 6, 0.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_trans_east_wall"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(0.4, 6, 24.4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_trans_east_wall"]
-size = Vector3(0.4, 6, 24.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_trans_south_wall"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(11, 6, 0.4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_trans_south_wall"]
-size = Vector3(11, 6, 0.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_trans_west_wall"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(0.4, 6, 20)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_trans_west_wall"]
-size = Vector3(0.4, 6, 20)
-
-[sub_resource type="BoxMesh" id="BoxMesh_loading_north_wall"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(9.2, 6, 0.4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_loading_north_wall"]
-size = Vector3(9.2, 6, 0.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_loading_north_lintel"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(4, 1.6, 0.4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_loading_north_lintel"]
-size = Vector3(4, 1.6, 0.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cr_portal_lintel"]
-material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(4.2, 1.8, 0.4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_cr_portal_lintel"]
-size = Vector3(4.2, 1.8, 0.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cr_acoustic_east_north"]
-material = SubResource("StandardMaterial3D_acoustic_panel")
-size = Vector3(0.05, 5.2, 4.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cr_acoustic_east_south"]
-material = SubResource("StandardMaterial3D_acoustic_panel")
-size = Vector3(0.05, 5.2, 3.8)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_entrance_doors"]
-albedo_color = Color(0.18, 0.16, 0.15, 1)
-metallic = 0.65
-roughness = 0.55
-
-[sub_resource type="BoxMesh" id="BoxMesh_entrance_door_leaf"]
-material = SubResource("StandardMaterial3D_entrance_doors")
-size = Vector3(2.85, 4.2, 0.15)
-
-[sub_resource type="BoxMesh" id="BoxMesh_entrance_transom"]
-material = SubResource("StandardMaterial3D_entrance_doors")
-size = Vector3(5.9, 0.8, 0.15)
+[sub_resource type="BoxShape3D" id="BoxShape3D_vault_portal_lintel"]
+size = Vector3(0.4, 1.8, 5)
 
 [node name="BlackoutEnvironment" type="Node3D" unique_id=664998281]
 
@@ -1366,6 +1364,15 @@ mesh = SubResource("BoxMesh_west_wall_segment")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/WestWall/WestWall_North" unique_id=1418059424]
 shape = SubResource("BoxShape3D_west_wall_segment")
+
+[node name="VaultPortalLintelWall" type="StaticBody3D" parent="Architecture/MainHall/WestWall" unique_id=803542419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 5.1, 8)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/MainHall/WestWall/VaultPortalLintelWall" unique_id=803542420]
+mesh = SubResource("BoxMesh_vault_portal_lintel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/WestWall/VaultPortalLintelWall" unique_id=803542421]
+shape = SubResource("BoxShape3D_vault_portal_lintel")
 
 [node name="WestWall_South" type="StaticBody3D" parent="Architecture/MainHall/WestWall" unique_id=925565017]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.2, 3, 15.25)
@@ -1822,7 +1829,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.2, 3, 2.9)
 mesh = SubResource("BoxMesh_7e5tj")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/VaultWing/VaultEastWall_North" unique_id=1320760548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, 0)
 shape = SubResource("BoxShape3D_3ryp8")
+
+[node name="VaultEntranceLintel" type="StaticBody3D" parent="Architecture/VaultWing" unique_id=1119715299]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.2, 5.1, 8)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/VaultWing/VaultEntranceLintel" unique_id=1119715300]
+mesh = SubResource("BoxMesh_vault_entrance_lintel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/VaultWing/VaultEntranceLintel" unique_id=1119715301]
+shape = SubResource("BoxShape3D_vault_entrance_lintel")
 
 [node name="VaultEastWall_South" type="StaticBody3D" parent="Architecture/VaultWing" unique_id=408456879]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.2, 3, 13.1)
@@ -1831,6 +1848,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.2, 3, 13.1)
 mesh = SubResource("BoxMesh_s3a3n")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/VaultWing/VaultEastWall_South" unique_id=1857718968]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, -0.1)
 shape = SubResource("BoxShape3D_yo577")
 
 [node name="VaultNorthWall" type="StaticBody3D" parent="Architecture/VaultWing" unique_id=2000182205]
@@ -1840,6 +1858,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.2, 3, -0.2)
 mesh = SubResource("BoxMesh_c4g1q")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/VaultWing/VaultNorthWall" unique_id=532816289]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.4)
 shape = SubResource("BoxShape3D_njx57")
 
 [node name="VaultSouthWall" type="StaticBody3D" parent="Architecture/VaultWing" unique_id=996343591]
@@ -1896,6 +1915,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly/Lintel" unique_id=720469591]
 mesh = SubResource("BoxMesh_vault_lintel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly/Lintel" unique_id=872828088]
+shape = SubResource("BoxShape3D_vault_lintel")
 
 [node name="VaultBulkheadMesh" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly" unique_id=1044541348]
 transform = Transform3D(0.258819, 0, 0.965926, 0, 1, 0, -0.965926, 0, 0.258819, 0.4, 2.7, 0)
@@ -3025,6 +3047,20 @@ mesh = SubResource("BoxMesh_trans_ceiling_ew")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 5.1, -15)
 mesh = SubResource("BoxMesh_trans_ceiling_ns")
 
+[node name="Lighting" type="Node3D" parent="Architecture/OperationsServiceTransition/VisualDressing" unique_id=1603810804]
+
+[node name="TransLight_EW" type="OmniLight3D" parent="Architecture/OperationsServiceTransition/VisualDressing/Lighting" unique_id=370425210]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 4.6, -26)
+light_color = Color(0.9, 0.88, 0.82, 1)
+light_energy = 0.65
+omni_range = 8.0
+
+[node name="TransLight_NS" type="OmniLight3D" parent="Architecture/OperationsServiceTransition/VisualDressing/Lighting" unique_id=579318066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 4.6, -15)
+light_color = Color(0.9, 0.88, 0.82, 1)
+light_energy = 0.65
+omni_range = 8.0
+
 [node name="TransNorthWall" type="StaticBody3D" parent="Architecture/OperationsServiceTransition" unique_id=2091698140]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6, 3, -28.2)
 
@@ -3060,20 +3096,6 @@ mesh = SubResource("BoxMesh_trans_west_wall")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/OperationsServiceTransition/TransWestWall" unique_id=2091698151]
 shape = SubResource("BoxShape3D_trans_west_wall")
-
-[node name="Lighting" type="Node3D" parent="Architecture/OperationsServiceTransition/VisualDressing" unique_id=1603810804]
-
-[node name="TransLight_EW" type="OmniLight3D" parent="Architecture/OperationsServiceTransition/VisualDressing/Lighting" unique_id=370425210]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 4.6, -26)
-light_color = Color(0.9, 0.88, 0.82, 1)
-light_energy = 0.65
-omni_range = 8.0
-
-[node name="TransLight_NS" type="OmniLight3D" parent="Architecture/OperationsServiceTransition/VisualDressing/Lighting" unique_id=579318066]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 4.6, -15)
-light_color = Color(0.9, 0.88, 0.82, 1)
-light_energy = 0.65
-omni_range = 8.0
 
 [node name="ServiceWingCoverProps" type="Node3D" parent="Architecture" unique_id=1940207636]
 
@@ -3247,7 +3269,7 @@ omni_range = 10.0
 [node name="ServiceWing" type="Node3D" parent="Architecture" unique_id=6880913]
 
 [node name="ServiceCorridorFloor" type="StaticBody3D" parent="Architecture/ServiceWing" unique_id=552641537]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 0.02, 7.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 0.02, 1.6)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ServiceWing/ServiceCorridorFloor" unique_id=1678252657]
 mesh = SubResource("BoxMesh_3jen6")
@@ -3273,17 +3295,12 @@ mesh = SubResource("BoxMesh_7gcuu")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ServiceWing/ServiceCorridorEast_2" unique_id=195364784]
 shape = SubResource("BoxShape3D_gf8ik")
 
-[node name="ServiceCorridorEast_3" type="StaticBody3D" parent="Architecture/ServiceWing" unique_id=2002368952]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.6, 3, 16.55)
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ServiceWing/ServiceCorridorEast_3" unique_id=569520112]
 mesh = SubResource("BoxMesh_qif66")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ServiceWing/ServiceCorridorEast_3" unique_id=1458007205]
 shape = SubResource("BoxShape3D_ig44q")
 
 [node name="ServiceCorridorSouthWall" type="StaticBody3D" parent="Architecture/ServiceWing" unique_id=1296959455]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 3, 19.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 3, 7.2)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ServiceWing/ServiceCorridorSouthWall" unique_id=1331898451]
 mesh = SubResource("BoxMesh_tpbn2")
@@ -3345,59 +3362,37 @@ mesh = SubResource("BoxMesh_sbwqv")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ServiceWing/LoadingEastWall_South" unique_id=933701861]
 shape = SubResource("BoxShape3D_qqopl")
 
-[node name="MaintenanceFloor" type="StaticBody3D" parent="Architecture/ServiceWing" unique_id=443303323]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 0.02, 13.3)
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ServiceWing/MaintenanceFloor" unique_id=639594493]
 mesh = SubResource("BoxMesh_3f8d0")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ServiceWing/MaintenanceFloor" unique_id=232882157]
 shape = SubResource("BoxShape3D_arhfb")
 
-[node name="MaintenanceSouthWall" type="StaticBody3D" parent="Architecture/ServiceWing" unique_id=1942810753]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 3, 19.3)
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ServiceWing/MaintenanceSouthWall" unique_id=548058551]
 mesh = SubResource("BoxMesh_yd5n1")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ServiceWing/MaintenanceSouthWall" unique_id=1801241815]
 shape = SubResource("BoxShape3D_5vfqw")
 
-[node name="MaintenanceEastWall" type="StaticBody3D" parent="Architecture/ServiceWing" unique_id=1526074629]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.2, 3, 13.3)
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ServiceWing/MaintenanceEastWall" unique_id=875846442]
 mesh = SubResource("BoxMesh_afl13")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ServiceWing/MaintenanceEastWall" unique_id=1020773415]
 shape = SubResource("BoxShape3D_a7f75")
 
 [node name="Markers" type="Node3D" parent="Architecture/ServiceWing" unique_id=2086090346]
 
 [node name="ServiceCorridorMarker" type="Marker3D" parent="Architecture/ServiceWing/Markers" unique_id=535351962]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 0, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 0, 1.6)
 
 [node name="LoadingUtilityMarker" type="Marker3D" parent="Architecture/ServiceWing/Markers" unique_id=2131792720]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 0, 1.5)
-
-[node name="ServiceMaintenanceMarker" type="Marker3D" parent="Architecture/ServiceWing/Markers" unique_id=136190812]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 0, 13.3)
 
 [node name="VisualDressing" type="Node3D" parent="Architecture/ServiceWing" unique_id=10599484]
 
 [node name="Ceiling" type="Node3D" parent="Architecture/ServiceWing/VisualDressing" unique_id=202866653]
 
 [node name="CorridorCeiling" type="MeshInstance3D" parent="Architecture/ServiceWing/VisualDressing/Ceiling" unique_id=1973375763]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 5.1, 7.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 5.1, 1.6)
 mesh = SubResource("BoxMesh_svc_corr_ceiling")
 
 [node name="LoadingCeiling" type="MeshInstance3D" parent="Architecture/ServiceWing/VisualDressing/Ceiling" unique_id=851356604]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 5.3, 1.5)
 mesh = SubResource("BoxMesh_svc_loading_ceiling")
-
-[node name="MaintenanceCeiling" type="MeshInstance3D" parent="Architecture/ServiceWing/VisualDressing/Ceiling" unique_id=417854178]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 5.3, 13.3)
-mesh = SubResource("BoxMesh_svc_maint_ceiling")
 
 [node name="SprinklerPipe" type="MeshInstance3D" parent="Architecture/ServiceWing/VisualDressing/Ceiling" unique_id=80703138]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 4.9, 1.5)
@@ -3409,15 +3404,7 @@ mesh = SubResource("BoxMesh_sprinkler_pipe")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 0.03, -3.8)
 mesh = SubResource("BoxMesh_hazard_floor_strip")
 
-[node name="DividerThreshold" type="MeshInstance3D" parent="Architecture/ServiceWing/VisualDressing/HazardFloors" unique_id=916841809]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 0.03, 7)
-mesh = SubResource("BoxMesh_hazard_floor_strip")
-
 [node name="IndustrialProps" type="Node3D" parent="Architecture/ServiceWing/VisualDressing" unique_id=356923712]
-
-[node name="StorageShelf" type="MeshInstance3D" parent="Architecture/ServiceWing/VisualDressing/IndustrialProps" unique_id=1197340669]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 1.6, 10)
-mesh = SubResource("BoxMesh_industrial_shelf")
 
 [node name="ServiceSign" type="Label3D" parent="Architecture/ServiceWing/VisualDressing/IndustrialProps" unique_id=1643550732]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 4.4, -4)
@@ -3429,19 +3416,13 @@ outline_size = 4
 [node name="Lighting" type="Node3D" parent="Architecture/ServiceWing/VisualDressing" unique_id=1739189552]
 
 [node name="CorridorLight" type="OmniLight3D" parent="Architecture/ServiceWing/VisualDressing/Lighting" unique_id=1377612660]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 4.7, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 4.7, 1.6)
 light_color = Color(0.92, 0.9, 0.85, 1)
 light_energy = 0.7
 omni_range = 8.0
 
 [node name="LoadingBayLight" type="OmniLight3D" parent="Architecture/ServiceWing/VisualDressing/Lighting" unique_id=1278320153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 4.9, 1.5)
-light_color = Color(0.9, 0.88, 0.82, 1)
-light_energy = 0.8
-omni_range = 10.0
-
-[node name="MaintenanceBayLight" type="OmniLight3D" parent="Architecture/ServiceWing/VisualDressing/Lighting" unique_id=1402426896]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 4.9, 13.3)
 light_color = Color(0.9, 0.88, 0.82, 1)
 light_energy = 0.8
 omni_range = 10.0
