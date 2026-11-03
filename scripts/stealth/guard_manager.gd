@@ -6,7 +6,7 @@ extends Node3D
 signal stealth_section_completed()
 signal player_reset_to_checkpoint()
 
-@export var checkpoint_reset_position: Vector3 = Vector3(0.0, 1.0, -2.0)
+@export var checkpoint_reset_position: Vector3 = Vector3(0.0, 1.0, -4.5)
 
 var _guard: CharacterBody3D = null
 var _stealth_hud: CanvasLayer = null
@@ -40,6 +40,8 @@ func _connect_signals() -> void:
 	if _guard:
 		_guard.detection_meter_changed.connect(_on_detection_meter_changed)
 		_guard.player_detected.connect(_on_player_detected)
+		if _guard.has_signal("player_caught"):
+			_guard.player_caught.connect(_on_player_caught)
 		_guard.player_lost.connect(_on_player_lost)
 		_guard.guard_state_changed.connect(_on_guard_state_changed)
 
@@ -71,15 +73,23 @@ func _on_detection_meter_changed(value: float) -> void:
 func _on_player_detected() -> void:
 	if _stealth_complete:
 		return
-	# Trigger non-combat failure: freeze player briefly, then reset to checkpoint
+	# Alert state: show alert HUD feedback, but keep player movement enabled for pursuit/evasion
+	if _stealth_hud and _stealth_hud.has_method("show_detected"):
+		_stealth_hud.show_detected()
+
+
+func _on_player_caught() -> void:
+	if _stealth_complete:
+		return
+	# Non-combat failure: guard reached player, freeze controls and reset after brief feedback
 	if _player and _player.has_method("set_player_control_enabled"):
 		_player.set_player_control_enabled(false)
 
 	if _stealth_hud and _stealth_hud.has_method("show_detected"):
 		_stealth_hud.show_detected()
 
-	# 1.8s delay then reset
-	var t := get_tree().create_timer(1.8)
+	# 1.5s delay then reset to safe checkpoint
+	var t := get_tree().create_timer(1.5)
 	t.timeout.connect(_reset_player_to_checkpoint)
 
 

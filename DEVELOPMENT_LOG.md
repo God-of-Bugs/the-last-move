@@ -1175,3 +1175,47 @@ Technical PASS alone does NOT mean experience approval. Subjective gameplay feel
   - *Stealth Gameplay Feel*: Guard patrol pacing, flashlight shadow readability, and sneaking difficulty around pilasters in Corridor B require developer hands-on gameplay evaluation.
   - *Checkpoint Reset Pacing*: Player reset delay (1.8s) and audio-visual cues on detection require manual review.
   - *Subjective Lighting*: Balance between corridor troffers and guard flashlight dynamic shadows requires windowed playtesting.
+
+---
+
+### Guard AI, Interactive Vault Door & Lighting Correction Pass
+
+- **Date**: 2026-11-03
+- **Status**: LOCAL IMPLEMENTATION COMPLETE — READY FOR MANUAL PLAYTESTING (UNCOMMITTED)
+- **Git Baseline**: Verified `4101d348b645c294db4b565eaf7f42b082df3aea` on branch `main`.
+- **Git Action**: NO COMMITS OR PUSHES PERFORMED. Awaiting manual developer playtesting.
+- **Implemented Fixes**:
+  1. **Guard Detection vs. Physical Catch Mechanics (Task 1)**:
+     - *Issue*: Detection meter reaching 1.0 immediately froze player controls and teleported the player back to Main Hall spawn $(0, 1, 12)$, eliminating evasion/chase gameplay and forcing unnecessary backtracking through completed areas.
+     - *Fix in `scripts/stealth/guard.gd`*: Added `signal player_caught()`, `@export var catch_distance: float = 1.8`, and state variable `_is_caught: bool = false`. In `_process_alert()`, the guard turns and charges toward `last_known_player_pos` at `alert_speed = 4.8m/s`. Only when `dist <= catch_distance` AND `_can_see_player()` is true does the guard emit `player_caught` and halt. If the player breaks line-of-sight, the guard continues to the last known position, searches for 5.0 seconds (`GuardState.SEARCH`), and if unfound, safely returns to the patrol route (`GuardState.RETURN` -> `PATROL`). Updated `_resolve_player()` and `_find_player()` to robustly locate player across parent, current scene, or group queries.
+     - *Fix in `scripts/stealth/guard_manager.gd`*: Decoupled `_on_player_detected()` so detection meter = 1.0 triggers HUD feedback but leaves player controls fully responsive for evasion/sprint. Added `_on_player_caught()` connected to `guard.player_caught`, which freezes controls, displays detection feedback, and triggers a 1.5s countdown before calling `_reset_player_to_checkpoint()`.
+     - *Fix in `scene/levels/blackout_playable.tscn`*: Repositioned `StealthCheckpointTrigger` and `checkpoint_reset_position` on `GuardManager` to `(0.0, 1.0, -4.5)` (Corridor B entrance portal). Players caught in Corridor B are reset safely just outside the guard's patrol perimeter, never kicked all the way back to the Main Hall spawn.
+  2. **Main Vault Entrance Sliding Security Door — Locked Design A (Task 2)**:
+     - *Design Decision*: Built an interactive sliding security door at the Vestibule threshold ($X \approx -19.2$), while keeping the circular `HeroVaultDoorAssembly` at $X = -37.2$ completely intact, locked, and untouched.
+     - *Implementation in `scripts/environment/vault_door.gd`*: Created `class_name VaultDoor extends Node3D`. Controls bi-parting heavy sliding blast doors (`DoorLeaf_North`, `DoorLeaf_South`). Uses a smooth 1.8-second Tween with cubic easing (`TRANS_CUBIC`, `EASE_IN_OUT`) over a travel distance of $2.125\text{m}$ each leaf.
+     - *Collision Synchronization*: Colliders (`BoxShape3D` size $0.2 \times 4.2 \times 2.15\text{m}$) are enabled when closed to seal passage, and disabled when fully open to ensure zero collision snagging or physics stutter.
+     - *Doorway Safety Sensor*: Child `Area3D` (`DoorwaySensor`) monitors threshold occupancy. If the player is standing inside the doorway when attempting to close, closing is prevented, and feedback prompt `"Doorway Blocked — Clear Passage"` is displayed for 1.6 seconds.
+     - *Interaction Integration*: Wired directly into the existing `Interactable` framework (`prompt_text` starts at `"Open Vault Door"`, updates dynamically to `"Close Vault Door"` when open, and restores upon closure).
+     - *Hierarchy in `scene/levels/blackout_environment.tscn`*: Added `VaultSecurityDoor` under `Architecture/VaultWing` at $(-19.2, 0.0, 8.0)$ complete with `TopTrack`, `DoorLeaf_North`, `DoorLeaf_South`, `DoorwaySensor`, and `Interactable`.
+  3. **Main Vault Lighting & Geometry Seam Correction (Task 3)**:
+     - *Shadow Activation*: Enabled `shadow_enabled = true` on `VestibuleSconce_N`, `VestibuleSconce_S`, and `VaultDoorTaskLight`.
+     - *Omni Light Attenuation*: Tuned `omni_range` on vestibule sconces from $6.5\text{m}$ down to $5.5\text{m}$, and on `VaultCrimeSceneLight` from $10.0\text{m}$ down to $8.5\text{m}$, eliminating spherical light spill through outer walls into Corridor B and unlit exterior void spaces.
+     - *Ceiling Alignment*: Raised `VestibuleCeiling` from $Y = 5.5\text{m}$ to $Y = 5.7\text{m}$, perfectly eliminating the visible $0.2\text{m}$ vertical step against `VaultMainCeiling` ($Y = 5.7\text{m}$) and forming a continuous flat ceiling.
+     - *Jamb Seam Closure*: Realigned `AirlockPortalJambS` from $Z = 10.3\text{m}$ to $Z = 10.2\text{m}$, eliminating the $5\text{cm}$ gap between the jamb and `VaultEastWall_South`.
+     - *Backplate Extension*: Extended `HeroVaultDoorAssembly/VaultDoorBackplate` mesh and collision shape height from $5.0\text{m}$ to $6.0\text{m}$ ($Y \in [0.0, 6.0]$, centered at $Y = 3.0\text{m}$), sealing the upper gap at $X = -37.2$.
+- **Automated QA Test Results**:
+  - `scratch/test_followup_corrections.gd`: **53 / 53 TESTS PASSED (0 FAILURES)**:
+    - Clean scene loading for `blackout_playable.tscn` and `blackout_environment.tscn`.
+    - Guard AI: `player_caught` signal, catch distance tuning, alertness state transitions, player control persistence during chase, alert pursuit speed, close-range catch trigger, caught state velocity zeroing, patrol route retention (4 waypoints), patrol state resetting.
+    - Checkpoint: Safe reset coordinates $(0, 1, -4.5)$, teleportation correctness, player control restoration.
+    - Vault Security Door: Initial closed state, interactable prompt cycle (`Open Vault Door` -> `Close Vault Door`), tween animation states, leaf collision sync, doorway occupancy anti-crush blocking.
+    - Lighting & Seams: Sconce shadows enabled, sconce ranges $\le 5.6\text{m}$, task light shadows enabled, crime scene light range $\le 9.0\text{m}$, ceiling height parity ($5.7\text{m}$), jamb alignment ($Z = 10.2\text{m}$), backplate height ($6.0\text{m}$), hero vault door locked at $X = -37.2\text{m}$.
+    - Regression: 5/5 canonical evidence items present and valid.
+  - `scratch/validate_environment_fixes.gd`: **34 / 34 TESTS PASSED (0 FAILURES)**.
+- **Manual Playtest Verification Checklist for Developer**:
+  1. *Guard Chase & Evasion*: Walk into Corridor B until guard enters ALERT (meter full, flashlight sweeps). Verify player can turn around, sprint toward Corridor B entrance, and break line-of-sight without being instantly teleported.
+  2. *Guard Catch & Reset*: Stand near the guard in Corridor B. Verify guard pursues, physically catches player within $1.8\text{m}$, freezes controls, displays detection HUD for 1.5s, and teleports player to Corridor B entrance portal $(0, 1, -4.5)$ rather than the Main Hall spawn.
+  3. *Vault Door Interaction*: Approach the new blast door at the Vault entrance. Verify `"Open Vault Door"` prompt appears. Press interact (`E` / gamepad). Verify the doors slide open smoothly over 1.8 seconds, prompt changes to `"Close Vault Door"`, and player can walk through without snagging.
+  4. *Doorway Anti-Crush Sensor*: Stand directly in the doorway between the open door leaves and press interact to close. Verify the door refuses to close and displays `"Doorway Blocked — Clear Passage"`. Step out and verify it closes normally.
+  5. *Hero Vault Door*: Walk into the Main Vault and verify the circular hero vault door assembly remains fully intact and locked at the far end ($X = -37.2$).
+  6. *Lighting & Seams*: Inspect the Vault Vestibule with flashlight off. Verify no light bleeds through walls or around the door jambs, the ceiling is flush, and shadows cast realistically from the sconces.

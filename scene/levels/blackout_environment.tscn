@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://civ62slxll547"]
 
+[ext_resource type="Script" path="res://scripts/environment/vault_door.gd" id="1_vault_door"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="2_interactable"]
+
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_env"]
 sky_top_color = Color(0.15, 0.18, 0.22, 1)
 sky_horizon_color = Color(0.1, 0.12, 0.15, 1)
@@ -359,10 +362,41 @@ roughness = 0.32
 
 [sub_resource type="BoxMesh" id="BoxMesh_vault_backplate"]
 material = SubResource("StandardMaterial3D_vault_rib_steel")
-size = Vector3(0.2, 5, 5.6)
+size = Vector3(0.2, 6, 5.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vault_backplate"]
-size = Vector3(0.4, 5, 5.6)
+size = Vector3(0.4, 6, 5.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vault_door"]
+albedo_color = Color(0.14, 0.16, 0.2, 1)
+metallic = 0.92
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vault_door_trim"]
+albedo_color = Color(0.28, 0.24, 0.18, 1)
+metallic = 0.88
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_door_leaf"]
+material = SubResource("StandardMaterial3D_vault_door")
+size = Vector3(0.16, 4.2, 2.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_door_trim"]
+material = SubResource("StandardMaterial3D_vault_door_trim")
+size = Vector3(0.2, 0.14, 2.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_door_track"]
+material = SubResource("StandardMaterial3D_vault_door_trim")
+size = Vector3(0.5, 0.25, 8.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vault_door_leaf"]
+size = Vector3(0.2, 4.2, 2.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_doorway_sensor"]
+size = Vector3(1.4, 4, 3.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door_interact"]
+size = Vector3(3.6, 2.6, 4.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_vault_vest_ceiling"]
 material = SubResource("StandardMaterial3D_institution_ceiling")
@@ -1785,6 +1819,69 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.05, 3, 12)
 mesh = SubResource("BoxMesh_pilaster_east")
 
 [node name="VaultWing" type="Node3D" parent="Architecture" unique_id=1119581293]
+[node name="VaultSecurityDoor" type="Node3D" parent="Architecture/VaultWing" unique_id=1119715302]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.2, 0, 8)
+script = ExtResource("1_vault_door")
+
+[node name="TopTrack" type="MeshInstance3D" parent="Architecture/VaultWing/VaultSecurityDoor" unique_id=1119715303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.325, 0)
+mesh = SubResource("BoxMesh_vault_door_track")
+
+[node name="DoorLeaf_North" type="AnimatableBody3D" parent="Architecture/VaultWing/VaultSecurityDoor" unique_id=1119715304]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.025)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/VaultWing/VaultSecurityDoor/DoorLeaf_North" unique_id=1119715305]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+mesh = SubResource("BoxMesh_vault_door_leaf")
+
+[node name="TrimUpper" type="MeshInstance3D" parent="Architecture/VaultWing/VaultSecurityDoor/DoorLeaf_North" unique_id=1119715306]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+mesh = SubResource("BoxMesh_vault_door_trim")
+
+[node name="TrimLower" type="MeshInstance3D" parent="Architecture/VaultWing/VaultSecurityDoor/DoorLeaf_North" unique_id=1119715307]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("BoxMesh_vault_door_trim")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/VaultWing/VaultSecurityDoor/DoorLeaf_North" unique_id=1119715308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+shape = SubResource("BoxShape3D_vault_door_leaf")
+
+[node name="DoorLeaf_South" type="AnimatableBody3D" parent="Architecture/VaultWing/VaultSecurityDoor" unique_id=1119715309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.025)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/VaultWing/VaultSecurityDoor/DoorLeaf_South" unique_id=1119715310]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+mesh = SubResource("BoxMesh_vault_door_leaf")
+
+[node name="TrimUpper" type="MeshInstance3D" parent="Architecture/VaultWing/VaultSecurityDoor/DoorLeaf_South" unique_id=1119715311]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+mesh = SubResource("BoxMesh_vault_door_trim")
+
+[node name="TrimLower" type="MeshInstance3D" parent="Architecture/VaultWing/VaultSecurityDoor/DoorLeaf_South" unique_id=1119715312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("BoxMesh_vault_door_trim")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/VaultWing/VaultSecurityDoor/DoorLeaf_South" unique_id=1119715313]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+shape = SubResource("BoxShape3D_vault_door_leaf")
+
+[node name="DoorwaySensor" type="Area3D" parent="Architecture/VaultWing/VaultSecurityDoor" unique_id=1119715314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+collision_layer = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/VaultWing/VaultSecurityDoor/DoorwaySensor" unique_id=1119715315]
+shape = SubResource("BoxShape3D_doorway_sensor")
+
+[node name="Interactable" type="Area3D" parent="Architecture/VaultWing/VaultSecurityDoor" unique_id=1119715316]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("2_interactable")
+prompt_text = "Open Vault Door"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/VaultWing/VaultSecurityDoor/Interactable" unique_id=1119715317]
+shape = SubResource("BoxShape3D_door_interact")
+
 
 [node name="VestibuleFloor" type="StaticBody3D" parent="Architecture/VaultWing" unique_id=1119715294]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0.02, 8)
@@ -1936,7 +2033,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 2.7, 0)
 mesh = SubResource("BoxMesh_vault_lockers")
 
 [node name="VaultDoorBackplate" type="StaticBody3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly" unique_id=1833341187]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 2.7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 3, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/VaultWing/HeroVaultDoorAssembly/VaultDoorBackplate" unique_id=1833341188]
 mesh = SubResource("BoxMesh_vault_backplate")
@@ -1960,7 +2057,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.4, 0, 8)
 [node name="Ceiling" type="Node3D" parent="Architecture/VaultWing/VisualDressing" unique_id=842050230]
 
 [node name="VestibuleCeiling" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/Ceiling" unique_id=519246296]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 5.5, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 5.7, 8)
 mesh = SubResource("BoxMesh_vault_vest_ceiling")
 
 [node name="VaultMainCeiling" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/Ceiling" unique_id=2042370750]
@@ -2061,7 +2158,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3, 2.7, 5.7)
 mesh = SubResource("BoxMesh_airlock_jamb")
 
 [node name="AirlockPortalJambS" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/VestibuleDressing" unique_id=2054693883]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3, 2.7, 10.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3, 2.7, 10.2)
 mesh = SubResource("BoxMesh_airlock_jamb")
 
 [node name="AirlockPortalLintel" type="MeshInstance3D" parent="Architecture/VaultWing/VisualDressing/VestibuleDressing" unique_id=2029260961]
@@ -2089,24 +2186,27 @@ mesh = SubResource("BoxMesh_vault_medallion")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 3, 5.7)
 light_color = Color(0.95, 0.88, 0.76, 1)
 light_energy = 0.75
-omni_range = 6.5
+shadow_enabled = true
+omni_range = 5.5
 
 [node name="VestibuleSconce_S" type="OmniLight3D" parent="Architecture/VaultWing/VisualDressing/Lighting" unique_id=2119926522]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 3, 10.3)
 light_color = Color(0.95, 0.88, 0.76, 1)
 light_energy = 0.75
-omni_range = 6.5
+shadow_enabled = true
+omni_range = 5.5
 
 [node name="VaultDoorTaskLight" type="OmniLight3D" parent="Architecture/VaultWing/VisualDressing/Lighting" unique_id=433162066]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.5, 5, 8)
 light_color = Color(0.88, 0.92, 0.98, 1)
+shadow_enabled = true
 omni_range = 10.0
 
 [node name="VaultCrimeSceneLight" type="OmniLight3D" parent="Architecture/VaultWing/VisualDressing/Lighting" unique_id=485075235]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.4, 5.3, 8)
 light_color = Color(0.92, 0.94, 0.98, 1)
 light_energy = 0.85
-omni_range = 10.0
+omni_range = 8.5
 
 [node name="CorridorB" type="Node3D" parent="Architecture" unique_id=776585005]
 

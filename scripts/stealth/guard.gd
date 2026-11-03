@@ -5,6 +5,7 @@ extends CharacterBody3D
 
 signal detection_meter_changed(value: float)
 signal player_detected()
+signal player_caught()
 signal player_lost()
 signal guard_state_changed(new_state: String)
 signal patrol_reached_waypoint(index: int)
@@ -47,6 +48,8 @@ enum GuardState {
 
 ## Waypoint arrival tolerance.
 @export var waypoint_tolerance: float = 1.2
+## Distance within which the guard can physically catch the player.
+@export var catch_distance: float = 1.8
 
 # ─── State ───────────────────────────────────────────────────────────────────
 
@@ -56,6 +59,7 @@ var current_waypoint_index: int = 0
 var search_timer: float = 0.0
 var last_known_player_pos: Vector3 = Vector3.ZERO
 var player_ref: CharacterBody3D = null
+var _is_caught: bool = false
 
 # Internal
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
@@ -94,8 +98,8 @@ func _setup_vision_raycast() -> void:
 
 
 func _resolve_player() -> void:
-	# Resolved lazily on first update if not set externally.
-	pass
+	if player_ref == null:
+		player_ref = _find_player()
 
 # ─── Physics Process ─────────────────────────────────────────────────────────
 
@@ -157,6 +161,21 @@ func _process_suspicious(delta: float) -> void:
 
 
 func _process_alert(delta: float) -> void:
+	if _is_caught:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		return
+
+	# Catch condition: guard is within catch_distance and has direct line-of-sight to player
+	if player_ref:
+		var dist := global_position.distance_to(player_ref.global_position)
+		if dist <= catch_distance and _can_see_player():
+			_is_caught = true
+			velocity.x = 0.0
+			velocity.z = 0.0
+			player_caught.emit()
+			return
+
 	# Guard charges toward last known player position.
 	if last_known_player_pos != Vector3.ZERO:
 		_move_toward(last_known_player_pos, alert_speed, delta)
@@ -313,14 +332,24 @@ func reset_to_patrol() -> void:
 	search_timer = 0.0
 	last_known_player_pos = Vector3.ZERO
 	current_waypoint_index = 0
+	_is_caught = false
 	detection_meter_changed.emit(0.0)
 	guard_state_changed.emit("PATROL")
 	player_lost.emit()
 
 
 func _find_player() -> CharacterBody3D:
-	var root := get_tree().current_scene
-	if root == null:
-		return null
-	# blackout_playable.tscn has Player as a direct child
-	return root.get_node_or_null("Player") as CharacterBody3D
+	if get_parent() != null:
+		var p := get_parent().get_node_or_null("Player") as CharacterBody3D
+		if p != null:
+			return p
+	var tree := get_tree()
+	if tree != null:
+		if tree.current_scene != null:
+			var p := tree.current_scene.get_node_or_null("Player") as CharacterBody3D
+			if p != null:
+				return p
+		var players := tree.get_nodes_in_group("player")
+		if not players.is_empty() and players[0] is CharacterBody3D:
+			return players[0] as CharacterBody3D
+	return null
