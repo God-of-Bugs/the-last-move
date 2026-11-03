@@ -44,6 +44,8 @@ func _connect_signals() -> void:
 			_guard.player_caught.connect(_on_player_caught)
 		_guard.player_lost.connect(_on_player_lost)
 		_guard.guard_state_changed.connect(_on_guard_state_changed)
+		if _guard.has_signal("player_greeted"):
+			_guard.player_greeted.connect(_on_player_greeted)
 
 	# Connect service_access_reached from ControlRoomTerminal
 	var root_playable := get_parent()
@@ -71,7 +73,7 @@ func _on_detection_meter_changed(value: float) -> void:
 
 
 func _on_player_detected() -> void:
-	if _stealth_complete:
+	if _stealth_complete or (_guard and _guard.get("is_investigation_friendly") == true):
 		return
 	# Alert state: show alert HUD feedback, but keep player movement enabled for pursuit/evasion
 	if _stealth_hud and _stealth_hud.has_method("show_detected"):
@@ -79,7 +81,7 @@ func _on_player_detected() -> void:
 
 
 func _on_player_caught() -> void:
-	if _stealth_complete:
+	if _stealth_complete or (_guard and _guard.get("is_investigation_friendly") == true):
 		return
 	# Non-combat failure: guard reached player, freeze controls and reset after brief feedback
 	if _player and _player.has_method("set_player_control_enabled"):
@@ -91,6 +93,10 @@ func _on_player_caught() -> void:
 	# 1.5s delay then reset to safe checkpoint
 	var t := get_tree().create_timer(1.5)
 	t.timeout.connect(_reset_player_to_checkpoint)
+
+
+func _on_player_greeted(_greeting_text: String) -> void:
+	pass
 
 
 func _on_player_lost() -> void:

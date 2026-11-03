@@ -1219,3 +1219,44 @@ Technical PASS alone does NOT mean experience approval. Subjective gameplay feel
   4. *Doorway Anti-Crush Sensor*: Stand directly in the doorway between the open door leaves and press interact to close. Verify the door refuses to close and displays `"Doorway Blocked — Clear Passage"`. Step out and verify it closes normally.
   5. *Hero Vault Door*: Walk into the Main Vault and verify the circular hero vault door assembly remains fully intact and locked at the far end ($X = -37.2$).
   6. *Lighting & Seams*: Inspect the Vault Vestibule with flashlight off. Verify no light bleeds through walls or around the door jambs, the ceiling is flush, and shadows cast realistically from the sconces.
+
+---
+
+### Guard Greeting Behavior — Investigation-Friendly Guard
+
+- **Date**: 2026-11-03
+- **Status**: LOCAL IMPLEMENTATION COMPLETE — READY FOR MANUAL PLAYTESTING (UNCOMMITTED)
+- **Git Baseline**: `417f1808cc0de279765607c72c6b78fba601a377` on branch `main`.
+- **Git Action**: NO COMMITS OR PUSHES PERFORMED.
+- **Root Cause of Player Teleportation**:
+  In Corridor B, the guard's hostile stealth logic was active. Upon sighting the player, `_can_see_player()` filled `detection_meter` within ~0.83s, entering `ALERT` state. The guard pursued the player at `alert_speed = 4.8 m/s` down the narrow corridor, reached `catch_distance` ($1.8\text{m}$), and emitted `player_caught`. In `guard_manager.gd`, `_on_player_caught()` froze player controls, waited 1.5s, and called `_reset_player_to_checkpoint()`, which teleported the player to $(0.0, 1.0, -4.5)$ (the Entrance Hall portal to Corridor B). Total time from sighting to teleport was ~2.5 seconds, preventing the player from investigating Corridor B and collecting the `Prop_CleanerPattern` evidence.
+- **Implemented Fixes**:
+  1. **Investigation-Friendly Guard AI (`scripts/stealth/guard.gd`)**:
+     - Added `@export var is_investigation_friendly: bool = true` (default).
+     - Added documented configurable in-game time properties: `@export var in_game_time_str: String = "02:17"`, `@export var in_game_hour: int = 2`, `@export var in_game_minute: int = 17` (canon lore blackout timestamp).
+     - Implemented `get_time_based_greeting(hour, minute) -> String` matching all four time intervals:
+       - 05:00–11:59: "Good morning."
+       - 12:00–16:59: "Good afternoon."
+       - 17:00–20:59: "Good evening."
+       - 21:00–04:59: "Good evening."
+     - Added `has_greeted: bool = false` to guarantee the greeting triggers only once per encounter/session and never spams or loops. Added `player_greeted(greeting_text)` signal.
+     - Updated `_update_detection()`: When `is_investigation_friendly` is true, sighting triggers `_trigger_greeting()` once, `detection_meter` stays 0.0, and state transitions to SUSPICIOUS/ALERT are bypassed.
+     - Guard remains in `PATROL` state and continues walking along its 4-waypoint route without interruption.
+     - Added `_setup_speech_label()` to render a 3D billboarded text label above the guard's head (`SpeechLabel3D`) displaying `[ SECURITY ] "Good evening."` for 3.5 seconds.
+  2. **Non-Modal HUD Greeting Integration (`scripts/ui/dialogue_box.gd`)**:
+     - Added `show_transient_line(speaker, text, color, duration)`.
+     - Reuses the existing `DialogueBox` HUD panel to display `"SECURITY OFFICER": "Good evening."` for 3.5 seconds before smoothly fading out.
+     - Does not freeze player controls, does not intercept input, and does not require pressing `E` to advance.
+  3. **Guard Manager Safety Safeguards (`scripts/stealth/guard_manager.gd`)**:
+     - Added `_on_player_greeted()` listener.
+     - Safeguarded `_on_player_detected()` and `_on_player_caught()` to immediately return when `is_investigation_friendly` is true, guaranteeing zero control freezes and zero checkpoint resets.
+- **Automated Validation Results**:
+  - `scratch/test_guard_greeting.gd`: **51 / 51 TESTS PASSED (0 FAILURES)**:
+    - Verified all 14 time interval test points across 24 hours.
+    - Verified `is_investigation_friendly` default and patrol movement continuation.
+    - Verified sighting triggers greeting once and does not repeat.
+    - Verified `DialogueBox` and `SpeechLabel3D` presentation.
+    - Verified player controls remain active, detection meter stays 0.0, and player is never teleported.
+    - Verified all 5 canonical evidence clues accessible (including `Prop_CleanerPattern` in Corridor B).
+    - Verified Vault security door opens and functions cleanly.
+  - `scratch/validate_environment_fixes.gd`: **34 / 34 TESTS PASSED (0 FAILURES)**.

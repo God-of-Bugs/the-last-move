@@ -10,6 +10,7 @@ var prompt_tween: Tween = null
 
 
 func _ready() -> void:
+	add_to_group("dialogue_box")
 	container.visible = false
 	container.modulate.a = 0.0
 	if continue_prompt:
@@ -21,6 +22,35 @@ func _ready() -> void:
 		dm.line_changed.connect(_on_line_changed)
 		dm.advance_available.connect(_on_advance_available)
 		dm.dialogue_finished.connect(_on_dialogue_finished)
+
+
+## Displays a non-modal dialogue line that automatically fades out after duration.
+## Does not freeze player controls or require interact keypress.
+func show_transient_line(speaker: String, text: String, color: Color = Color(0.35, 0.75, 0.95, 1.0), duration: float = 3.5) -> void:
+	if speaker_label:
+		speaker_label.text = speaker
+		speaker_label.modulate = color
+	if line_label:
+		line_label.text = text
+
+	if continue_prompt:
+		continue_prompt.visible = false
+		continue_prompt.modulate.a = 0.0
+
+	container.visible = true
+
+	if fade_tween and fade_tween.is_valid():
+		fade_tween.kill()
+
+	fade_tween = create_tween()
+	fade_tween.tween_property(container, "modulate:a", 1.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	fade_tween.tween_interval(duration)
+	fade_tween.tween_property(container, "modulate:a", 0.0, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	fade_tween.tween_callback(func():
+		container.visible = false
+		if continue_prompt:
+			continue_prompt.visible = false
+	)
 
 
 func _on_line_changed(speaker: String, text: String, color: Color) -> void:

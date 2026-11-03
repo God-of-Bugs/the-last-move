@@ -9,6 +9,7 @@ signal player_caught()
 signal player_lost()
 signal guard_state_changed(new_state: String)
 signal patrol_reached_waypoint(index: int)
+signal player_greeted(greeting_text: String)
 
 # ─── Enums ───────────────────────────────────────────────────────────────────
 
@@ -48,8 +49,17 @@ enum GuardState {
 
 ## Waypoint arrival tolerance.
 @export var waypoint_tolerance: float = 1.2
-## Distance within which the guard can physically catch the player.
+## Distance within which the guard can physically catch the player (hostile mode only).
 @export var catch_distance: float = 1.8
+
+## Investigation friendly guard mode: greets the player upon sighting without hostile chase or teleport.
+@export var is_investigation_friendly: bool = true
+## In-game time string (e.g. "02:17", "14:30") or hour value. Defaults to "02:17" (canonical blackout lore).
+@export var in_game_time_str: String = "02:17"
+## In-game time hour (0-23). The canon narrative takes place during the night (~02:17 AM).
+@export var in_game_hour: int = 2
+## In-game time minute (0-59).
+@export var in_game_minute: int = 17
 
 # ─── State ───────────────────────────────────────────────────────────────────
 
@@ -60,16 +70,19 @@ var search_timer: float = 0.0
 var last_known_player_pos: Vector3 = Vector3.ZERO
 var player_ref: CharacterBody3D = null
 var _is_caught: bool = false
+var has_greeted: bool = false
 
 # Internal
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var _raycast: RayCast3D = null
 var _vision_origin: Node3D = null
+var _speech_label: Label3D = null
 
 # ─── Ready ───────────────────────────────────────────────────────────────────
 
 func _ready() -> void:
 	_setup_vision_raycast()
+	_setup_speech_label()
 	_resolve_player()
 	_set_state(GuardState.PATROL)
 
@@ -95,6 +108,21 @@ func _setup_vision_raycast() -> void:
 		_raycast.enabled = true
 		_raycast.collision_mask = 1
 		_raycast.exclude_parent = true
+
+
+func _setup_speech_label() -> void:
+	_speech_label = get_node_or_null("SpeechLabel") as Label3D
+	if _speech_label == null:
+		_speech_label = Label3D.new()
+		_speech_label.name = "SpeechLabel"
+		_speech_label.position = Vector3(0.0, 2.1, 0.0)
+		_speech_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_speech_label.font_size = 22
+		_speech_label.outline_size = 4
+		_speech_label.modulate = Color(0.95, 0.9, 0.7, 1.0)
+		_speech_label.outline_modulate = Color(0.05, 0.05, 0.05, 1.0)
+		_speech_label.visible = false
+		add_child(_speech_label)
 
 
 func _resolve_player() -> void:
@@ -213,6 +241,14 @@ func _update_detection(delta: float) -> void:
 		return
 
 	var can_see := _can_see_player()
+
+	if is_investigation_friendly:
+		if can_see and not has_greeted:
+			has_greeted = true
+			_trigger_greeting()
+		detection_meter = 0.0
+		detection_meter_changed.emit(0.0)
+		return
 
 	if can_see:
 		last_known_player_pos = player_ref.global_position
@@ -353,3 +389,80 @@ func _find_player() -> CharacterBody3D:
 		if not players.is_empty() and players[0] is CharacterBody3D:
 			return players[0] as CharacterBody3D
 	return null
+
+
+# ─── Investigation Greeting System ──────────────────────────────────────────
+
+func get_current_in_game_time() -> Dictionary:
+	var h := in_game_hour
+	var m := in_game_minute
+	if not in_game_time_str.is_empty() and ":" in in_game_time_str:
+		var parts := in_game_time_str.split(":")
+		if parts.size() >= 2:
+			h = parts[0].to_int()
+			m = parts[1].to_int()
+	return {"hour": h, "minute": m}
+
+
+func get_time_based_greeting(hour: int = -1, minute: int = -1) -> String:
+	if hour < 0:
+		var t := get_current_in_game_time()
+		hour = t["hour"]
+		minute = t["minute"]
+
+	if hour >= 5 and hour < 12:
+		return "Good morning."
+	elif hour >= 12 and hour < 17:
+		return "Good afternoon."
+	elif hour >= 17 and hour < 21:
+		return "Good evening."
+	else: # 21:00 to 04:59
+		return "Good evening."
+
+
+func _trigger_greeting() -> void:
+	var greeting := get_time_based_greeting()
+	player_greeted.emit(greeting)
+	_show_greeting_speech(greeting)
+	var dbox := _find_dialogue_box()
+	if dbox and dbox.has_method("show_transient_line"):
+		dbox.show_transient_line("SECURITY OFFICER", "\"" + greeting + "\"", Color(0.95, 0.85, 0.4, 1.0), 3.5)
+
+
+func _show_greeting_speech(greeting_text: String) -> void:
+	if _speech_label:
+		_speech_label.text = "[ SECURITY ]\n\"" + greeting_text + "\""
+		_speech_label.visible = true
+		_speech_label.modulate.a = 1.0
+		var t := create_tween()
+		t.tween_interval(3.5)
+		t.tween_property(_speech_label, "modulate:a", 0.0, 0.5)
+		t.tween_callback(func():
+			if _speech_label:
+				_speech_label.visible = false
+		)
+
+
+func _find_dialogue_box() -> Node:
+	if get_parent():
+		var ui = get_parent().get_node_or_null("UI")
+		if ui:
+			var dbox = ui.get_node_or_null("DialogueBox")
+			if dbox:
+				return dbox
+	var tree := get_tree()
+	if tree:
+		if tree.current_scene:
+			var dbox = tree.current_scene.get_node_or_null("UI/DialogueBox")
+			if dbox:
+				return dbox
+		var boxes = tree.get_nodes_in_group("dialogue_box")
+		if not boxes.is_empty():
+			return boxes[0]
+	return null
+
+
+func reset_greeting() -> void:
+	has_greeted = false
+	if _speech_label:
+		_speech_label.visible = false
