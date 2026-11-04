@@ -741,7 +741,7 @@ roughness = 0.65
 
 [sub_resource type="BoxMesh" id="BoxMesh_pass_floor"]
 material = SubResource("StandardMaterial3D_op_floor")
-size = Vector3(4, 0.04, 9.5)
+size = Vector3(5.6, 0.04, 9.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_pass_floor"]
 size = Vector3(5.6, 0.04, 9.5)
@@ -755,7 +755,7 @@ size = Vector3(0.4, 6, 9.5)
 
 [sub_resource type="BoxMesh" id="BoxMesh_pass_east_wall"]
 material = SubResource("StandardMaterial3D_op_wall")
-size = Vector3(0.4, 6, 4)
+size = Vector3(0.4, 6, 9.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_pass_east_wall"]
 size = Vector3(0.4, 6, 9.5)
@@ -765,7 +765,7 @@ material = SubResource("StandardMaterial3D_op_wall")
 size = Vector3(3.6, 6, 0.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_dogleg_bulkhead"]
-size = Vector3(3.2, 6, 0.4)
+size = Vector3(3.6, 6, 0.4)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_industrial_concrete"]
 albedo_color = Color(0.32, 0.33, 0.34, 1)
@@ -880,6 +880,9 @@ size = Vector3(5.5, 0.85, 1.8)
 
 [sub_resource type="BoxMesh" id="BoxMesh_cctv_frame"]
 material = SubResource("StandardMaterial3D_server_rack")
+size = Vector3(14, 4.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cctv_frame"]
 size = Vector3(14, 4.8, 0.3)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_acoustic_panel"]
@@ -2994,9 +2997,14 @@ mesh = SubResource("BoxMesh_console_desk")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/ConsoleDesk" unique_id=774622243]
 shape = SubResource("BoxShape3D_console_desk")
 
-[node name="CCTVWallFrame" type="MeshInstance3D" parent="Architecture/ControlRoom" unique_id=2118099025]
+[node name="CCTVWallFrame" type="StaticBody3D" parent="Architecture/ControlRoom" unique_id=2118099025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -31.35)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/ControlRoom/CCTVWallFrame" unique_id=2118099026]
 mesh = SubResource("BoxMesh_cctv_frame")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/ControlRoom/CCTVWallFrame" unique_id=2118099027]
+shape = SubResource("BoxShape3D_cctv_frame")
 
 [node name="VisualDressing" type="Node3D" parent="Architecture/ControlRoom" unique_id=735004168]
 

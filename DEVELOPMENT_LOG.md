@@ -1260,3 +1260,39 @@ Technical PASS alone does NOT mean experience approval. Subjective gameplay feel
     - Verified all 5 canonical evidence clues accessible (including `Prop_CleanerPattern` in Corridor B).
     - Verified Vault security door opens and functions cleanly.
   - `scratch/validate_environment_fixes.gd`: **34 / 34 TESTS PASSED (0 FAILURES)**.
+
+---
+
+### Wall Collision & Interior Wall Sealing Fix
+
+- **Date**: 2026-11-04
+- **Status**: LOCAL IMPLEMENTATION COMPLETE — READY FOR MANUAL PLAYTESTING (UNCOMMITTED)
+- **Git Baseline**: `c508d3d93683cc0453fd8406aca2c0dc3ab38202` on branch `main`.
+- **Git Action**: NO COMMITS OR PUSHES PERFORMED.
+- **Task 1: Wall Collision Fix (Control Room CCTV Monitor Wall & Operations Security Partition)**:
+  - *Identified Wall Nodes*:
+    1. `Architecture/ControlRoom/CCTVWallFrame` (Control Room monitor wall, $X = 0, Y = 2.6, Z = -31.35$)
+    2. `Architecture/OperationsPassage/SecurityPartition` (Restricted Operations passage dogleg bulkhead, $X = -1.0, Y = 3.0, Z = -15.5$)
+  - *Root Cause 1 (CCTVWallFrame)*: Authored as a pure `MeshInstance3D` without a `StaticBody3D` or `CollisionShape3D`. Because `ControlNorthWall` collider sits at $Z = -31.5$ (front face at $Z = -31.3$), the forward-sitting CCTV frame ($Z = -31.35$, front face at $Z = -31.2$) allowed players to penetrate $0.1\text{m}$ into the dark monitor structure before contacting collision.
+  - *Fix 1*: Converted `CCTVWallFrame` into a `StaticBody3D` with dedicated `CollisionShape3D` (`BoxShape3D_cctv_frame`, size `14.0 x 4.8 x 0.3m`) on layer 1. Player now physically collides flush at the visible front surface ($Z = -31.2$) across the entire 14m width, covering center and outer edges.
+  - *Root Cause 2 (SecurityPartition)*: Authored with a collision shape `BoxShape3D_dogleg_bulkhead` width of $3.2\text{m}$, while its visible mesh was $3.6\text{m}$ (`size = Vector3(3.6, 6, 0.4)`). This left a $0.2\text{m}$ uncollided strip at the outer edge ($X \in [0.6, 0.8]$), allowing players to walk through the edge and corner of the partition wall.
+  - *Fix 2*: Updated `BoxShape3D_dogleg_bulkhead` size to `Vector3(3.6, 6, 0.4)` to achieve 1:1 mesh-collider parity, completely eliminating edge/corner pass-through while keeping the $1.8\text{m}$ corridor at $X \in [0.8, 2.6]$ completely clear and traversable.
+- **Task 2: Side-Wall Exterior Visibility Sealing (Operations Passage East Wall & Floor)**:
+  - *Identified Wall Nodes*:
+    1. `Architecture/OperationsPassage/PassageEastWall` ($X = 2.8, Y = 3.0, Z = -15.75$)
+    2. `Architecture/OperationsPassage/PassageFloor` ($X = 0.0, Y = 0.02, Z = -15.75$)
+  - *Root Cause*: `BoxMesh_pass_east_wall` was authored with length $4.0\text{m}$ (`size = Vector3(0.4, 6, 4)`), despite the corridor being $9.5\text{m}$ long ($Z \in [-20.5, -11.0]$) and the collision shape being $9.5\text{m}$ (`BoxShape3D_pass_east_wall`). This left two $2.75\text{m}$ wide gaping holes (one at the north end, one at the south end) exposing exterior level geometry and sky to players in the Restricted Operations passage. Additionally, `BoxMesh_pass_floor` was only $4.0\text{m}$ wide in a $5.6\text{m}$ corridor, leaving $0.8\text{m}$ floor gaps along the walls.
+  - *Fix*: Extended `BoxMesh_pass_east_wall` to `Vector3(0.4, 6, 9.5)` and `BoxMesh_pass_floor` to `Vector3(5.6, 0.04, 9.5)`. The passage walls and floor now form a completely continuous, sealed boundary from Checkpoint ($Z = -11.0$) to Control Room portal ($Z = -20.5$), eliminating all exterior leaks without z-fighting or excessive geometry.
+- **Task 3: Main Vault Entrance & Biometric Reader Audit Findings (Inspection Only)**:
+  - *Scene & Location*: `Architecture/VaultWing` located at $(-19.2, 0.0, 8.0)$ in `scene/levels/blackout_environment.tscn`.
+  - *Existing Portal & Lintel*: `VaultPortalLintelWall` ($X = -15.2, Y = 5.1, Z = 8.0$), `VaultEntranceLintel` ($X = -19.2, Y = 5.1, Z = 8.0$), and `AirlockPortalLintel` ($X = -19.3, Y = 5.2, Z = 8.0$).
+  - *Existing Sliding Door*: `VaultSecurityDoor` under `VaultWing` has `vault_door.gd` attached, driving bi-parting panels `DoorLeaf_North` and `DoorLeaf_South` with `DoorwaySensor` anti-crush and `InteractionArea`.
+  - *External Biometric Reader*: `Architecture/VaultWing/VisualDressing/VestibuleDressing/CardReader` at $(-19.1, 1.4, 5.9)$ (`BoxMesh_card_reader`, `StandardMaterial3D_card_reader`).
+  - *Canonical Evidence Clue*: `Prop_VaultAlarmMissing` in `blackout_playable.tscn` at $(-17.4, 1.4, 5.6)$ with `EvidenceInteractable`.
+  - *Hero Circular Door*: Intact at far west wall $(-37.2, 0.0, 8.0)$ with `HeroVaultDoorAssembly`.
+  - *Reuse Plan for Next Task*: For the next task, replace the black entrance wall panel with an interactive bi-parting sliding security door referenced to `VaultSecurityDoor`, triggered by the biometric reader interface to maintain narrative authorization consistency.
+- **Automated Validation Results**:
+  - `scratch/validate_environment_fixes.gd`: **34 / 34 PASSED (0 FAILURES)**
+  - `scratch/test_guard_greeting.gd`: **51 / 51 PASSED (0 FAILURES)**
+  - `scratch/test_wall_collision_and_sealing.gd`: **30 / 30 PASSED (0 FAILURES)**
+  - Total automated checks: **115 / 115 PASSED (100% SUCCESS RATE)**.
