@@ -1296,3 +1296,74 @@ Technical PASS alone does NOT mean experience approval. Subjective gameplay feel
   - `scratch/test_guard_greeting.gd`: **51 / 51 PASSED (0 FAILURES)**
   - `scratch/test_wall_collision_and_sealing.gd`: **30 / 30 PASSED (0 FAILURES)**
   - Total automated checks: **115 / 115 PASSED (100% SUCCESS RATE)**.
+
+
+---
+
+### Main Vault Biometric Security Door & Placement Correction Pass
+
+- **Date**: 2026-11-07
+- **Status**: COMPLETE & VERIFIED — AUTHORIZED GIT CHECKPOINT
+- **Git Baseline**: `ddcb483ed1add70bd7f3ac145aaf893eb83eb033` on branch `main`.
+- **Reference Screenshot**: `media_1793375553795_265ddc5f.jpg` ("VAULT WING - V1: MAIN ENTRANCE / VAULT VESTIBULE").
+- **Task Summary**:
+  Corrected door placement to match the official concept art reference, restored the independent inner sliding door inside the vault, and implemented a dedicated high-security biometric scanning sequence.
+- **Implemented Architecture & Systems**:
+  1. **Restoration of Original Inner Sliding Door (`VaultSecurityDoor` at $X = -19.2$)**:
+     - Restored `scripts/environment/vault_door.gd` to its clean working baseline from `ddcb483`.
+     - Direct `Interactable` [E] prompt: `"Open Vault Door"` / `"Close Vault Door"`.
+     - Leaves `DoorLeaf_North` and `DoorLeaf_South` slide along Z axis by `slide_distance = 2.125`.
+     - Anti-crush sensor in doorway (`DoorwaySensor`) prevents closure while player is in the threshold.
+     - 100% independent from the biometric reader system.
+  2. **Biometric Sliding Security Door at Screenshot Location (`BiometricSecurityDoor`)**:
+     - Placed at the North wall portal location shown in the concept art screenshot ($X = -18.25, Y = 0.0, Z = 5.3$).
+     - Controller: `scripts/environment/biometric_security_door.gd`.
+     - Heavy bi-parting sliding security leaves (`DoorLeaf_West` and `DoorLeaf_East`) sliding horizontally along the X axis.
+     - Heavy structural portal frame (`HighSecurityPortalFrame`) in architectural bronze with horizontal glowing lintel luminaire light fixture above the door matching the visual reference.
+     - Direct door interaction interlock: when locked, pressing `E` on the door displays `"Door Locked — Biometric Scan Required"` and notifies the player to scan at the terminal; direct bypass is strictly rejected.
+  3. **Dedicated In-Game Biometric Scanning Sequence (`BiometricReader`)**:
+     - Controller: `scripts/environment/biometric_reader.gd` attached to `CardReader` at $(-17.15, 1.4, 5.55)$ mounted on the portal column beside `SignNorth`.
+     - State Machine: `STANDBY` -> `SCANNING` -> `GRANTED` / `DENIED`.
+     - **Visual & Audio-Visual Progression**:
+       - Optical dermal scanner plate (`ScannerPrism`) with luminescent glass prism material.
+       - Animated laser beam sweep (`ScannerBeam`) traveling across the prism during scanning.
+       - Real-time 4-stage progress readout on high-contrast 3D terminal display (`StatusDisplay`):
+         - `ACQUIRING DERMAL PRINT...      [ ■□□□□ ] 20%`
+         - `SCANNING VASCULAR RIDGES...    [ ■■■□□ ] 55%`
+         - `MATCHING RESERVE CREDENTIALS... [ ■■■■□ ] 85%`
+         - `EVALUATING LEVEL 4 CLEARANCE... [ ■■■■■ ] 100%`
+       - Status LED (`StatusLED`):
+         - Standby: Ambient cyan glow (`Color(0.15, 0.7, 0.95)`).
+         - Scanning: Rapid warm amber pulse (`Color(0.95, 0.75, 0.2)`).
+         - Access Granted: Brilliant emerald green (`Color(0.2, 0.95, 0.45)`, energy 2.0).
+         - Access Denied: Quad-pulse alert strobe in warning red (`Color(0.95, 0.15, 0.1)`).
+       - In-game non-modal HUD dialogue updates through `DialogueBox` (`"Biometric Signature Verified. Level 4 Clearance Granted."` / `"Access Denied. Level 4 Biometric Clearance Required."`) without freezing player movement.
+  4. **Authorization & Gameplay Integration**:
+     - `evaluate_authorization()` evaluates credentials:
+       - Checks `is_authorized` flag or configurable `override_clearance`.
+       - Integrates with `InvestigationManager` to verify if clue `dead_identity` (the false credential clue discovered in Security Office) has been logged.
+       - Configurable integration point: `@export var required_evidence_id: String = "dead_identity"`.
+     - On successful authorization: unlocks and slides open `BiometricSecurityDoor`, clearing the $1.8	ext{m}$ doorway.
+  5. **Secure Portal Alcove Sealing & Environment Integrity**:
+     - Backed by an airtight secure alcove ($X \in [-19.2, -17.3], Z \in [3.5, 5.1]$) with dedicated floor, walls, ceiling, and security lighting.
+     - 100% sealed against exterior visibility and light leaks.
+  6. **Regression Protection**:
+     - Inner sliding door at $X = -19.2$ restored to working independent state.
+     - Hero circular vault door at $X = -37.2$ (`HeroVaultDoorAssembly`) 100% intact.
+     - Guard patrol, investigation-friendly greeting, and 4-waypoint route 100% intact.
+     - All 5 canonical evidence items in `blackout_playable.tscn` 100% intact and discoverable.
+     - Control Room, CCTV wall collision, and Restricted Operations geometry preserved.
+- **Automated Validation Results**:
+  - `scratch/test_full_validation.gd`: **12 / 12 PASSED (100% SUCCESS RATE, 0 FAILURES)**:
+    1. Scene load verification: `blackout_environment.tscn` cleanly loaded.
+    2. Inner VaultSecurityDoor intact, independent, and positioned at $X = -19.2$.
+    3. BiometricSecurityDoor verified at North wall screenshot location ($-18.25, 5.3$).
+    4. CardReader terminal verified in STANDBY and correctly linked to BiometricSecurityDoor.
+    5. HighSecurityPortalFrame, LintelLight, and SignNorth verified matching screenshot.
+    6. Biometric reader enters SCANNING state and executes progress sequence.
+    7. Unauthorized scan results in DENIED with red warning; door remains sealed.
+    8. Authorized scan verifies Level 4 credentials, turns emerald green, and opens door.
+    9. Biometric door safely closes and re-locks with collision re-engaged.
+    10. Inner VaultSecurityDoor operates 100% independently with [E] Open/Close.
+    11. Hero circular vault door and facility boundaries preserved.
+    12. Playable level `blackout_playable.tscn` verified with Player, Guard, and 5/5 Evidence items.
