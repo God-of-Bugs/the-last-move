@@ -175,10 +175,10 @@ radius = 2.0
 [node name="Environment" parent="." unique_id=664998281 instance=ExtResource("1_10dlo")]
 
 [node name="PlayerSpawn" type="Marker3D" parent="." unique_id=503919081]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94, 14)
 
 [node name="Player" parent="." unique_id=1182551763 instance=ExtResource("2_12oqy")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94, 14)
 
 [node name="PerimeterBoundaries" type="Node3D" parent="." unique_id=1421925960]
 

@@ -1,5 +1,5 @@
 ## BiometricSecurityDoor — High-Security Sliding Door at Biometric Portal
-## Controls the heavy bi-parting sliding security door at the screenshot location (Vestibule North wall).
+## Controls the heavy bi-parting sliding security door at the Main Vault Entrance.
 ## Interfaces with BiometricReader, synchronizes collision with animation, and prevents unverified bypass.
 class_name BiometricSecurityDoor
 extends Node3D
@@ -10,9 +10,11 @@ signal door_state_changed(is_open: bool)
 
 @export var open_duration: float = 1.8
 @export var close_duration: float = 1.8
-@export var slide_distance: float = 0.95  # Retraction distance for each leaf along X
+@export var slide_distance: float = 2.35  # Retraction distance for each leaf
 @export var is_locked: bool = true
 
+@onready var leaf_north: AnimatableBody3D = get_node_or_null("DoorLeaf_North") as AnimatableBody3D
+@onready var leaf_south: AnimatableBody3D = get_node_or_null("DoorLeaf_South") as AnimatableBody3D
 @onready var leaf_west: AnimatableBody3D = get_node_or_null("DoorLeaf_West") as AnimatableBody3D
 @onready var leaf_east: AnimatableBody3D = get_node_or_null("DoorLeaf_East") as AnimatableBody3D
 @onready var doorway_sensor: Area3D = get_node_or_null("DoorwaySensor") as Area3D
@@ -21,17 +23,26 @@ signal door_state_changed(is_open: bool)
 var is_open: bool = false
 var is_animating: bool = false
 
+var _north_closed_z: float = -1.175
+var _south_closed_z: float = 1.175
 var _west_closed_x: float = -0.45
 var _east_closed_x: float = 0.45
+var _is_z_axis: bool = true
 var _tween: Tween = null
 
 
 func _ready() -> void:
-	if leaf_west:
+	if leaf_north and leaf_south:
+		_is_z_axis = true
+		leaf_north.sync_to_physics = false
+		leaf_south.sync_to_physics = false
+		_north_closed_z = leaf_north.position.z
+		_south_closed_z = leaf_south.position.z
+	elif leaf_west and leaf_east:
+		_is_z_axis = false
 		leaf_west.sync_to_physics = false
-		_west_closed_x = leaf_west.position.x
-	if leaf_east:
 		leaf_east.sync_to_physics = false
+		_west_closed_x = leaf_west.position.x
 		_east_closed_x = leaf_east.position.x
 
 	if interactable:
@@ -82,13 +93,20 @@ func open_door() -> void:
 		_tween = create_tween().set_parallel(true)
 		_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
-		var target_west_x := _west_closed_x - slide_distance
-		var target_east_x := _east_closed_x + slide_distance
-
-		if leaf_west:
-			_tween.tween_property(leaf_west, "position:x", target_west_x, open_duration)
-		if leaf_east:
-			_tween.tween_property(leaf_east, "position:x", target_east_x, open_duration)
+		if _is_z_axis:
+			var target_north_z := _north_closed_z - slide_distance
+			var target_south_z := _south_closed_z + slide_distance
+			if leaf_north:
+				_tween.tween_property(leaf_north, "position:z", target_north_z, open_duration)
+			if leaf_south:
+				_tween.tween_property(leaf_south, "position:z", target_south_z, open_duration)
+		else:
+			var target_west_x := _west_closed_x - slide_distance
+			var target_east_x := _east_closed_x + slide_distance
+			if leaf_west:
+				_tween.tween_property(leaf_west, "position:x", target_west_x, open_duration)
+			if leaf_east:
+				_tween.tween_property(leaf_east, "position:x", target_east_x, open_duration)
 
 		_tween.chain().tween_callback(_on_open_finished)
 	else:
@@ -98,10 +116,17 @@ func open_door() -> void:
 func _on_open_finished() -> void:
 	if _tween and _tween.is_valid():
 		_tween.kill()
-	if leaf_west:
-		leaf_west.position.x = _west_closed_x - slide_distance
-	if leaf_east:
-		leaf_east.position.x = _east_closed_x + slide_distance
+	if _is_z_axis:
+		if leaf_north:
+			leaf_north.position.z = _north_closed_z - slide_distance
+		if leaf_south:
+			leaf_south.position.z = _south_closed_z + slide_distance
+	else:
+		if leaf_west:
+			leaf_west.position.x = _west_closed_x - slide_distance
+		if leaf_east:
+			leaf_east.position.x = _east_closed_x + slide_distance
+
 	is_open = true
 	is_animating = false
 	_update_collision(false)
@@ -128,10 +153,16 @@ func close_door() -> void:
 		_tween = create_tween().set_parallel(true)
 		_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
-		if leaf_west:
-			_tween.tween_property(leaf_west, "position:x", _west_closed_x, close_duration)
-		if leaf_east:
-			_tween.tween_property(leaf_east, "position:x", _east_closed_x, close_duration)
+		if _is_z_axis:
+			if leaf_north:
+				_tween.tween_property(leaf_north, "position:z", _north_closed_z, close_duration)
+			if leaf_south:
+				_tween.tween_property(leaf_south, "position:z", _south_closed_z, close_duration)
+		else:
+			if leaf_west:
+				_tween.tween_property(leaf_west, "position:x", _west_closed_x, close_duration)
+			if leaf_east:
+				_tween.tween_property(leaf_east, "position:x", _east_closed_x, close_duration)
 
 		_tween.chain().tween_callback(_on_close_finished)
 	else:
@@ -141,10 +172,17 @@ func close_door() -> void:
 func _on_close_finished() -> void:
 	if _tween and _tween.is_valid():
 		_tween.kill()
-	if leaf_west:
-		leaf_west.position.x = _west_closed_x
-	if leaf_east:
-		leaf_east.position.x = _east_closed_x
+	if _is_z_axis:
+		if leaf_north:
+			leaf_north.position.z = _north_closed_z
+		if leaf_south:
+			leaf_south.position.z = _south_closed_z
+	else:
+		if leaf_west:
+			leaf_west.position.x = _west_closed_x
+		if leaf_east:
+			leaf_east.position.x = _east_closed_x
+
 	is_open = false
 	is_animating = false
 	is_locked = true
@@ -165,55 +203,45 @@ func lock() -> void:
 
 
 func _update_collision(solid: bool) -> void:
-	if leaf_west:
-		var col_w := leaf_west.get_node_or_null("CollisionShape3D") as CollisionShape3D
-		if col_w:
-			col_w.disabled = not solid
-	if leaf_east:
-		var col_e := leaf_east.get_node_or_null("CollisionShape3D") as CollisionShape3D
-		if col_e:
-			col_e.disabled = not solid
+	var leaves: Array[AnimatableBody3D] = [leaf_north, leaf_south, leaf_west, leaf_east]
+	for leaf in leaves:
+		if leaf:
+			var col := leaf.get_node_or_null("CollisionShape3D") as CollisionShape3D
+			if col:
+				col.set_deferred("disabled", not solid)
+			leaf.collision_layer = 1 if solid else 0
+			leaf.collision_mask = 1 if solid else 0
 
 
 func _is_player_in_doorway() -> bool:
 	if doorway_sensor == null:
 		return false
-	var bodies := doorway_sensor.get_overlapping_bodies()
-	for b in bodies:
+	for b in doorway_sensor.get_overlapping_bodies():
 		if b is CharacterBody3D and (b.is_in_group("player") or b.name == "Player"):
 			return true
-	for child in doorway_sensor.get_children():
-		if child is CharacterBody3D and (child.is_in_group("player") or child.name == "Player"):
-			return true
+		for child in b.get_children():
+			if child is CharacterBody3D and (child.is_in_group("player") or child.name == "Player"):
+				return true
 	return false
 
 
-func _show_blocked_feedback() -> void:
-	if interactable:
-		var prev := interactable.prompt_text
-		interactable.prompt_text = "Doorway Blocked — Clear Passage"
-		if is_inside_tree():
-			var t := get_tree().create_timer(1.6)
-			t.timeout.connect(func():
-				if interactable and not is_animating:
-					interactable.prompt_text = prev
-			)
-	if is_inside_tree() and get_tree().root:
-		var dbox = get_tree().root.find_child("DialogueBox", true, false)
-		if dbox and dbox.has_method("show_transient_line"):
-			dbox.show_transient_line("SAFETY SENSOR", "Doorway blocked. Clear threshold to close.", Color(0.95, 0.4, 0.2), 2.5)
-
-
 func _show_locked_feedback() -> void:
-	if interactable:
-		interactable.prompt_text = "Access Restricted — Biometric Terminal Required"
-		if is_inside_tree():
-			var t := get_tree().create_timer(2.0)
-			t.timeout.connect(func():
-				if interactable and not is_open and is_locked:
-					_update_interactable_prompt()
-			)
-	if is_inside_tree() and get_tree().root:
-		var dbox = get_tree().root.find_child("DialogueBox", true, false)
-		if dbox and dbox.has_method("show_transient_line"):
-			dbox.show_transient_line("SECURITY INTERLOCK", "High Security door is locked. Scan biometric clearance at the wall reader.", Color(0.95, 0.4, 0.2), 3.0)
+	if not is_inside_tree():
+		return
+	var root := get_tree().root
+	if not root:
+		return
+	var dbox = root.find_child("DialogueBox", true, false)
+	if dbox and dbox.has_method("show_transient_line"):
+		dbox.show_transient_line("SECURITY INTERLOCK", "Door is locked. Please authenticate at the biometric reader terminal.", Color(0.95, 0.45, 0.2), 3.0)
+
+
+func _show_blocked_feedback() -> void:
+	if not is_inside_tree():
+		return
+	var root := get_tree().root
+	if not root:
+		return
+	var dbox = root.find_child("DialogueBox", true, false)
+	if dbox and dbox.has_method("show_transient_line"):
+		dbox.show_transient_line("SAFETY SENSOR", "Doorway blocked. Clear threshold to close.", Color(0.95, 0.2, 0.1), 2.5)

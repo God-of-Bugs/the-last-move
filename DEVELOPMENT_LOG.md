@@ -1367,3 +1367,48 @@ Technical PASS alone does NOT mean experience approval. Subjective gameplay feel
     10. Inner VaultSecurityDoor operates 100% independently with [E] Open/Close.
     11. Hero circular vault door and facility boundaries preserved.
     12. Playable level `blackout_playable.tscn` verified with Player, Guard, and 5/5 Evidence items.
+
+
+### Phase 10 — Critical Gameplay Corrections & Character Animation Pass
+- **Date**: 2026-11-09
+- **Status**: COMPLETE
+- **Commit Target**: Uncommitted working tree (awaiting manual QA approval per instructions)
+- **Scope & Objectives**:
+  1. Fix Player Spawn Position: bind player starting position to `PlayerSpawn` marker, ensure floor contact without embedding or dropping, and provide unobstructed camera view.
+  2. Correct Actual Main Entrance: relocate the biometric sliding security door and scanner to the actual Main Entrance of the Vault Wing (`Portal_VaultWing` at $X = -15.2, Z = 8.0$), clean up misplaced side-wall alcove, and preserve inner sliding door at $X = -19.2$.
+  3. Fix Biometric Player Recognition: resolve `InvestigationManager` discovery lookup so the scanner properly denies unauthorized access and grants access upon discovering `dead_identity`.
+  4. Professional Player Character Animation: implement a joint-hierarchical character rig in `player.tscn` and a physically-grounded procedural locomotion animation controller in `player.gd` (idle breathing, natural arm rest, stride cadence without foot-sliding, alternating arm/leg swing, forward sprint lean, turn banking, head looking, and native `AnimationPlayer` integration).
+- **Technical Implementation Details**:
+  1. **Task 1 — Player Spawn Position**:
+     - *Root Cause*: Player was placed at $Y = 1.0$ while Main Hall floor top walking surface is at $Y = 0.04$ (capsule half-height $0.90\text{m}$), causing player to float $0.06\text{m}$ in the air and drop, simultaneously intersecting floor and foundation ground colliders. Furthermore, `scripts/player.gd` lacked spawn binding to `PlayerSpawn`.
+     - *Correction*: Bound `PlayerSpawn` marker at `Vector3(0, 0.94, 14.0)` in `scene/levels/blackout_playable.tscn`. Updated `scripts/player.gd` `_ready()` to bind `global_transform = spawn.global_transform` when present. Player capsule rests flush on the floor ($0.04 + 0.90 = 0.94$) with `is_on_floor() == true` on frame 1, with $3.6\text{m}$ of open clearance behind the third-person camera ($Z = 16.6$) and unobstructed view of the central atrium.
+  2. **Task 2 — Actual Main Entrance Correction**:
+     - *Root Cause*: Previous pass created an erroneous side door in the North wall of the Vault Vestibule ($X = -18.25, Z = 5.3$). The visual reference `media_1793375553795_265ddc5f.jpg` (`VAULT WING - V1: MAIN ENTRANCE / VAULT VESTIBULE`) represents the Main Entrance into the Vault Wing from the Main Hall.
+     - *Correction*:
+       - Reverted the North vestibule side alcove and restored solid wall `VestibuleWall_North` (`Vector3(-17.4, 3, 5.3)`) and `WainscotNorth` (`Vector3(-17.4, 0.75, 5.45)`).
+       - Relocated `BiometricSecurityDoor` to the actual Vault Wing Main Entrance (`Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing` at $X = -15.2, Z = 8.0$).
+       - Implemented heavy bi-parting sliding security leaves (`DoorLeaf_North` and `DoorLeaf_South` sliding along the Z axis by $2.35\text{m}$ each, clearing the $4.7\text{m}$ threshold).
+       - Installed glowing architectural luminaire above the portal (`LintelLightHousing` and `LintelLight`).
+       - Mounted `CardReader` at $(X = -15.02, Y = 1.4, Z = 5.3)$ on the North jamb facing the Main Hall, linked to `BiometricSecurityDoor`.
+       - Installed bilingual high-security signage: `HIGH SECURITY // AUTHORIZED PERSONNEL ONLY // केवल अधिकृत कर्मी // LEVEL 4 CLEARANCE REQUIRED`.
+       - Preserved inner sliding door (`VaultSecurityDoor` at $X = -19.2$) and circular hero vault door (`HeroVaultDoorAssembly` at $X = -37.2$) 100% intact.
+  3. **Task 3 — Biometric Player Recognition**:
+     - *Root Cause*: `biometric_reader.gd` used `Engine.has_singleton("InvestigationManager")`, which always evaluated to false because Godot 4 Autoloads are SceneTree nodes, not C++ engine singletons.
+     - *Correction*: Updated `evaluate_authorization()` to query `preload("res://scripts/investigation/investigation_manager.gd").instance.is_discovered(required_evidence_id)` with fallback to `get_tree().root.get_node_or_null("InvestigationManager")`.
+     - *Verification*: Denies access with `[ ACCESS DENIED ] [ LEVEL 4 REQUIRED ]`, red strobe, and locked door when player has not collected `dead_identity`. Grants access with `[ ACCESS GRANTED ]`, emerald green LED, dialogue update, and slides doors open when `dead_identity` is logged.
+  4. **Task 4 — Professional Player Character Animation**:
+     - *Rig Architecture*: Structured `scene/player/player.tscn` into joint pivot nodes (`Spine`, `Neck`, `ShoulderL`, `ShoulderR`, `HipL`, `HipR`) preserving identical resting geometry and materials. Added native `AnimationPlayer` with `idle`, `walk`, and `run` tracks.
+     - *Procedural Locomotion Controller (`scripts/player.gd`)*:
+       - **Idle**: Sinusoidal respiration cycle (~0.35 Hz) driving chest scale and vertical spine bob; natural resting arms with forward pitch ($+6^\circ$) and relaxed outward angle ($3.5^\circ$), eliminating stick poses; gentle weight shift sway and organic head scanning gaze.
+       - **Walk**: Cadence strictly integrated from movement speed and stride length ($f \approx v / L_{\text{stride}}$) eliminating foot-sliding; alternating hip swing ($\pm 24^\circ$); opposite arm swing with natural elbow flexion; vertical footfall bobbing at double frequency.
+       - **Run**: Forward body lean ($-10.3^\circ$); faster stride cadence and wider arm swing amplitude ($\pm 45^\circ$).
+       - **Transitions & Banking**: Exponentially smoothed weight blending between states without snapping; angular velocity turn banking leaning character smoothly into curves; gradual deceleration settling into standing stance.
+       - **Head Tracking**: Head leads movement direction during turns, stabilizing horizon.
+- **Automated Validation Results**:
+  - `scratch/test_complete_suite.gd`: **6 / 6 PASSED (100% SUCCESS RATE, 0 FAILURES)**:
+    1. Player Spawn Position & Grounding: $Y = 0.94$, $Z = 14.0$, `is_on_floor = true`, velocity zero, camera clear.
+    2. Player Character Rig & Locomotion Animation: Idle breathing, natural arm rest, stride cadence, opposite arm/leg swing, sprint lean, AnimationPlayer tracks.
+    3. Main Vault Entrance Biometric Door: Correctly located at `Portal_VaultWing` ($X = -15.2, Z = 8.0$), CardReader on jamb.
+    4. Biometric Scanner Progression: Denies without `dead_identity`, grants with `dead_identity`, slides doors open and re-locks.
+    5. Inner Doors & Environment: Inner sliding door ($X = -19.2$) and Hero vault door intact, vestibule North wall solid.
+    6. Clues & Guard Preservation: All 5 evidence items discoverable, Guard investigation-friendly patrol intact.

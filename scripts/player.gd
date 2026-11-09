@@ -11,15 +11,42 @@ extends CharacterBody3D
 @onready var interact_area: Area3D = $Model/InteractArea
 @onready var prompt_label: Label = $CanvasLayer/PromptLabel
 
+# Limb Rig Nodes for Procedural & Rigged Locomotion Animation
+@onready var spine: Node3D = get_node_or_null("Model/Mannequin/Spine") as Node3D
+@onready var chest: MeshInstance3D = get_node_or_null("Model/Mannequin/Spine/Chest") as MeshInstance3D
+@onready var neck: Node3D = get_node_or_null("Model/Mannequin/Spine/Neck") as Node3D
+@onready var shoulder_l: Node3D = get_node_or_null("Model/Mannequin/Spine/ShoulderL") as Node3D
+@onready var shoulder_r: Node3D = get_node_or_null("Model/Mannequin/Spine/ShoulderR") as Node3D
+@onready var hip_l: Node3D = get_node_or_null("Model/Mannequin/HipL") as Node3D
+@onready var hip_r: Node3D = get_node_or_null("Model/Mannequin/HipR") as Node3D
+@onready var anim_player: AnimationPlayer = get_node_or_null("Model/AnimationPlayer") as AnimationPlayer
+
 var current_interactable: Interactable = null
 var control_enabled: bool = true
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
+# Animation state variables
+var _locomotion_phase: float = 0.0
+var _move_weight: float = 0.0        # 0.0 = idle, 1.0 = moving
+var _sprint_weight: float = 0.0      # 0.0 = walk, 1.0 = sprint
+var _idle_time: float = 0.0
+var _prev_model_rotation_y: float = 0.0
+var _angular_velocity_y: float = 0.0
+var _base_spine_pos_y: float = 0.05
+
 
 func _ready() -> void:
 	add_to_group("player")
 	_setup_inputs()
+
+	# Bind starting transform to PlayerSpawn marker if present in scene
+	var parent_node := get_parent()
+	if parent_node:
+		var spawn := parent_node.get_node_or_null("PlayerSpawn") as Marker3D
+		if spawn:
+			global_transform = spawn.global_transform
+
 	spring.add_excluded_object(get_rid())
 	var cam := spring.get_node_or_null("Camera3D") as Camera3D
 	if cam:
@@ -30,6 +57,12 @@ func _ready() -> void:
 	prompt_label.text = ""
 	floor_snap_length = 0.3
 	floor_constant_speed = true
+
+	if spine:
+		_base_spine_pos_y = spine.position.y
+
+	if anim_player and anim_player.has_animation("idle"):
+		anim_player.play("idle")
 
 
 func _setup_inputs() -> void:
@@ -61,11 +94,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			pivot.rotation.x - event.relative.y * mouse_sens,
 			deg_to_rad(-60), deg_to_rad(40)
 		)
-		
+
 	if event.is_action_pressed("interact") and current_interactable:
 		if _has_line_of_sight(current_interactable):
 			current_interactable.interact(self)
-		
+
 	if event.is_action_pressed("ui_cancel"):  # Esc = mouse free/capture
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -119,9 +152,103 @@ func _physics_process(delta: float) -> void:
 						global_position.y = new_y
 
 	move_and_slide()
-	
-func _process(_delta: float) -> void:
+
+
+func _process(delta: float) -> void:
 	_update_interactable()
+	_update_character_animation(delta)
+
+
+## Comprehensive Locomotion & Character Animation System
+func _update_character_animation(delta: float) -> void:
+	if not spine or not hip_l or not hip_r or not shoulder_l or not shoulder_r:
+		return
+
+	var horiz_speed := Vector2(velocity.x, velocity.z).length()
+	var is_moving := is_on_floor() and horiz_speed > 0.15 and control_enabled
+	var target_move_weight := 1.0 if is_moving else 0.0
+	var target_sprint_weight := 1.0 if (is_moving and horiz_speed > (walk_speed + 0.5)) else 0.0
+
+	# Smooth transition blending (no snapping or popping)
+	_move_weight = lerpf(_move_weight, target_move_weight, 8.0 * delta)
+	_sprint_weight = lerpf(_sprint_weight, target_sprint_weight, 6.0 * delta)
+
+	# Angular velocity & Turn banking
+	var current_rot_y := model.rotation.y
+	var delta_rot := wrapf(current_rot_y - _prev_model_rotation_y, -PI, PI)
+	_angular_velocity_y = lerpf(_angular_velocity_y, delta_rot / maxf(delta, 0.001), 10.0 * delta)
+	_prev_model_rotation_y = current_rot_y
+	var turn_bank := clampf(-_angular_velocity_y * 0.04, -0.15, 0.15) * _move_weight
+
+	# Locomotion cadence & Phase accumulator
+	if is_moving:
+		var stride_length := lerpf(1.4, 2.0, _sprint_weight)
+		var cycle_speed := (horiz_speed / stride_length) * TAU
+		_locomotion_phase = wrapf(_locomotion_phase + cycle_speed * delta, 0.0, TAU)
+	else:
+		_locomotion_phase = lerp_angle(_locomotion_phase, 0.0, 5.0 * delta)
+
+	var sin_phase := sin(_locomotion_phase)
+	var cos_phase := cos(_locomotion_phase)
+
+	# 1. Lower Body: Leg Swings & Stride
+	var leg_swing_amp := lerpf(0.42, 0.75, _sprint_weight) * _move_weight
+	hip_l.rotation.x = sin_phase * leg_swing_amp
+	hip_r.rotation.x = -sin_phase * leg_swing_amp
+	hip_l.rotation.z = -0.02 * (1.0 - _move_weight)
+	hip_r.rotation.z = 0.02 * (1.0 - _move_weight)
+
+	# 2. Upper Body: Arm Swings & Natural Posture
+	# Right arm forward when left leg forward
+	var arm_swing_amp := lerpf(0.40, 0.78, _sprint_weight) * _move_weight
+	var resting_arm_x := lerpf(0.08, 0.22, _sprint_weight)
+	var resting_arm_z_l := -0.06
+	var resting_arm_z_r := 0.06
+
+	shoulder_l.rotation.x = -sin_phase * arm_swing_amp + resting_arm_x
+	shoulder_r.rotation.x = sin_phase * arm_swing_amp + resting_arm_x
+
+	# Natural elbow bend during forward swing
+	shoulder_l.rotation.y = sin_phase * 0.08 * _move_weight
+	shoulder_r.rotation.y = -sin_phase * 0.08 * _move_weight
+	shoulder_l.rotation.z = resting_arm_z_l + cos_phase * 0.04 * _move_weight
+	shoulder_r.rotation.z = resting_arm_z_r - cos_phase * 0.04 * _move_weight
+
+	# 3. Torso, Spine & Respiration
+	_idle_time += delta
+	var breath_cycle := sin(_idle_time * 2.2)
+
+	if chest:
+		chest.scale = Vector3(
+			1.0 + breath_cycle * 0.015 * (1.0 - _move_weight),
+			1.0 + breath_cycle * 0.025 * (1.0 - _move_weight),
+			1.0 + breath_cycle * 0.040 * (1.0 - _move_weight)
+		)
+
+	var forward_lean := lerpf(-0.04, -0.18, _sprint_weight) * _move_weight
+	var spine_yaw := sin_phase * 0.08 * _move_weight
+	var vertical_bounce := -absf(sin_phase) * lerpf(0.025, 0.05, _sprint_weight) * _move_weight
+	var idle_bob := breath_cycle * 0.006 * (1.0 - _move_weight)
+	spine.position.y = _base_spine_pos_y + vertical_bounce + idle_bob
+
+	var idle_sway := sin(_idle_time * 0.9) * 0.018 * (1.0 - _move_weight)
+	spine.rotation = Vector3(forward_lean, spine_yaw, turn_bank + idle_sway)
+
+	# 4. Head & Neck: Lead in Turns & Idle Environmental Gaze
+	if neck:
+		var head_turn_lead := clampf(-_angular_velocity_y * 0.06, -0.22, 0.22) * _move_weight
+		var idle_head_yaw := (sin(_idle_time * 0.45) * 0.10 + sin(_idle_time * 0.18) * 0.14) * (1.0 - _move_weight)
+		var idle_head_pitch := sin(_idle_time * 0.75) * 0.03 * (1.0 - _move_weight)
+
+		neck.rotation.y = head_turn_lead + idle_head_yaw
+		neck.rotation.x = idle_head_pitch
+		neck.rotation.z = -turn_bank * 0.5  # Stabilize horizon
+
+	# 5. AnimationPlayer Sync
+	if anim_player:
+		var target_anim := "run" if _sprint_weight > 0.5 else ("walk" if _move_weight > 0.1 else "idle")
+		if anim_player.current_animation != target_anim:
+			anim_player.play(target_anim)
 
 
 func _update_interactable() -> void:

@@ -55,6 +55,28 @@ size = Vector3(0.14, 0.1, 0.22)
 [sub_resource type="SphereShape3D" id="SphereShape3D_4encw"]
 radius = 1.2
 
+[sub_resource type="Animation" id="Animation_idle"]
+resource_name = "idle"
+length = 2.8
+loop_mode = 1
+
+[sub_resource type="Animation" id="Animation_walk"]
+resource_name = "walk"
+length = 0.75
+loop_mode = 1
+
+[sub_resource type="Animation" id="Animation_run"]
+resource_name = "run"
+length = 0.6
+loop_mode = 1
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_locomotion"]
+_data = {
+&"idle": SubResource("Animation_idle"),
+&"run": SubResource("Animation_run"),
+&"walk": SubResource("Animation_walk")
+}
+
 [node name="player" type="CharacterBody3D"]
 script = ExtResource("1_vlfc1")
 
@@ -66,49 +88,72 @@ shape = SubResource("CapsuleShape3D_4encw")
 
 [node name="Mannequin" type="Node3D" parent="Model"]
 
-[node name="Torso" type="MeshInstance3D" parent="Model/Mannequin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+[node name="Spine" type="Node3D" parent="Model/Mannequin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+
+[node name="Torso" type="MeshInstance3D" parent="Model/Mannequin/Spine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 mesh = SubResource("BoxMesh_torso")
 
-[node name="Chest" type="MeshInstance3D" parent="Model/Mannequin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+[node name="Chest" type="MeshInstance3D" parent="Model/Mannequin/Spine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, 0)
 mesh = SubResource("BoxMesh_chest")
+
+[node name="Neck" type="Node3D" parent="Model/Mannequin/Spine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
+
+[node name="Head" type="MeshInstance3D" parent="Model/Mannequin/Spine/Neck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+mesh = SubResource("BoxMesh_head")
+
+[node name="Hair" type="MeshInstance3D" parent="Model/Mannequin/Spine/Neck/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.01)
+mesh = SubResource("BoxMesh_hair")
+
+[node name="ShoulderL" type="Node3D" parent="Model/Mannequin/Spine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27, 0.38, 0)
+
+[node name="LeftArm" type="MeshInstance3D" parent="Model/Mannequin/Spine/ShoulderL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("BoxMesh_arm")
+
+[node name="ShoulderR" type="Node3D" parent="Model/Mannequin/Spine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 0.38, 0)
+
+[node name="RightArm" type="MeshInstance3D" parent="Model/Mannequin/Spine/ShoulderR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("BoxMesh_arm")
 
 [node name="Pelvis" type="MeshInstance3D" parent="Model/Mannequin"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0)
 mesh = SubResource("BoxMesh_pelvis")
 
-[node name="Head" type="MeshInstance3D" parent="Model/Mannequin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
-mesh = SubResource("BoxMesh_head")
+[node name="HipL" type="Node3D" parent="Model/Mannequin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, -0.13, 0)
 
-[node name="Hair" type="MeshInstance3D" parent="Model/Mannequin/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.01)
-mesh = SubResource("BoxMesh_hair")
-
-[node name="LeftArm" type="MeshInstance3D" parent="Model/Mannequin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27, 0.18, 0)
-mesh = SubResource("BoxMesh_arm")
-
-[node name="RightArm" type="MeshInstance3D" parent="Model/Mannequin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 0.18, 0)
-mesh = SubResource("BoxMesh_arm")
-
-[node name="LeftLeg" type="MeshInstance3D" parent="Model/Mannequin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, -0.52, 0)
+[node name="LeftLeg" type="MeshInstance3D" parent="Model/Mannequin/HipL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.39, 0)
 mesh = SubResource("BoxMesh_leg")
 
-[node name="LeftShoe" type="MeshInstance3D" parent="Model/Mannequin/LeftLeg"]
+[node name="LeftShoe" type="MeshInstance3D" parent="Model/Mannequin/HipL/LeftLeg"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, -0.04)
 mesh = SubResource("BoxMesh_shoe")
 
-[node name="RightLeg" type="MeshInstance3D" parent="Model/Mannequin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, -0.52, 0)
+[node name="HipR" type="Node3D" parent="Model/Mannequin"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, -0.13, 0)
+
+[node name="RightLeg" type="MeshInstance3D" parent="Model/Mannequin/HipR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.39, 0)
 mesh = SubResource("BoxMesh_leg")
 
-[node name="RightShoe" type="MeshInstance3D" parent="Model/Mannequin/RightLeg"]
+[node name="RightShoe" type="MeshInstance3D" parent="Model/Mannequin/HipR/RightLeg"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, -0.04)
 mesh = SubResource("BoxMesh_shoe")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Model"]
+libraries = {
+&"": SubResource("AnimationLibrary_locomotion")
+}
 
 [node name="InteractArea" type="Area3D" parent="Model"]
 
