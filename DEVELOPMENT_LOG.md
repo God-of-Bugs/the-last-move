@@ -1412,3 +1412,70 @@ Technical PASS alone does NOT mean experience approval. Subjective gameplay feel
     4. Biometric Scanner Progression: Denies without `dead_identity`, grants with `dead_identity`, slides doors open and re-locks.
     5. Inner Doors & Environment: Inner sliding door ($X = -19.2$) and Hero vault door intact, vestibule North wall solid.
     6. Clues & Guard Preservation: All 5 evidence items discoverable, Guard investigation-friendly patrol intact.
+
+---
+
+### Outer Main Gate & Functional Biometric Access Implementation
+
+- **Date**: 2026-11-19
+- **Status**: COMPLETE & VERIFIED — READY FOR DEVELOPER REVIEW (UNCOMMITTED)
+- **Git Baseline**: `3fd7c01081dd2cabec8fdd8ac8c7d7e406cef091` on branch `main`
+- **Objective**: Implement a fully functional Outer Main Gate with a physically believable biometric scanner beside it, allowing Aarav direct access to the Vault Wing upon successful biometric authorization.
+
+#### 1. Spatial & Node Identifications
+- **Outer Main Gate Location**: `Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing` at $(X = -15.2, Y = 0.0, Z = 8.0)$ in `scene/levels/blackout_environment.tscn`. Connects Main Hall to Vault Wing through a $5.0\text{m}$ physical opening in the West Wall.
+- **Biometric Scanner Location**: Mounted on North portal jamb $(X = -15.02, Y = 1.4, Z = 5.3)$ on a dedicated granite-and-bronze security pedestal (`TerminalPedestal`), illuminated by `TerminalSpotLight` ($Y = 1.85$).
+- **Inner Vault Security Door Separation**: `Architecture/VaultWing/VaultSecurityDoor` at $(X = -19.2, Y = 0.0, Z = 8.0)$ remains completely independent and operates via `vault_door.gd`. Hero vault door at $X = -37.2$ (`HeroVaultDoorAssembly`) is preserved intact.
+
+#### 2. Technical Architecture & System Enhancements
+1. **Industrial Security Gate Architecture (`BiometricSecurityDoor`)**:
+   - Upgraded flat door leaves to heavy industrial bi-parting sliding gates matching the Neo-Indian Noir identity:
+     - Reinforced ballistic steel leaf cores (`StandardMaterial3D_vault_door`: metallic 0.92, roughness 0.28).
+     - Heavy interlocking burnished bronze meeting stiles (`StileMeeting`: size `0.24 x 4.2 x 0.14m`) acting as the central locking astragal.
+     - Outer vertical stiles (`StileOuter`) and triple horizontal reinforcing girders (`TrimUpper`, `TrimMid`, `TrimLower`).
+     - Industrial security slats (`SecuritySlat_1`, `SecuritySlat_2`) providing distinct visual relief and heavy security construction.
+     - Motorized overhead drive casing (`MotorHousing`) and suspension track mounts (`RollerTrack`) on `TopTrack`.
+2. **Physically Believable Biometric Scanner (`BiometricReader` / `CardReader`)**:
+   - Architectural security console pedestal (`TerminalPedestal`, `TerminalPedestalCap`) in dark institution granite and bronze plinth.
+   - Angled optical fingerprint/dermal scanner prism (`ScannerPrism`) with duplicated runtime material override, ensuring dynamic emission color shifts function correctly.
+   - Animated laser sweep beam (`ScannerBeam`) sweeping centered across the optical prism ($Y \in [0.025, 0.095]$).
+   - Digital real-time 4-stage readout on high-contrast display (`StatusDisplay`):
+     - Stage 1 (20%): `ACQUIRING DERMAL PRINT... [ ■□□□□ ]`
+     - Stage 2 (55%): `SCANNING VASCULAR RIDGES... [ ■■■□□ ]`
+     - Stage 3 (85%): `MATCHING RESERVE CREDENTIALS... [ ■■■■□ ]`
+     - Stage 4 (100%): `EVALUATING LEVEL 4 CLEARANCE... [ ■■■■■ ]`
+   - Dedicated high-visibility terminal illumination (`TerminalSpotLight` at $Y = 1.85$) casting clear ambient light on the console.
+   - Generous interaction area (`BoxShape3D_biometric_interact`, size `2.2 x 2.4 x 2.2m`) centered in front of the console for seamless prompt detection without collision embedding.
+3. **Authorization & Access Control**:
+   - `evaluate_authorization()` checks `InvestigationManager` for canonical clue `dead_identity` (the stolen Level 4 credentials discovered in the Security Office Archive terminal at $X = -24.4, Z = -14.8$).
+   - **Unauthorized State**: Scanner displays `ACCESS DENIED / [ LEVEL 4 REQUIRED ] / [ NO MATCH FOUND ]`, status LED pulses alert strobe, gate remains locked, and prompt updates to `"Retry Biometric Scan"` then `"Scan Biometric Clearance"`.
+   - **Authorized State**: Scanner displays `BIOMETRIC VERIFIED / [ CLEARANCE LEVEL 4 ] / [ ACCESS GRANTED ]`, status LED turns emerald green, non-modal HUD notification updates, gate unlocks, and bi-parting leaves retract $2.35\text{m}$ each ($Z \le -3.4$ and $Z \ge 3.4$).
+4. **Collision & Safety Safeguards**:
+   - `_update_collision(false)` deferred when open: gate leaves retract completely into the wall jambs, collision layer set to 0, providing 100% clear passage ($4.7\text{m}$ opening).
+   - `_is_player_in_doorway()` safety sensor check: `DoorwaySensor` Area3D detects player presence and prevents gate from closing or crushing the player.
+   - Closed gate collision: `AnimatableBody3D` with `BoxShape3D_bio_door_leaf` on layer 1 completely blocks player penetration (physics test confirms player blocked at $X = -14.63 > -15.1$).
+
+#### 3. Strict Preservation Adherence
+- Inner `VaultSecurityDoor` at $X = -19.2$: 100% intact, independent, with [E] Open/Close prompts.
+- `HeroVaultDoorAssembly` at $X = -37.2$: 100% intact and untouched.
+- Investigation & Deduction Progression: all 5 evidence resources and 3 deductions preserved untouched.
+- Guard AI: patrol route, time-aware greeting ("Good evening."), and investigation-friendly mode untouched.
+- Control Room & Restricted Checkpoint: 100% intact.
+
+#### 4. Automated & Manual Validation Results
+- **Automated Test Suite (`scratch/test_outer_main_gate_comprehensive.gd`)**:
+  - **55 / 55 TESTS PASSED (100% SUCCESS RATE, 0 FAILURES)**:
+    - Group 1: Scene Hierarchy & Gate Placement (8/8 passed)
+    - Group 2: Industrial Security Gate Architecture (6/6 passed)
+    - Group 3: Scanner Hardware & Materials (6/6 passed)
+    - Group 4: Approach & Interaction Detection (2/2 passed)
+    - Group 5: Unauthorized Access Failure & Locked Gate (6/6 passed)
+    - Group 6: Closed Gate Blocks Passage (1/1 passed)
+    - Group 7: Retry Behavior & Credential Progression (7/7 passed)
+    - Group 8: Gate Sliding Animation & Collision Clearance (6/6 passed)
+    - Group 9: Unobstructed Player Passage (2/2 passed)
+    - Group 10: Anti-Crush Safety Sensor (2/2 passed)
+    - Group 11: Safe Closing & Re-Locking When Clear (5/5 passed)
+    - Group 12: Inner Vault Progression Preservation (4/4 passed)
+- **Windowed Runtime Smoke Test**:
+  - Ran `Godot_v4.7.2-stable_win64_console.exe --quit-after 180` with OpenGL API 3.3.0 Compatibility renderer; executed 180 frames cleanly with exit code 0 and zero errors.

@@ -217,6 +217,19 @@ roughness = 0.35
 material = SubResource("StandardMaterial3D_vault_door_trim")
 size = Vector3(0.48, 0.25, 5.4)
 
+[sub_resource type="BoxMesh" id="BoxMesh_bio_roller_track"]
+material = SubResource("StandardMaterial3D_institution_bronze")
+size = Vector3(0.3, 0.16, 5.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_card_reader"]
+albedo_color = Color(0.08, 0.09, 0.1, 1)
+metallic = 0.5
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_bio_motor_housing"]
+material = SubResource("StandardMaterial3D_card_reader")
+size = Vector3(0.38, 0.32, 0.8)
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vault_door"]
 albedo_color = Color(0.14, 0.16, 0.2, 1)
 metallic = 0.92
@@ -226,9 +239,17 @@ roughness = 0.28
 material = SubResource("StandardMaterial3D_vault_door")
 size = Vector3(0.18, 4.2, 2.4)
 
+[sub_resource type="BoxMesh" id="BoxMesh_bio_door_stile"]
+material = SubResource("StandardMaterial3D_institution_bronze")
+size = Vector3(0.24, 4.2, 0.14)
+
 [sub_resource type="BoxMesh" id="BoxMesh_bio_door_trim"]
 material = SubResource("StandardMaterial3D_institution_bronze")
 size = Vector3(0.22, 0.14, 2.38)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bio_door_slat"]
+material = SubResource("StandardMaterial3D_institution_bronze")
+size = Vector3(0.2, 0.08, 2.38)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bio_door_leaf"]
 size = Vector3(0.22, 4.2, 2.4)
@@ -239,10 +260,13 @@ size = Vector3(1.6, 4, 5)
 [sub_resource type="BoxShape3D" id="BoxShape3D_bio_door_interact"]
 size = Vector3(3.8, 2.6, 5)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_card_reader"]
-albedo_color = Color(0.08, 0.09, 0.1, 1)
-metallic = 0.5
-roughness = 0.4
+[sub_resource type="BoxMesh" id="BoxMesh_bio_terminal_pedestal"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(0.26, 1.3, 0.34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bio_terminal_pedestal_cap"]
+material = SubResource("StandardMaterial3D_institution_bronze")
+size = Vector3(0.28, 0.05, 0.36)
 
 [sub_resource type="BoxMesh" id="BoxMesh_card_reader"]
 material = SubResource("StandardMaterial3D_card_reader")
@@ -274,7 +298,7 @@ material = SubResource("StandardMaterial3D_scanner_beam")
 size = Vector3(0.1, 0.008, 0.025)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_biometric_interact"]
-size = Vector3(1.8, 2.2, 1.8)
+size = Vector3(2.2, 2.4, 2.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wall_plinth_south"]
 material = SubResource("StandardMaterial3D_institution_granite_dark")
@@ -1747,6 +1771,14 @@ script = ExtResource("4_biometric_security_door")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.35, 0)
 mesh = SubResource("BoxMesh_bio_door_track")
 
+[node name="RollerTrack" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/TopTrack" unique_id=1775035904]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, -0.1, 0)
+mesh = SubResource("BoxMesh_bio_roller_track")
+
+[node name="MotorHousing" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/TopTrack" unique_id=1775035905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.08, 0)
+mesh = SubResource("BoxMesh_bio_motor_housing")
+
 [node name="DoorLeaf_North" type="AnimatableBody3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor" unique_id=1955000967]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.18)
 
@@ -1754,13 +1786,33 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.18)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
 mesh = SubResource("BoxMesh_bio_door_leaf")
 
+[node name="StileMeeting" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/DoorLeaf_North" unique_id=233274220]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 2.1, 1.13)
+mesh = SubResource("BoxMesh_bio_door_stile")
+
+[node name="StileOuter" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/DoorLeaf_North" unique_id=233274221]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 2.1, -1.13)
+mesh = SubResource("BoxMesh_bio_door_stile")
+
 [node name="TrimUpper" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/DoorLeaf_North" unique_id=233274219]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+mesh = SubResource("BoxMesh_bio_door_trim")
+
+[node name="TrimMid" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/DoorLeaf_North" unique_id=233274222]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
 mesh = SubResource("BoxMesh_bio_door_trim")
 
 [node name="TrimLower" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/DoorLeaf_North" unique_id=365610249]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 mesh = SubResource("BoxMesh_bio_door_trim")
+
+[node name="SecuritySlat_1" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/DoorLeaf_North" unique_id=233274223]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+mesh = SubResource("BoxMesh_bio_door_slat")
+
+[node name="SecuritySlat_2" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/DoorLeaf_North" unique_id=233274224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+mesh = SubResource("BoxMesh_bio_door_slat")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/DoorLeaf_North" unique_id=1787243042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
@@ -1773,13 +1825,33 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.18)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
 mesh = SubResource("BoxMesh_bio_door_leaf")
 
+[node name="StileMeeting" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/DoorLeaf_South" unique_id=260915925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 2.1, -1.13)
+mesh = SubResource("BoxMesh_bio_door_stile")
+
+[node name="StileOuter" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/DoorLeaf_South" unique_id=260915926]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 2.1, 1.13)
+mesh = SubResource("BoxMesh_bio_door_stile")
+
 [node name="TrimUpper" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/DoorLeaf_South" unique_id=260915924]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+mesh = SubResource("BoxMesh_bio_door_trim")
+
+[node name="TrimMid" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/DoorLeaf_South" unique_id=260915927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
 mesh = SubResource("BoxMesh_bio_door_trim")
 
 [node name="TrimLower" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/DoorLeaf_South" unique_id=324819746]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 mesh = SubResource("BoxMesh_bio_door_trim")
+
+[node name="SecuritySlat_1" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/DoorLeaf_South" unique_id=260915928]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+mesh = SubResource("BoxMesh_bio_door_slat")
+
+[node name="SecuritySlat_2" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/DoorLeaf_South" unique_id=260915929]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+mesh = SubResource("BoxMesh_bio_door_slat")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/DoorLeaf_South" unique_id=286749004]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
@@ -1797,10 +1869,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("2_interactable")
-prompt_text = "Door Locked — Biometric Scan Required"
+prompt_text = "Gate Locked — Scan Biometrics at Terminal"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing/BiometricSecurityDoor/Interactable" unique_id=1210566014]
 shape = SubResource("BoxShape3D_bio_door_interact")
+
+[node name="TerminalPedestal" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing" unique_id=1204871055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.65, -2.7)
+mesh = SubResource("BoxMesh_bio_terminal_pedestal")
+
+[node name="TerminalPedestalCap" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing" unique_id=1204871056]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 1.28, -2.7)
+mesh = SubResource("BoxMesh_bio_terminal_pedestal_cap")
+
+[node name="TerminalSpotLight" type="OmniLight3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing" unique_id=1204871057]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.85, -2.7)
+light_color = Color(0.85, 0.92, 1, 1)
+light_energy = 0.85
+shadow_enabled = true
+omni_range = 2.0
 
 [node name="CardReader" type="Node3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_VaultWing" unique_id=1204871054]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.18, 1.4, -2.7)

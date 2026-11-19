@@ -57,11 +57,11 @@ func _update_interactable_prompt() -> void:
 	if interactable == null:
 		return
 	if is_open:
-		interactable.prompt_text = "Close Security Door"
+		interactable.prompt_text = "Close Security Gate"
 	elif is_locked:
-		interactable.prompt_text = "Door Locked — Biometric Scan Required"
+		interactable.prompt_text = "Gate Locked — Scan Biometrics at Terminal"
 	else:
-		interactable.prompt_text = "Open Security Door"
+		interactable.prompt_text = "Open Security Gate"
 
 
 func _on_interacted(_by: Node = null) -> void:
@@ -233,7 +233,7 @@ func _show_locked_feedback() -> void:
 		return
 	var dbox = root.find_child("DialogueBox", true, false)
 	if dbox and dbox.has_method("show_transient_line"):
-		dbox.show_transient_line("SECURITY INTERLOCK", "Door is locked. Please authenticate at the biometric reader terminal.", Color(0.95, 0.45, 0.2), 3.0)
+		dbox.show_transient_line("SECURITY INTERLOCK", "Outer Main Gate locked. Please scan Level 4 biometric clearance at the terminal beside the gate.", Color(0.95, 0.45, 0.2), 3.0)
 
 
 func _show_blocked_feedback() -> void:

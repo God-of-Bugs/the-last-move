@@ -53,8 +53,25 @@ var _reset_timer: SceneTreeTimer = null
 func _ready() -> void:
 	_resolve_target_door()
 	call_deferred("_resolve_target_door")
+	_setup_materials()
 	_setup_interaction()
 	_set_state(State.STANDBY)
+
+
+func _setup_materials() -> void:
+	if scanner_prism:
+		if scanner_prism.material_override == null:
+			var active_mat = scanner_prism.get_active_material(0)
+			if active_mat:
+				scanner_prism.material_override = active_mat.duplicate()
+			else:
+				var mat := StandardMaterial3D.new()
+				mat.albedo_color = Color(0.12, 0.24, 0.28, 1)
+				mat.roughness = 0.2
+				mat.metallic = 0.8
+				mat.emission_enabled = true
+				mat.emission = Color(0.1, 0.5, 0.7, 1)
+				scanner_prism.material_override = mat
 
 
 func get_target_door() -> Node3D:
@@ -106,13 +123,14 @@ func evaluate_authorization() -> bool:
 
 	# Check InvestigationManager for credential / identity clue
 	if not required_evidence_id.is_empty():
-		var im_script = preload("res://scripts/investigation/investigation_manager.gd")
-		if im_script and im_script.instance and im_script.instance.has_method("is_discovered"):
-			if im_script.instance.is_discovered(required_evidence_id):
-				return true
 		if is_inside_tree() and get_tree() and get_tree().root:
 			var im = get_tree().root.get_node_or_null("InvestigationManager")
 			if im and im.has_method("is_discovered") and im.is_discovered(required_evidence_id):
+				return true
+
+		var im_script = preload("res://scripts/investigation/investigation_manager.gd")
+		if im_script and im_script.instance and im_script.instance.has_method("is_discovered"):
+			if im_script.instance.is_discovered(required_evidence_id):
 				return true
 
 	return false
@@ -203,7 +221,8 @@ func _update_scanner_visuals(_progress: float, text: String) -> void:
 
 	if scanner_beam:
 		scanner_beam.visible = true
-		scanner_beam.position.y = lerpf(-0.04, 0.04, _progress)
+		var base_y := scanner_prism.position.y if scanner_prism else 0.06
+		scanner_beam.position.y = base_y + lerpf(-0.035, 0.035, _progress)
 
 
 func _on_scan_completed() -> void:
@@ -250,6 +269,9 @@ func _handle_access_granted() -> void:
 func _handle_access_denied() -> void:
 	_set_state(State.DENIED)
 	access_denied.emit("CLEARANCE_LEVEL_4_REQUIRED")
+
+	if interaction_area:
+		interaction_area.prompt_text = "Retry Biometric Scan"
 
 	if status_display:
 		status_display.text = denied_message
