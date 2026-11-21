@@ -1479,3 +1479,43 @@ Technical PASS alone does NOT mean experience approval. Subjective gameplay feel
     - Group 12: Inner Vault Progression Preservation (4/4 passed)
 - **Windowed Runtime Smoke Test**:
   - Ran `Godot_v4.7.2-stable_win64_console.exe --quit-after 180` with OpenGL API 3.3.0 Compatibility renderer; executed 180 frames cleanly with exit code 0 and zero errors.
+
+---
+
+### [2026-11-21] Exterior Player Spawn & Walkable South Entrance Implementation
+
+#### 1. Context & Objective
+- **Goal**: Move player spawn completely outside the National Reserve building footprint and exterior walls onto the exterior plaza ground, safely facing the building's main South Entrance.
+- **Walkway Accessibility**: Enable Aarav to walk directly from the exterior spawn through the main entrance into the Main Hall atrium and reach the Outer Main Gate biometric scanner without falling, sinking, or colliding with entrance barriers.
+- **Preservation**: Retain player scene/controls, Outer Main Gate and biometric scanner, `dead_identity` clearance requirement, and inner `VaultSecurityDoor` 3-deduction progression intact.
+
+#### 2. Technical Modifications
+1. **Player Spawn & Player Transform in `scene/levels/blackout_playable.tscn`**:
+   - `PlayerSpawn` Transform3D: `Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.90, 26.0)`.
+   - `Player` Transform3D: `Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.90, 26.0)`.
+   - Location: $X = 0.0, Y = 0.90, Z = 26.0$.
+     - Exterior grounding: Ground plane is at $Y = 0.0$; capsule half-height is $0.90\text{m}$, placing the player flush on the exterior walking surface (`is_on_floor() == true`).
+     - Footprint clearance: Sits $5.6\text{m}$ south of the building exterior wall ($Z = 20.4$) and $9.2\text{m}$ north of `Boundary_South` ($Z = 35.2$), with $45\text{m}$ open space east and west.
+     - Orientation: Basis `-basis.z = (0, 0, -1)` (facing North directly toward the Grand South Entrance portal at $Z = 20.2$).
+2. **South Entrance Doorways in `scene/levels/blackout_environment.tscn`**:
+   - Replaced full-width blocking collision shape `BoxShape3D_south_entrance_doors` (`6.2 x 5.0 x 0.6m`) with parted architectural elements and dedicated colliders:
+     - `DoorLeaf_West` MeshInstance3D slid to $X = -2.7, Y = -0.4, Z = 0.0$.
+     - `DoorLeaf_East` MeshInstance3D slid to $X = 2.7, Y = -0.4, Z = 0.0$.
+     - `CollisionShape_Transom` BoxShape3D: size `6.2 x 0.8 x 0.4m` at $Y = 2.1$ ($Y \in [4.2, 5.0]$), preventing clipping through the upper transom.
+     - `CollisionShape_West` BoxShape3D: size `1.8 x 4.2 x 0.4m` at $X = -2.2, Y = -0.4$ ($X \in [-3.1, -1.3]$), preventing clipping into west wall/leaf.
+     - `CollisionShape_East` BoxShape3D: size `1.8 x 4.2 x 0.4m` at $X = 2.2, Y = -0.4$ ($X \in [1.3, 3.1]$), preventing clipping into east wall/leaf.
+     - Clear Central Opening: $X \in [-1.3, 1.3]$ ($2.6\text{m}$ wide clear doorway, $4.2\text{m}$ vertical headroom).
+   - Seamless Ground-to-Atrium Step: Atrium floor slab transition ($Y = 0.0 \to 0.04$) handled smoothly by player's $0.25\text{m}$ step-up and floor snapping.
+
+#### 3. Validation Results
+- **Automated Verification (`test_exterior_spawn_and_passage.gd`)**:
+  - Spawn & Orientation: Player starts at $(0.0, 0.90, 26.0)$, $Z = 26.0 > 20.4$ (100% exterior), facing North $(0, 0, -1)$ (PASS).
+  - Grounding & Stability: `is_on_floor() == true`, no sinking or falling (PASS).
+  - Walkthrough: Player walks forward from $Z = 26.0$ through $Z = 20.2$ into Main Hall at $Z = 16.53$ without impedance (PASS).
+  - Navigation: Direct path from Main Hall to Outer Main Gate biometric reader at $(-14.13, 0.94, 5.35)$ (PASS).
+  - Facade Collision: West door leaf collider stops player at $Z = 20.85$, preventing clipping through facade (PASS).
+- **Automated Regression Suite (`test_gate_and_vault_regression.gd`)**:
+  - Biometric Reader and Security Gate intact at $(-15.02, 1.4, 5.3)$ and $(-15.2, 0.0, 8.0)$ (PASS).
+  - Inner `VaultSecurityDoor` intact at $(-19.2, 0.0, 8.0)$ (PASS).
+  - `dead_identity` clearance check: Access denied without clue; access granted with clue; gate unlocks and opens (PASS).
+- **Engine Parse**: Godot 4.7.2 parses all scenes cleanly with exit code 0.

@@ -69,8 +69,11 @@ size = Vector3(2.85, 4.2, 0.15)
 material = SubResource("StandardMaterial3D_entrance_doors")
 size = Vector3(5.9, 0.8, 0.15)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_south_entrance_doors"]
-size = Vector3(6.2, 5, 0.6)
+[sub_resource type="BoxShape3D" id="BoxShape3D_entrance_transom"]
+size = Vector3(6.2, 0.8, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_entrance_door_leaf"]
+size = Vector3(1.8, 4.2, 0.4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_north_wall_segment"]
 material = SubResource("StandardMaterial3D_mainhall_wall")
@@ -1399,19 +1402,28 @@ shape = SubResource("BoxShape3D_south_wall_segment")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 20.2)
 
 [node name="DoorLeaf_West" type="MeshInstance3D" parent="Architecture/MainHall/SouthWall/SouthEntranceDoors" unique_id=1178536533]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, -0.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, -0.4, 0)
 mesh = SubResource("BoxMesh_entrance_door_leaf")
 
 [node name="DoorLeaf_East" type="MeshInstance3D" parent="Architecture/MainHall/SouthWall/SouthEntranceDoors" unique_id=1178536534]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, -0.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, -0.4, 0)
 mesh = SubResource("BoxMesh_entrance_door_leaf")
 
 [node name="TransomPanel" type="MeshInstance3D" parent="Architecture/MainHall/SouthWall/SouthEntranceDoors" unique_id=1178536535]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
 mesh = SubResource("BoxMesh_entrance_transom")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/SouthWall/SouthEntranceDoors" unique_id=1790623097]
-shape = SubResource("BoxShape3D_south_entrance_doors")
+[node name="CollisionShape_Transom" type="CollisionShape3D" parent="Architecture/MainHall/SouthWall/SouthEntranceDoors" unique_id=1790623097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+shape = SubResource("BoxShape3D_entrance_transom")
+
+[node name="CollisionShape_West" type="CollisionShape3D" parent="Architecture/MainHall/SouthWall/SouthEntranceDoors" unique_id=1790623098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, -0.4, 0)
+shape = SubResource("BoxShape3D_entrance_door_leaf")
+
+[node name="CollisionShape_East" type="CollisionShape3D" parent="Architecture/MainHall/SouthWall/SouthEntranceDoors" unique_id=1790623099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, -0.4, 0)
+shape = SubResource("BoxShape3D_entrance_door_leaf")
 
 [node name="NorthWall" type="Node3D" parent="Architecture/MainHall" unique_id=24876907]
 
