@@ -54,6 +54,8 @@ enum GuardState {
 
 ## Investigation friendly guard mode: greets the player upon sighting without hostile chase or teleport.
 @export var is_investigation_friendly: bool = true
+## Optional custom security line for stationary checkpoints. If empty, uses get_time_based_greeting().
+@export var custom_greeting: String = ""
 ## In-game time string (e.g. "02:17", "14:30") or hour value. Defaults to "02:17" (canonical blackout lore).
 @export var in_game_time_str: String = "02:17"
 ## In-game time hour (0-23). The canon narrative takes place during the night (~02:17 AM).
@@ -83,8 +85,20 @@ var _speech_label: Label3D = null
 func _ready() -> void:
 	_setup_vision_raycast()
 	_setup_speech_label()
+	_setup_interaction()
 	_resolve_player()
 	_set_state(GuardState.PATROL)
+
+
+func _setup_interaction() -> void:
+	var interactable := get_node_or_null("InteractionArea") as Interactable
+	if interactable:
+		if not interactable.interacted.is_connected(_on_interacted):
+			interactable.interacted.connect(_on_interacted)
+
+
+func _on_interacted(_by: Node = null) -> void:
+	interact(_by)
 
 
 func _setup_vision_raycast() -> void:
@@ -421,12 +435,17 @@ func get_time_based_greeting(hour: int = -1, minute: int = -1) -> String:
 
 
 func _trigger_greeting() -> void:
-	var greeting := get_time_based_greeting()
+	var greeting := custom_greeting if not custom_greeting.is_empty() else get_time_based_greeting()
 	player_greeted.emit(greeting)
 	_show_greeting_speech(greeting)
 	var dbox := _find_dialogue_box()
 	if dbox and dbox.has_method("show_transient_line"):
-		dbox.show_transient_line("SECURITY OFFICER", "\"" + greeting + "\"", Color(0.95, 0.85, 0.4, 1.0), 3.5)
+		dbox.show_transient_line("SECURITY OFFICER", "\"" + greeting + "\"", Color(0.95, 0.85, 0.4, 1.0), 4.0)
+
+
+## Public interaction method called by Interactable area
+func interact(_by: Node = null) -> void:
+	_trigger_greeting()
 
 
 func _show_greeting_speech(greeting_text: String) -> void:

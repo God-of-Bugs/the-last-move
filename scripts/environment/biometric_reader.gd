@@ -31,6 +31,8 @@ enum State {
 @export var granted_message: String = "BIOMETRIC VERIFIED\n[ CLEARANCE LEVEL 4 ]\n[ ACCESS GRANTED ]"
 @export var denied_message: String = "ACCESS DENIED\n[ LEVEL 4 REQUIRED ]\n[ NO MATCH FOUND ]"
 @export var default_display_text: String = "NATIONAL RESERVE\n[ LEVEL 4 PORTAL ]\n[ PLACE HAND ON SCANNER ]"
+@export var hud_granted_message: String = ""
+@export var hud_denied_message: String = ""
 
 const COLOR_DENIED := Color(0.95, 0.15, 0.1, 1.0)
 const COLOR_AUTHORIZED := Color(0.2, 0.95, 0.45, 1.0)
@@ -109,7 +111,7 @@ func _on_target_door_closed() -> void:
 
 func _on_target_door_opened() -> void:
 	if interaction_area:
-		interaction_area.prompt_text = "Close Security Door"
+		interaction_area.prompt_text = "Close Security Door" if target_door else prompt_message
 
 
 func _on_interacted(_by: Node = null) -> void:
@@ -256,14 +258,15 @@ func _handle_access_granted() -> void:
 	if scanner_beam:
 		scanner_beam.visible = false
 
-	_show_transient_hud("SECURITY TERMINAL", "Biometric Signature Verified. Level 4 Clearance Granted.", COLOR_AUTHORIZED)
+	var granted_hud := hud_granted_message if not hud_granted_message.is_empty() else "Biometric Signature Verified. Level 4 Clearance Granted."
+	_show_transient_hud("SECURITY TERMINAL", granted_hud, COLOR_AUTHORIZED)
 
 	# Unlock and open target door
 	if target_door:
 		target_door.open_door()
 
 	if interaction_area:
-		interaction_area.prompt_text = "Close Security Door"
+		interaction_area.prompt_text = "Close Security Door" if target_door else prompt_message
 
 
 func _handle_access_denied() -> void:
@@ -299,7 +302,8 @@ func _handle_access_denied() -> void:
 			pulse.tween_property(status_light, "light_energy", 0.4, 0.1)
 			pulse.tween_property(status_light, "light_energy", 1.8, 0.15)
 
-	_show_transient_hud("SECURITY INTERLOCK", "Access Denied. Level 4 Biometric Clearance Required.", COLOR_DENIED)
+	var denied_hud := hud_denied_message if not hud_denied_message.is_empty() else "Access Denied. Level 4 Biometric Clearance Required."
+	_show_transient_hud("SECURITY INTERLOCK", denied_hud, COLOR_DENIED)
 
 	# Auto-reset to standby after delay
 	if is_inside_tree():

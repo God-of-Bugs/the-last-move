@@ -537,6 +537,12 @@ shape = SubResource("BoxShape3D_tension_beat")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 1, -6.9)
 patrol_waypoints = [Vector3(-16, 1, -6.9), Vector3(-2, 1, -6.9), Vector3(4, 1, -6.9), Vector3(-2, 1, -6.9)]
 
+[node name="ExteriorGuard" parent="." unique_id=1544475599 instance=ExtResource("30_guard")]
+transform = Transform3D(-0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.939693, 3.6, 0, 21.4)
+patrol_waypoints = []
+is_investigation_friendly = true
+custom_greeting = "Good evening, Detective. The building is in blackout lockdown. Please verify your biometrics at the terminal."
+
 [node name="GuardManager" type="Node3D" parent="." unique_id=180000001]
 script = ExtResource("32_guard_mgr")
 checkpoint_reset_position = Vector3(0, 1, -4.5)

@@ -1,8 +1,8 @@
 extends CharacterBody3D
 
-@export var walk_speed := 4.0
-@export var sprint_speed := 6.5
-@export var accel := 12.0
+@export var walk_speed := 2.6
+@export var sprint_speed := 5.4
+@export var accel := 10.0
 @export var mouse_sens := 0.002
 
 @onready var pivot: Node3D = $CameraPivot
@@ -169,20 +169,20 @@ func _update_character_animation(delta: float) -> void:
 	var target_move_weight := 1.0 if is_moving else 0.0
 	var target_sprint_weight := 1.0 if (is_moving and horiz_speed > (walk_speed + 0.5)) else 0.0
 
-	# Smooth transition blending (no snapping or popping)
-	_move_weight = lerpf(_move_weight, target_move_weight, 8.0 * delta)
-	_sprint_weight = lerpf(_sprint_weight, target_sprint_weight, 6.0 * delta)
+	# Smooth transition blending (responsive, no snapping)
+	_move_weight = lerpf(_move_weight, target_move_weight, 10.0 * delta)
+	_sprint_weight = lerpf(_sprint_weight, target_sprint_weight, 7.0 * delta)
 
 	# Angular velocity & Turn banking
 	var current_rot_y := model.rotation.y
 	var delta_rot := wrapf(current_rot_y - _prev_model_rotation_y, -PI, PI)
 	_angular_velocity_y = lerpf(_angular_velocity_y, delta_rot / maxf(delta, 0.001), 10.0 * delta)
 	_prev_model_rotation_y = current_rot_y
-	var turn_bank := clampf(-_angular_velocity_y * 0.04, -0.15, 0.15) * _move_weight
+	var turn_bank := clampf(-_angular_velocity_y * 0.03, -0.10, 0.10) * _move_weight
 
 	# Locomotion cadence & Phase accumulator
 	if is_moving:
-		var stride_length := lerpf(1.4, 2.0, _sprint_weight)
+		var stride_length := lerpf(1.85, 2.55, _sprint_weight)
 		var cycle_speed := (horiz_speed / stride_length) * TAU
 		_locomotion_phase = wrapf(_locomotion_phase + cycle_speed * delta, 0.0, TAU)
 	else:
@@ -191,54 +191,54 @@ func _update_character_animation(delta: float) -> void:
 	var sin_phase := sin(_locomotion_phase)
 	var cos_phase := cos(_locomotion_phase)
 
-	# 1. Lower Body: Leg Swings & Stride
-	var leg_swing_amp := lerpf(0.42, 0.75, _sprint_weight) * _move_weight
+	# 1. Lower Body: Leg Swings & Controlled Stride
+	var leg_swing_amp := lerpf(0.26, 0.44, _sprint_weight) * _move_weight
 	hip_l.rotation.x = sin_phase * leg_swing_amp
 	hip_r.rotation.x = -sin_phase * leg_swing_amp
-	hip_l.rotation.z = -0.02 * (1.0 - _move_weight)
-	hip_r.rotation.z = 0.02 * (1.0 - _move_weight)
+	hip_l.rotation.z = -0.015 * (1.0 - _move_weight)
+	hip_r.rotation.z = 0.015 * (1.0 - _move_weight)
 
 	# 2. Upper Body: Arm Swings & Natural Posture
 	# Right arm forward when left leg forward
-	var arm_swing_amp := lerpf(0.40, 0.78, _sprint_weight) * _move_weight
-	var resting_arm_x := lerpf(0.08, 0.22, _sprint_weight)
-	var resting_arm_z_l := -0.06
-	var resting_arm_z_r := 0.06
+	var arm_swing_amp := lerpf(0.18, 0.38, _sprint_weight) * _move_weight
+	var resting_arm_x := lerpf(0.05, 0.16, _sprint_weight)
+	var resting_arm_z_l := -0.04
+	var resting_arm_z_r := 0.04
 
 	shoulder_l.rotation.x = -sin_phase * arm_swing_amp + resting_arm_x
 	shoulder_r.rotation.x = sin_phase * arm_swing_amp + resting_arm_x
 
 	# Natural elbow bend during forward swing
-	shoulder_l.rotation.y = sin_phase * 0.08 * _move_weight
-	shoulder_r.rotation.y = -sin_phase * 0.08 * _move_weight
-	shoulder_l.rotation.z = resting_arm_z_l + cos_phase * 0.04 * _move_weight
-	shoulder_r.rotation.z = resting_arm_z_r - cos_phase * 0.04 * _move_weight
+	shoulder_l.rotation.y = sin_phase * 0.03 * _move_weight
+	shoulder_r.rotation.y = -sin_phase * 0.03 * _move_weight
+	shoulder_l.rotation.z = resting_arm_z_l + cos_phase * 0.02 * _move_weight
+	shoulder_r.rotation.z = resting_arm_z_r - cos_phase * 0.02 * _move_weight
 
 	# 3. Torso, Spine & Respiration
 	_idle_time += delta
-	var breath_cycle := sin(_idle_time * 2.2)
+	var breath_cycle := sin(_idle_time * 1.5)
 
 	if chest:
 		chest.scale = Vector3(
-			1.0 + breath_cycle * 0.015 * (1.0 - _move_weight),
-			1.0 + breath_cycle * 0.025 * (1.0 - _move_weight),
-			1.0 + breath_cycle * 0.040 * (1.0 - _move_weight)
+			1.0 + breath_cycle * 0.008 * (1.0 - _move_weight),
+			1.0 + breath_cycle * 0.012 * (1.0 - _move_weight),
+			1.0 + breath_cycle * 0.020 * (1.0 - _move_weight)
 		)
 
-	var forward_lean := lerpf(-0.04, -0.18, _sprint_weight) * _move_weight
-	var spine_yaw := sin_phase * 0.08 * _move_weight
-	var vertical_bounce := -absf(sin_phase) * lerpf(0.025, 0.05, _sprint_weight) * _move_weight
-	var idle_bob := breath_cycle * 0.006 * (1.0 - _move_weight)
+	var forward_lean := lerpf(-0.02, -0.11, _sprint_weight) * _move_weight
+	var spine_yaw := sin_phase * 0.025 * _move_weight
+	var vertical_bounce := -absf(sin_phase) * lerpf(0.014, 0.032, _sprint_weight) * _move_weight
+	var idle_bob := breath_cycle * 0.003 * (1.0 - _move_weight)
 	spine.position.y = _base_spine_pos_y + vertical_bounce + idle_bob
 
-	var idle_sway := sin(_idle_time * 0.9) * 0.018 * (1.0 - _move_weight)
+	var idle_sway := sin(_idle_time * 0.7) * 0.005 * (1.0 - _move_weight)
 	spine.rotation = Vector3(forward_lean, spine_yaw, turn_bank + idle_sway)
 
 	# 4. Head & Neck: Lead in Turns & Idle Environmental Gaze
 	if neck:
-		var head_turn_lead := clampf(-_angular_velocity_y * 0.06, -0.22, 0.22) * _move_weight
-		var idle_head_yaw := (sin(_idle_time * 0.45) * 0.10 + sin(_idle_time * 0.18) * 0.14) * (1.0 - _move_weight)
-		var idle_head_pitch := sin(_idle_time * 0.75) * 0.03 * (1.0 - _move_weight)
+		var head_turn_lead := clampf(-_angular_velocity_y * 0.04, -0.15, 0.15) * _move_weight
+		var idle_head_yaw := sin(_idle_time * 0.35) * 0.035 * (1.0 - _move_weight)
+		var idle_head_pitch := sin(_idle_time * 0.6) * 0.012 * (1.0 - _move_weight)
 
 		neck.rotation.y = head_turn_lead + idle_head_yaw
 		neck.rotation.x = idle_head_pitch

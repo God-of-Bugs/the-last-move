@@ -12,6 +12,8 @@ signal door_state_changed(is_open: bool)
 @export var close_duration: float = 1.8
 @export var slide_distance: float = 2.35  # Retraction distance for each leaf
 @export var is_locked: bool = true
+@export var locked_message: String = ""
+@export var locked_speaker: String = "SECURITY INTERLOCK"
 
 @onready var leaf_north: AnimatableBody3D = get_node_or_null("DoorLeaf_North") as AnimatableBody3D
 @onready var leaf_south: AnimatableBody3D = get_node_or_null("DoorLeaf_South") as AnimatableBody3D
@@ -49,6 +51,10 @@ func _ready() -> void:
 		_update_interactable_prompt()
 		if not interactable.interacted.is_connected(_on_interacted):
 			interactable.interacted.connect(_on_interacted)
+
+	if doorway_sensor:
+		if not doorway_sensor.body_entered.is_connected(_on_doorway_sensor_body_entered):
+			doorway_sensor.body_entered.connect(_on_doorway_sensor_body_entered)
 
 	_update_collision(true)
 
@@ -213,6 +219,29 @@ func _update_collision(solid: bool) -> void:
 			leaf.collision_mask = 1 if solid else 0
 
 
+func reverse_to_open() -> void:
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	is_animating = false
+	is_open = false
+	open_door()
+
+
+func _on_doorway_sensor_body_entered(body: Node3D) -> void:
+	if not is_open and is_animating:
+		var is_p := false
+		if body is CharacterBody3D and (body.is_in_group("player") or body.name == "Player"):
+			is_p = true
+		else:
+			for child in body.get_children():
+				if child is CharacterBody3D and (child.is_in_group("player") or child.name == "Player"):
+					is_p = true
+					break
+		if is_p:
+			reverse_to_open()
+			_show_blocked_feedback()
+
+
 func _is_player_in_doorway() -> bool:
 	if doorway_sensor == null:
 		return false
@@ -233,7 +262,8 @@ func _show_locked_feedback() -> void:
 		return
 	var dbox = root.find_child("DialogueBox", true, false)
 	if dbox and dbox.has_method("show_transient_line"):
-		dbox.show_transient_line("SECURITY INTERLOCK", "Outer Main Gate locked. Please scan Level 4 biometric clearance at the terminal beside the gate.", Color(0.95, 0.45, 0.2), 3.0)
+		var msg := locked_message if not locked_message.is_empty() else "Outer Main Gate locked. Please scan Level 4 biometric clearance at the terminal beside the gate."
+		dbox.show_transient_line(locked_speaker, msg, Color(0.95, 0.45, 0.2), 3.0)
 
 
 func _show_blocked_feedback() -> void:

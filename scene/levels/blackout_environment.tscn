@@ -73,7 +73,13 @@ size = Vector3(5.9, 0.8, 0.15)
 size = Vector3(6.2, 0.8, 0.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_entrance_door_leaf"]
-size = Vector3(1.8, 4.2, 0.4)
+size = Vector3(2.85, 4.2, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_entrance_doorway_sensor"]
+size = Vector3(5.4, 4, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_entrance_door_interact"]
+size = Vector3(4.8, 2.6, 2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_north_wall_segment"]
 material = SubResource("StandardMaterial3D_mainhall_wall")
@@ -177,6 +183,54 @@ size = Vector3(7, 0.8, 0.65)
 material = SubResource("StandardMaterial3D_institution_bronze")
 size = Vector3(6.2, 0.1, 0.68)
 
+[sub_resource type="BoxMesh" id="BoxMesh_bio_terminal_pedestal"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(0.26, 1.3, 0.34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bio_terminal_pedestal_cap"]
+material = SubResource("StandardMaterial3D_institution_bronze")
+size = Vector3(0.28, 0.05, 0.36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_checkpoint_pedestal_col"]
+size = Vector3(0.3, 1.3, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_card_reader"]
+albedo_color = Color(0.08, 0.09, 0.1, 1)
+metallic = 0.5
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_card_reader"]
+material = SubResource("StandardMaterial3D_card_reader")
+size = Vector3(0.08, 0.28, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_card_reader_faceplate"]
+material = SubResource("StandardMaterial3D_institution_bronze")
+size = Vector3(0.16, 0.4, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_reader_scanner"]
+albedo_color = Color(0.12, 0.24, 0.28, 1)
+metallic = 0.8
+roughness = 0.2
+emission_enabled = true
+emission = Color(0.1, 0.5, 0.7, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_card_reader_prism"]
+material = SubResource("StandardMaterial3D_reader_scanner")
+size = Vector3(0.11, 0.1, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_scanner_beam"]
+albedo_color = Color(0.3, 0.9, 1, 1)
+emission_enabled = true
+emission = Color(0.2, 0.9, 1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_card_reader_beam"]
+material = SubResource("StandardMaterial3D_scanner_beam")
+size = Vector3(0.1, 0.008, 0.025)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_biometric_interact"]
+size = Vector3(2.2, 2.4, 2.2)
+
 [sub_resource type="BoxMesh" id="BoxMesh_portal_jamb_corridor"]
 material = SubResource("StandardMaterial3D_institution_granite_dark")
 size = Vector3(0.4, 5.4, 0.6)
@@ -224,11 +278,6 @@ size = Vector3(0.48, 0.25, 5.4)
 material = SubResource("StandardMaterial3D_institution_bronze")
 size = Vector3(0.3, 0.16, 5.2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_card_reader"]
-albedo_color = Color(0.08, 0.09, 0.1, 1)
-metallic = 0.5
-roughness = 0.4
-
 [sub_resource type="BoxMesh" id="BoxMesh_bio_motor_housing"]
 material = SubResource("StandardMaterial3D_card_reader")
 size = Vector3(0.38, 0.32, 0.8)
@@ -262,46 +311,6 @@ size = Vector3(1.6, 4, 5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bio_door_interact"]
 size = Vector3(3.8, 2.6, 5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bio_terminal_pedestal"]
-material = SubResource("StandardMaterial3D_institution_granite_dark")
-size = Vector3(0.26, 1.3, 0.34)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bio_terminal_pedestal_cap"]
-material = SubResource("StandardMaterial3D_institution_bronze")
-size = Vector3(0.28, 0.05, 0.36)
-
-[sub_resource type="BoxMesh" id="BoxMesh_card_reader"]
-material = SubResource("StandardMaterial3D_card_reader")
-size = Vector3(0.08, 0.28, 0.18)
-
-[sub_resource type="BoxMesh" id="BoxMesh_card_reader_faceplate"]
-material = SubResource("StandardMaterial3D_institution_bronze")
-size = Vector3(0.16, 0.4, 0.02)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_reader_scanner"]
-albedo_color = Color(0.12, 0.24, 0.28, 1)
-metallic = 0.8
-roughness = 0.2
-emission_enabled = true
-emission = Color(0.1, 0.5, 0.7, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_card_reader_prism"]
-material = SubResource("StandardMaterial3D_reader_scanner")
-size = Vector3(0.11, 0.1, 0.02)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_scanner_beam"]
-albedo_color = Color(0.3, 0.9, 1, 1)
-emission_enabled = true
-emission = Color(0.2, 0.9, 1, 1)
-emission_energy_multiplier = 3.0
-
-[sub_resource type="BoxMesh" id="BoxMesh_card_reader_beam"]
-material = SubResource("StandardMaterial3D_scanner_beam")
-size = Vector3(0.1, 0.008, 0.025)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_biometric_interact"]
-size = Vector3(2.2, 2.4, 2.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wall_plinth_south"]
 material = SubResource("StandardMaterial3D_institution_granite_dark")
@@ -1398,33 +1407,6 @@ mesh = SubResource("BoxMesh_south_wall_segment")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/SouthWall/SouthWall_East" unique_id=1790623096]
 shape = SubResource("BoxShape3D_south_wall_segment")
 
-[node name="SouthEntranceDoors" type="StaticBody3D" parent="Architecture/MainHall/SouthWall" unique_id=113135759]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 20.2)
-
-[node name="DoorLeaf_West" type="MeshInstance3D" parent="Architecture/MainHall/SouthWall/SouthEntranceDoors" unique_id=1178536533]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, -0.4, 0)
-mesh = SubResource("BoxMesh_entrance_door_leaf")
-
-[node name="DoorLeaf_East" type="MeshInstance3D" parent="Architecture/MainHall/SouthWall/SouthEntranceDoors" unique_id=1178536534]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, -0.4, 0)
-mesh = SubResource("BoxMesh_entrance_door_leaf")
-
-[node name="TransomPanel" type="MeshInstance3D" parent="Architecture/MainHall/SouthWall/SouthEntranceDoors" unique_id=1178536535]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
-mesh = SubResource("BoxMesh_entrance_transom")
-
-[node name="CollisionShape_Transom" type="CollisionShape3D" parent="Architecture/MainHall/SouthWall/SouthEntranceDoors" unique_id=1790623097]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
-shape = SubResource("BoxShape3D_entrance_transom")
-
-[node name="CollisionShape_West" type="CollisionShape3D" parent="Architecture/MainHall/SouthWall/SouthEntranceDoors" unique_id=1790623098]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, -0.4, 0)
-shape = SubResource("BoxShape3D_entrance_door_leaf")
-
-[node name="CollisionShape_East" type="CollisionShape3D" parent="Architecture/MainHall/SouthWall/SouthEntranceDoors" unique_id=1790623099]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, -0.4, 0)
-shape = SubResource("BoxShape3D_entrance_door_leaf")
-
 [node name="NorthWall" type="Node3D" parent="Architecture/MainHall" unique_id=24876907]
 
 [node name="NorthWall_West" type="StaticBody3D" parent="Architecture/MainHall/NorthWall" unique_id=1205023148]
@@ -1710,6 +1692,155 @@ outline_modulate = Color(0.1, 0.08, 0.05, 1)
 text = "NATIONAL RESERVE OF INDIA // CENTRAL ATRIUM"
 font_size = 20
 outline_size = 4
+
+[node name="SouthEntranceSecurityDoor" type="Node3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance" unique_id=934478120]
+script = ExtResource("4_biometric_security_door")
+open_duration = 2.0
+close_duration = 2.0
+slide_distance = 2.65
+is_locked = true
+locked_message = "Grand South Entrance locked. Please scan your credentials at the security checkpoint terminal."
+locked_speaker = "SECURITY CHECKPOINT"
+
+[node name="DoorLeaf_West" type="AnimatableBody3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/SouthEntranceSecurityDoor" unique_id=934478121]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.425, 0, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/SouthEntranceSecurityDoor/DoorLeaf_West" unique_id=934478122]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+mesh = SubResource("BoxMesh_entrance_door_leaf")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/SouthEntranceSecurityDoor/DoorLeaf_West" unique_id=934478123]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+shape = SubResource("BoxShape3D_entrance_door_leaf")
+
+[node name="DoorLeaf_East" type="AnimatableBody3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/SouthEntranceSecurityDoor" unique_id=934478124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.425, 0, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/SouthEntranceSecurityDoor/DoorLeaf_East" unique_id=934478125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+mesh = SubResource("BoxMesh_entrance_door_leaf")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/SouthEntranceSecurityDoor/DoorLeaf_East" unique_id=934478126]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+shape = SubResource("BoxShape3D_entrance_door_leaf")
+
+[node name="TransomPanel" type="StaticBody3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/SouthEntranceSecurityDoor" unique_id=934478127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/SouthEntranceSecurityDoor/TransomPanel" unique_id=934478128]
+mesh = SubResource("BoxMesh_entrance_transom")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/SouthEntranceSecurityDoor/TransomPanel" unique_id=934478129]
+shape = SubResource("BoxShape3D_entrance_transom")
+
+[node name="DoorwaySensor" type="Area3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/SouthEntranceSecurityDoor" unique_id=934478130]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+collision_layer = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/SouthEntranceSecurityDoor/DoorwaySensor" unique_id=934478131]
+shape = SubResource("BoxShape3D_entrance_doorway_sensor")
+
+[node name="Interactable" type="Area3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/SouthEntranceSecurityDoor" unique_id=934478132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("2_interactable")
+prompt_text = "Gate Locked — Scan Biometrics at Terminal"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/SouthEntranceSecurityDoor/Interactable" unique_id=934478133]
+shape = SubResource("BoxShape3D_entrance_door_interact")
+
+[node name="ExteriorSecurityPost" type="Node3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance" unique_id=934478100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 1)
+
+[node name="CheckpointPedestal" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/ExteriorSecurityPost" unique_id=934478101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+mesh = SubResource("BoxMesh_bio_terminal_pedestal")
+
+[node name="CheckpointPedestalCap" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/ExteriorSecurityPost" unique_id=934478102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.28, 0)
+mesh = SubResource("BoxMesh_bio_terminal_pedestal_cap")
+
+[node name="PedestalBody" type="StaticBody3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/ExteriorSecurityPost" unique_id=934478103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/ExteriorSecurityPost/PedestalBody" unique_id=934478104]
+shape = SubResource("BoxShape3D_checkpoint_pedestal_col")
+
+[node name="ExteriorBiometricReader" type="Node3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/ExteriorSecurityPost" unique_id=934478105]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+script = ExtResource("3_biometric_reader")
+target_door_path = NodePath("../../SouthEntranceSecurityDoor")
+override_clearance = true
+prompt_message = "Scan Biometric Credentials"
+granted_message = "BIOMETRIC VERIFIED
+[ DETECTIVE AARAV // CENTRAL BUREAU ]
+[ ENTRY CLEARANCE CONFIRMED ]"
+denied_message = "ACCESS RESTRICTED
+[ BLACKOUT LOCKDOWN IN EFFECT ]
+[ SECURITY AUTHORIZATION REQUIRED ]"
+default_display_text = "NATIONAL RESERVE // MAIN CHECKPOINT
+[ DETECTIVE & PERSONNEL ENTRY ]
+[ PLACE HAND ON SCANNER ]"
+hud_granted_message = "Biometric Signature Verified. Detective Aarav Entry Clearance Granted."
+hud_denied_message = "Access Restricted. Blackout Lockdown in Effect. Security Authorization Required."
+
+[node name="Chassis" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/ExteriorSecurityPost/ExteriorBiometricReader" unique_id=934478106]
+mesh = SubResource("BoxMesh_card_reader")
+
+[node name="Faceplate" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/ExteriorSecurityPost/ExteriorBiometricReader" unique_id=934478107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+mesh = SubResource("BoxMesh_card_reader_faceplate")
+
+[node name="ScannerPrism" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/ExteriorSecurityPost/ExteriorBiometricReader" unique_id=934478108]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.035)
+mesh = SubResource("BoxMesh_card_reader_prism")
+
+[node name="ScannerBeam" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/ExteriorSecurityPost/ExteriorBiometricReader" unique_id=934478109]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.045)
+mesh = SubResource("BoxMesh_card_reader_beam")
+
+[node name="StatusLED" type="OmniLight3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/ExteriorSecurityPost/ExteriorBiometricReader" unique_id=934478110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.04)
+light_color = Color(0.15, 0.7, 0.95, 1)
+light_energy = 0.9
+omni_range = 1.2
+
+[node name="StatusDisplay" type="Label3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/ExteriorSecurityPost/ExteriorBiometricReader" unique_id=934478111]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0.035)
+modulate = Color(0.15, 0.7, 0.95, 1)
+outline_modulate = Color(0.08, 0.06, 0.02, 1)
+text = "NATIONAL RESERVE // MAIN CHECKPOINT
+[ DETECTIVE & PERSONNEL ENTRY ]
+[ PLACE HAND ON SCANNER ]"
+font_size = 9
+outline_size = 3
+
+[node name="InteractionArea" type="Area3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/ExteriorSecurityPost/ExteriorBiometricReader" unique_id=934478112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.8)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("2_interactable")
+prompt_text = "Scan Biometric Clearance"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/ExteriorSecurityPost/ExteriorBiometricReader/InteractionArea" unique_id=934478113]
+shape = SubResource("BoxShape3D_biometric_interact")
+
+[node name="CheckpointSign" type="Label3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/ExteriorSecurityPost" unique_id=934478114]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0.02)
+modulate = Color(0.9, 0.85, 0.75, 1)
+outline_modulate = Color(0.1, 0.08, 0.05, 1)
+text = "ENTRY CONTROL // बायोमेट्रिक सत्यापन
+AUTHORIZED PERSONNEL ONLY"
+font_size = 14
+outline_size = 3
+
+[node name="ExteriorCheckpointLight" type="SpotLight3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance" unique_id=934478115]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 2.8, 3.8, 1)
+light_color = Color(0.96, 0.92, 0.84, 1)
+light_energy = 2.2
+shadow_enabled = true
+spot_range = 7.0
 
 [node name="Portal_CorridorB" type="Node3D" parent="Architecture/MainHall/VisualDressing/Portals" unique_id=653434308]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.2)
