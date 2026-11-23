@@ -1554,3 +1554,40 @@ Technical PASS alone does NOT mean experience approval. Subjective gameplay feel
 - **Gate & Security Verification (`scratch/test_grand_south_entrance.gd`)**: 12/12 PASSED (Gate closed alignment, raycast collision blocking, exterior scanner approach, authorized opening to $X = \pm 4.65$, unimpeded open raycast traversal, unauthorized access denied, anti-crush safety reversal, exterior guard dialogue, interior `dead_identity` gate intact, inner vault door intact, hero vault assembly intact).
 - **Visual & Interaction Regression (`scratch/test_visual_and_interaction_regression.gd`)**: 5/5 PASSED (Entrance bronze materials, corridor monitor clearance $> 3.0\text{m}$, status label scale, interaction cooldown, console cleanliness).
 - **HUD & Interaction Verification (`scratch/test_interaction_feedback.gd`)**: 4/4 PASSED (Generic prop feedback routes to DialogueBox, evidence interaction avoids generic feedback, modal close input debounce, zero raw print spam).
+
+---
+
+### [2026-11-23] Final Signage Height Correction & Structural Gate Pocket Implementation
+
+#### 1. Context & Objective
+- **Signage Elevation Correction**: Lower main entrance signage (`Sign_Exterior`, `Sign_Interior`) from $Y = 5.20\text{m}$ to a mathematically calculated architectural elevation on the sandstone lintel ($Y = 5.05\text{m}$) that avoids steep player camera pitch angles while preserving bilingual typography and proportions above the bronze trim ($Y = 4.80\text{m}$).
+- **Gate Pocket Engineering**: Eliminate physical mesh intersection between sliding door leaves and solid jambs/walls by implementing an authentic architectural pocket assembly. Replace monolithic jamb blocks and solid wall edges with dual exterior/interior casings and a continuous $0.20\text{m}$ hollow pocket cavity spanning $X \in [-6.30, -3.00]$ (West) and $X \in [3.00, 6.30]$ (East).
+
+#### 2. Technical Modifications
+1. **Signage Elevation & Typography (`scene/levels/blackout_environment.tscn`)**:
+   - `Sign_Exterior`: Lowered mount height from $Y = 5.20\text{m}$ to $Y = 5.05\text{m}$ ($Z = 0.36\text{m}$). Font size tuned to $32$ with outline $5$. Text block vertical span: $[4.825\text{m}, 5.275\text{m}]$, providing a comfortable $2.5\text{cm}$ reveal above the bronze trim at $Y = 4.80\text{m}$ and keeping the sign within the lower optical field of the lintel ($Y \in [4.80, 5.60]$).
+   - Camera Screen Projection: At spawn ($Z = 26.0\text{m}$), screen position is $(533.9, 249.2)$ with angle $31.1^\circ$ (down from $32.2^\circ$). Remains within camera frustum and comfortably on-screen on walking approach ($Z = 24.5\text{m} \implies Y = 174.3$, $Z = 23.0\text{m} \implies Y = 54.7$).
+   - `Sign_Interior`: Lowered mount height from $Y = 5.20\text{m}$ to $Y = 5.05\text{m}$ ($Z = -0.36\text{m}$), font size $30$ with outline $4$, maintaining symmetric elevation with `Sign_Exterior`.
+
+2. **Pocket Jamb Architecture (`scene/levels/blackout_environment.tscn`)**:
+   - Replaced monolithic `BoxMesh_portal_jamb_south` (`0.5 x 5.4 x 0.6m`) with modular pocket casings:
+     - `Casing_Exterior`: Dark granite mesh (`0.5 x 5.4 x 0.2m`) at $Z = +0.20\text{m}$ ($Z \in [0.10, 0.30]$).
+     - `Casing_Interior`: Dark granite mesh (`0.5 x 5.4 x 0.2m`) at $Z = -0.20\text{m}$ ($Z \in [-0.30, -0.10]$).
+     - `Jamb_Header`: Dark granite mesh (`0.5 x 1.2 x 0.2m`) at $Y = 4.80\text{m}, Z = 0.00\text{m}$ ($Y \in [4.20, 5.40], Z \in [-0.10, 0.10]$).
+   - Pocket Channel: Forms a physical $0.20\text{m}$ ($20\text{cm}$) wide channel in $Z \in [-0.10, +0.10]$ extending from $Y = 0.00$ to $Y = 4.20\text{m}$, providing $2.5\text{cm}$ clearance on each side of the $0.15\text{m}$ door leaf.
+
+3. **South Wall Cavity Pocket System (`scene/levels/blackout_environment.tscn`)**:
+   - Partitioned `SouthWall_West` and `SouthWall_East` into solid structural segments and pocket cavity sections:
+     - Solid Wall: `9.1 x 6.0 x 0.4m` covering $X \in [-15.40, -6.30]$ (West) and $[6.30, 15.40]$ (East).
+     - Pocket Exterior Face: `2.8 x 6.0 x 0.1m` at $Z = +0.15\text{m}$ ($Z \in [0.10, 0.20]$).
+     - Pocket Interior Face: `2.8 x 6.0 x 0.1m` at $Z = -0.15\text{m}$ ($Z \in [-0.20, -0.10]$).
+     - Pocket Header: `2.8 x 1.8 x 0.2m` at $Y = 5.10\text{m}, Z = 0.00\text{m}$ ($Y \in [4.20, 6.00]$).
+   - Continuous Pocket Cavity: Spans $X \in [-6.30, -3.00]$ (West) and $[3.00, 6.30]$ (East), providing full clearance for the leaves during travel ($3.10\text{m}$ slide) and at complete retraction ($X = \pm 4.65\text{m}$, spanning to $\pm 6.20\text{m}$).
+
+#### 3. Verification Results
+- **Automated Pocket & Signage Verification (`scratch/test_pocket_and_signage_correction.gd`)**: 7/7 PASSED (Sign_Exterior elevation at $5.05\text{m}$, Sign_Interior elevation at $5.05\text{m}$, Camera frustum visibility, $0.20\text{m}$ pocket channel width, seamless wall cavity continuity, pocket wall collision impassability, full gate retraction and center traversal).
+- **Motion Envelope & Mesh Intersection Simulation (`scratch/verify_all_pocket_intersections.py` & `verify_east_pocket.py`)**: ZERO intersections across 100 discrete movement samples from closed ($0.0\text{m}$) to open ($3.10\text{m}$).
+- **Grand South Entrance Regression (`scratch/test_grand_south_entrance.gd`)**: 12/12 PASSED.
+- **Visual & Interaction Regression (`scratch/test_visual_and_interaction_regression.gd`)**: 5/5 PASSED.
+- **HUD & Interaction Verification (`scratch/test_interaction_feedback.gd`)**: 4/4 PASSED.
+- **Runtime Windowed Smoke Test**: 120 frames executed with OpenGL 3.3.0 Compatibility renderer (0 errors, 0 warnings).

@@ -49,12 +49,23 @@ size = Vector3(30, 0.04, 24)
 albedo_color = Color(0.48, 0.47, 0.44, 1)
 roughness = 0.72
 
-[sub_resource type="BoxMesh" id="BoxMesh_south_wall_segment"]
+[sub_resource type="BoxMesh" id="BoxMesh_south_wall_solid"]
 material = SubResource("StandardMaterial3D_mainhall_wall")
-size = Vector3(12.4, 6, 0.4)
+size = Vector3(9.1, 6, 0.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_south_wall_segment"]
-size = Vector3(12.4, 6, 0.4)
+[sub_resource type="BoxShape3D" id="BoxShape3D_south_wall_solid"]
+size = Vector3(9.1, 6, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_south_wall_pocket_face"]
+material = SubResource("StandardMaterial3D_mainhall_wall")
+size = Vector3(2.8, 6, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_south_wall_pocket_face"]
+size = Vector3(2.8, 6, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_south_wall_pocket_header"]
+material = SubResource("StandardMaterial3D_mainhall_wall")
+size = Vector3(2.8, 1.8, 0.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_north_wall_segment"]
 material = SubResource("StandardMaterial3D_mainhall_wall")
@@ -146,9 +157,13 @@ size = Vector3(1.32, 0.12, 1.32)
 material = SubResource("StandardMaterial3D_institution_sandstone")
 size = Vector3(1.5, 0.6, 1.5)
 
-[sub_resource type="BoxMesh" id="BoxMesh_portal_jamb_south"]
+[sub_resource type="BoxMesh" id="BoxMesh_portal_jamb_casing"]
 material = SubResource("StandardMaterial3D_institution_granite_dark")
-size = Vector3(0.5, 5.4, 0.6)
+size = Vector3(0.5, 5.4, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_portal_jamb_head"]
+material = SubResource("StandardMaterial3D_institution_granite_dark")
+size = Vector3(0.5, 1.2, 0.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_portal_lintel_south"]
 material = SubResource("StandardMaterial3D_institution_sandstone")
@@ -1392,20 +1407,64 @@ shape = SubResource("BoxShape3D_hall_floor")
 [node name="SouthWall_West" type="StaticBody3D" parent="Architecture/MainHall/SouthWall" unique_id=339078284]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 3, 20.2)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/MainHall/SouthWall/SouthWall_West" unique_id=1459579362]
-mesh = SubResource("BoxMesh_south_wall_segment")
+[node name="Mesh_Solid" type="MeshInstance3D" parent="Architecture/MainHall/SouthWall/SouthWall_West" unique_id=1459579362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 0, 0)
+mesh = SubResource("BoxMesh_south_wall_solid")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/SouthWall/SouthWall_West" unique_id=1960771920]
-shape = SubResource("BoxShape3D_south_wall_segment")
+[node name="Collision_Solid" type="CollisionShape3D" parent="Architecture/MainHall/SouthWall/SouthWall_West" unique_id=1960771920]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 0, 0)
+shape = SubResource("BoxShape3D_south_wall_solid")
+
+[node name="Mesh_PocketExt" type="MeshInstance3D" parent="Architecture/MainHall/SouthWall/SouthWall_West" unique_id=1459579363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, 0.15)
+mesh = SubResource("BoxMesh_south_wall_pocket_face")
+
+[node name="Collision_PocketExt" type="CollisionShape3D" parent="Architecture/MainHall/SouthWall/SouthWall_West" unique_id=1960771921]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, 0.15)
+shape = SubResource("BoxShape3D_south_wall_pocket_face")
+
+[node name="Mesh_PocketInt" type="MeshInstance3D" parent="Architecture/MainHall/SouthWall/SouthWall_West" unique_id=1459579364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, -0.15)
+mesh = SubResource("BoxMesh_south_wall_pocket_face")
+
+[node name="Collision_PocketInt" type="CollisionShape3D" parent="Architecture/MainHall/SouthWall/SouthWall_West" unique_id=1960771922]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, -0.15)
+shape = SubResource("BoxShape3D_south_wall_pocket_face")
+
+[node name="Mesh_PocketHead" type="MeshInstance3D" parent="Architecture/MainHall/SouthWall/SouthWall_West" unique_id=1459579365]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 2.1, 0)
+mesh = SubResource("BoxMesh_south_wall_pocket_header")
 
 [node name="SouthWall_East" type="StaticBody3D" parent="Architecture/MainHall/SouthWall" unique_id=113135758]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 3, 20.2)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Architecture/MainHall/SouthWall/SouthWall_East" unique_id=1178536532]
-mesh = SubResource("BoxMesh_south_wall_segment")
+[node name="Mesh_Solid" type="MeshInstance3D" parent="Architecture/MainHall/SouthWall/SouthWall_East" unique_id=1178536532]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 0, 0)
+mesh = SubResource("BoxMesh_south_wall_solid")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Architecture/MainHall/SouthWall/SouthWall_East" unique_id=1790623096]
-shape = SubResource("BoxShape3D_south_wall_segment")
+[node name="Collision_Solid" type="CollisionShape3D" parent="Architecture/MainHall/SouthWall/SouthWall_East" unique_id=1790623096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 0, 0)
+shape = SubResource("BoxShape3D_south_wall_solid")
+
+[node name="Mesh_PocketExt" type="MeshInstance3D" parent="Architecture/MainHall/SouthWall/SouthWall_East" unique_id=1178536533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0, 0.15)
+mesh = SubResource("BoxMesh_south_wall_pocket_face")
+
+[node name="Collision_PocketExt" type="CollisionShape3D" parent="Architecture/MainHall/SouthWall/SouthWall_East" unique_id=1790623097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0, 0.15)
+shape = SubResource("BoxShape3D_south_wall_pocket_face")
+
+[node name="Mesh_PocketInt" type="MeshInstance3D" parent="Architecture/MainHall/SouthWall/SouthWall_East" unique_id=1178536534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0, -0.15)
+mesh = SubResource("BoxMesh_south_wall_pocket_face")
+
+[node name="Collision_PocketInt" type="CollisionShape3D" parent="Architecture/MainHall/SouthWall/SouthWall_East" unique_id=1790623098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0, -0.15)
+shape = SubResource("BoxShape3D_south_wall_pocket_face")
+
+[node name="Mesh_PocketHead" type="MeshInstance3D" parent="Architecture/MainHall/SouthWall/SouthWall_East" unique_id=1178536535]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 2.1, 0)
+mesh = SubResource("BoxMesh_south_wall_pocket_header")
 
 [node name="NorthWall" type="Node3D" parent="Architecture/MainHall" unique_id=24876907]
 
@@ -1669,13 +1728,35 @@ mesh = SubResource("BoxMesh_column_capital")
 [node name="Portal_SouthEntrance" type="Node3D" parent="Architecture/MainHall/VisualDressing/Portals" unique_id=934478063]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 20.2)
 
-[node name="Jamb_West" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance" unique_id=1983057878]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 2.7, 0)
-mesh = SubResource("BoxMesh_portal_jamb_south")
+[node name="Jamb_West" type="Node3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance" unique_id=1983057878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 0, 0)
 
-[node name="Jamb_East" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance" unique_id=1920779559]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 2.7, 0)
-mesh = SubResource("BoxMesh_portal_jamb_south")
+[node name="Casing_Exterior" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/Jamb_West" unique_id=1983057881]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0.2)
+mesh = SubResource("BoxMesh_portal_jamb_casing")
+
+[node name="Casing_Interior" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/Jamb_West" unique_id=1983057882]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -0.2)
+mesh = SubResource("BoxMesh_portal_jamb_casing")
+
+[node name="Jamb_Header" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/Jamb_West" unique_id=1983057883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, 0)
+mesh = SubResource("BoxMesh_portal_jamb_head")
+
+[node name="Jamb_East" type="Node3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance" unique_id=1920779559]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0, 0)
+
+[node name="Casing_Exterior" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/Jamb_East" unique_id=1920779561]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0.2)
+mesh = SubResource("BoxMesh_portal_jamb_casing")
+
+[node name="Casing_Interior" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/Jamb_East" unique_id=1920779562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -0.2)
+mesh = SubResource("BoxMesh_portal_jamb_casing")
+
+[node name="Jamb_Header" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance/Jamb_East" unique_id=1920779563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, 0)
+mesh = SubResource("BoxMesh_portal_jamb_head")
 
 [node name="Lintel" type="MeshInstance3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance" unique_id=1326751878]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
@@ -1686,21 +1767,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.75, 0)
 mesh = SubResource("BoxMesh_portal_trim_south")
 
 [node name="Sign_Exterior" type="Label3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance" unique_id=1695012100]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0.36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.05, 0.36)
 modulate = Color(0.95, 0.88, 0.72, 1)
 outline_modulate = Color(0.1, 0.08, 0.05, 1)
 text = "NATIONAL RESERVE OF INDIA // भारतीय राष्ट्रीय रिज़र्व
 GRAND SOUTH ENTRANCE // मुख्य दक्षिणी प्रवेश"
-font_size = 38
-outline_size = 6
+font_size = 32
+outline_size = 5
 
 [node name="Sign_Interior" type="Label3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance" unique_id=1695012101]
-transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 5.2, -0.36)
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 5.05, -0.36)
 modulate = Color(0.85, 0.78, 0.65, 1)
 outline_modulate = Color(0.1, 0.08, 0.05, 1)
 text = "NATIONAL RESERVE OF INDIA // CENTRAL ATRIUM"
-font_size = 32
-outline_size = 5
+font_size = 30
+outline_size = 4
 
 [node name="SouthEntranceSecurityDoor" type="Node3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance" unique_id=934478120]
 script = ExtResource("4_biometric_security_door")
