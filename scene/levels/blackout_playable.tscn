@@ -130,6 +130,14 @@ emission_energy_multiplier = 0.4
 material = SubResource("StandardMaterial3D_mon_screen")
 size = Vector3(2.2, 1.2, 0.05)
 
+[sub_resource type="BoxMesh" id="BoxMesh_corridor_mon_frame"]
+material = SubResource("StandardMaterial3D_mon_frame")
+size = Vector3(1.8, 1, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_corridor_mon_screen"]
+material = SubResource("StandardMaterial3D_mon_screen")
+size = Vector3(1.65, 0.85, 0.04)
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_control_room"]
 size = Vector3(18, 3, 11)
 
@@ -426,30 +434,30 @@ omni_range = 4.0
 
 
 [node name="CorridorMonitor" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -10.8)
+transform = Transform3D(1, 0, 0, 0, 0.984808, 0.173648, 0, -0.173648, 0.984808, 0, 4.15, -10.8)
 
 [node name="Frame" type="MeshInstance3D" parent="CorridorMonitor"]
-mesh = SubResource("BoxMesh_mon_frame")
+mesh = SubResource("BoxMesh_corridor_mon_frame")
 
 [node name="Screen" type="MeshInstance3D" parent="CorridorMonitor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
-mesh = SubResource("BoxMesh_mon_screen")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.05)
+mesh = SubResource("BoxMesh_corridor_mon_screen")
 
 [node name="Label3D" type="Label3D" parent="CorridorMonitor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.08)
 visible = false
 modulate = Color(0.3, 0.95, 0.45, 1)
 outline_modulate = Color(0.05, 0.25, 0.1, 1)
 text = "0\n\nWELCOME, AARAV."
-font_size = 44
-outline_size = 8
+font_size = 24
+outline_size = 4
 
 [node name="OmniLight3D" type="OmniLight3D" parent="CorridorMonitor"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
 visible = false
 light_color = Color(0.2, 0.95, 0.4, 1)
 light_energy = 0.8
-omni_range = 4.0
+omni_range = 3.5
 
 [node name="RestrictedCheckpoint" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -11)
@@ -478,8 +486,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.22)
 modulate = Color(0.9, 0.15, 0.1, 1)
 outline_modulate = Color(0.2, 0.05, 0.05, 1)
 text = "RESTRICTED OPERATIONS\n\n[ LEVEL 3 CLEARANCE REQUIRED ]\n[ SYSTEM LOCKED ]"
-font_size = 22
-outline_size = 4
+font_size = 18
+outline_size = 3
 
 [node name="StatusLight" type="OmniLight3D" parent="RestrictedCheckpoint/Console"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.4)

@@ -102,7 +102,7 @@ func interact(by: Node) -> void:
 			InvestigationManager.instance.discover_evidence(evidence_data.id)
 
 	_update_prompt()
-	super.interact(by)
+	interacted.emit(by)
 
 
 func _get_default_aarav_note() -> String:

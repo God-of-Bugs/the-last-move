@@ -23,6 +23,8 @@ extends CharacterBody3D
 
 var current_interactable: Interactable = null
 var control_enabled: bool = true
+var _last_interact_time: float = 0.0
+const INTERACTION_COOLDOWN: float = 0.35
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -96,8 +98,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		)
 
 	if event.is_action_pressed("interact") and current_interactable:
-		if _has_line_of_sight(current_interactable):
-			current_interactable.interact(self)
+		var now := Time.get_ticks_msec() / 1000.0
+		if now - _last_interact_time >= INTERACTION_COOLDOWN:
+			if _has_line_of_sight(current_interactable):
+				_last_interact_time = now
+				current_interactable.interact(self)
 
 	if event.is_action_pressed("ui_cancel"):  # Esc = mouse free/capture
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:

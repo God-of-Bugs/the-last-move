@@ -83,9 +83,12 @@ func close_inspection() -> void:
 	if im and not current_evidence_id.is_empty():
 		im.discover_evidence(current_evidence_id)
 
-	# Restore player control
-	if player_ref and player_ref.has_method("set_player_control_enabled"):
-		player_ref.set_player_control_enabled(true)
+	# Restore player control safely after input event processing
+	if player_ref:
+		if "_last_interact_time" in player_ref:
+			player_ref._last_interact_time = Time.get_ticks_msec() / 1000.0
+		if player_ref.has_method("set_player_control_enabled"):
+			player_ref.call_deferred("set_player_control_enabled", true)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 	visible = false

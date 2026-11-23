@@ -1519,3 +1519,38 @@ Technical PASS alone does NOT mean experience approval. Subjective gameplay feel
   - Inner `VaultSecurityDoor` intact at $(-19.2, 0.0, 8.0)$ (PASS).
   - `dead_identity` clearance check: Access denied without clue; access granted with clue; gate unlocks and opens (PASS).
 - **Engine Parse**: Godot 4.7.2 parses all scenes cleanly with exit code 0.
+
+---
+
+### [2026-11-23] Grand South Entrance Gate Geometry Fixes, Signage Readability & Interaction Feedback
+
+#### 1. Context & Objective
+- **South Outer Gate Geometry**: Eliminate visible 15cm side gaps between closed sliding gate leaves (`DoorLeaf_West`, `DoorLeaf_East`) and the dark granite jambs (`Jamb_West`, `Jamb_East`) at `Portal_SouthEntrance` ($Z = 20.2$), fix 5cm transom panel side gaps, ensure seamless flush meeting at center ($X = 0$), achieve 10cm pocket overlap into jambs, and calibrate full retraction clearance ($6.0\text{m}$ opening) without z-fighting or fake patch covers.
+- **Signage Readability**: Increase font sizes and visual contrast of Grand South Entrance bilingual signage (`Sign_Exterior`, `Sign_Interior`, `CheckpointSign`) to ensure full legibility from exterior player spawn ($Z = 26.0$) and approach path while respecting the Neo-Indian Noir atmosphere.
+- **Interaction Feedback Polish**: Replace raw debug `print()` console spam in generic interactables with in-engine HUD `DialogueBox.show_transient_line`, ensure evidence clues do not duplicate generic dialogue, and eliminate interaction bouncing on modal close.
+
+#### 2. Technical Modifications
+1. **Gate Architecture & Meshes (`scene/levels/blackout_environment.tscn`)**:
+   - `BoxMesh_entrance_door_leaf`: Expanded width from $2.85\text{m}$ to $3.10\text{m}$ (`size = Vector3(3.1, 4.2, 0.15)`).
+   - `BoxShape3D_entrance_door_leaf`: Expanded width from $2.85\text{m}$ to $3.10\text{m}$ (`size = Vector3(3.1, 4.2, 0.4)`).
+   - `BoxMesh_entrance_transom`: Expanded width from $5.90\text{m}$ to $6.20\text{m}$ (`size = Vector3(6.2, 0.8, 0.15)`), matching `BoxShape3D_entrance_transom` (`size = Vector3(6.2, 0.8, 0.4)`). Spans $X \in [-3.1, +3.1]$, sealing $10\text{ cm}$ into both jambs.
+   - `DoorLeaf_West` transform: Positioned at $X = -1.55$ when closed, spanning $X \in [-3.10, 0.00]$ (inner edge flush at center, outer edge penetrating $10\text{ cm}$ into West jamb at $X = -3.0$).
+   - `DoorLeaf_East` transform: Positioned at $X = 1.55$ when closed, spanning $X \in [0.00, +3.10]$ (inner edge flush at center, outer edge penetrating $10\text{ cm}$ into East jamb at $X = 3.0$).
+   - `SouthEntranceSecurityDoor`: Configured `slide_distance = 3.10` and `is_locked = true`. When open, leaves retract to $X = -4.65$ and $X = +4.65$, clearing the full $6.0\text{m}$ doorway.
+   - `DoorwaySensor` Area3D: Expanded `BoxShape3D_entrance_doorway_sensor` to `Vector3(5.8, 4.0, 2.5)` for anti-crush safety across the doorway opening.
+
+2. **Signage Readability Improvements (`scene/levels/blackout_environment.tscn`)**:
+   - `Sign_Exterior`: Label3D font size increased from 22 to 38, outline size from 4 to 6, maintaining centered position at $Y = 5.2, Z = 0.36$ on the sandstone lintel face. Fully legible from spawn ($Z = 26.0$).
+   - `Sign_Interior`: Label3D font size increased from 20 to 32, outline size from 4 to 5, at $Y = 5.2, Z = -0.36$.
+   - `CheckpointSign`: Label3D on `ExteriorSecurityPost` font size increased from 14 to 20, outline size from 3 to 4.
+
+3. **Interaction Feedback & HUD Routing (`scripts/`)**:
+   - `scripts/interactable.gd`: Removed raw `print(inspect_text)`. Added `_show_player_feedback()` which dynamically locates `DialogueBox` and displays transient dialogue (`"AARAV"`, `inspect_text`, duration 2.5s) if no custom interact handler is attached.
+   - `scripts/investigation/evidence_interactable.gd`: Removed `super.interact(by)` call to prevent triggering generic inspection dialogue when examining clues; emits `interacted` directly to open `InspectionModal`.
+   - `scripts/player.gd`: Added `INTERACTION_COOLDOWN = 0.35` debounce timer to prevent multiple rapid interactions on single keypress.
+   - `scripts/ui/inspection_modal.gd`: On closing modal, sets player `_last_interact_time` to current time and uses `call_deferred` for `set_player_control_enabled(true)` to ensure input release is not misinterpreted as an immediate re-interaction.
+
+#### 3. Verification Results
+- **Gate & Security Verification (`scratch/test_grand_south_entrance.gd`)**: 12/12 PASSED (Gate closed alignment, raycast collision blocking, exterior scanner approach, authorized opening to $X = \pm 4.65$, unimpeded open raycast traversal, unauthorized access denied, anti-crush safety reversal, exterior guard dialogue, interior `dead_identity` gate intact, inner vault door intact, hero vault assembly intact).
+- **Visual & Interaction Regression (`scratch/test_visual_and_interaction_regression.gd`)**: 5/5 PASSED (Entrance bronze materials, corridor monitor clearance $> 3.0\text{m}$, status label scale, interaction cooldown, console cleanliness).
+- **HUD & Interaction Verification (`scratch/test_interaction_feedback.gd`)**: 4/4 PASSED (Generic prop feedback routes to DialogueBox, evidence interaction avoids generic feedback, modal close input debounce, zero raw print spam).
