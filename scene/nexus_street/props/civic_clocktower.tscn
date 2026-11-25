@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://scene/nexus_street/meshes/civic_clocktower.res" id="1_ul1hy"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_c3ma1"]
+size = Vector3(4.8, 19, 4.8)
+
+[node name="CivicClockTower" type="Node3D" unique_id=487988338]
+
+[node name="TowerCollision" type="StaticBody3D" parent="." unique_id=437910547]
+
+[node name="@CollisionShape3D@17" type="CollisionShape3D" parent="TowerCollision" unique_id=1579416768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, 0)
+shape = SubResource("BoxShape3D_c3ma1")
+
+[node name="ClockTowerMesh" type="MeshInstance3D" parent="." unique_id=620091982]
+mesh = ExtResource("1_ul1hy")

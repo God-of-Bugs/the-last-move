@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://scene/nexus_street/textures/asphalt_albedo.png" id="1_5cjbk"]
+[ext_resource type="Texture2D" path="res://scene/nexus_street/textures/asphalt_normal.png" id="2_obfh4"]
+[ext_resource type="Texture2D" path="res://scene/nexus_street/textures/asphalt_roughness.png" id="3_3di0n"]
+
+[resource]
+albedo_color = Color(0.88, 0.9, 0.94, 1)
+albedo_texture = ExtResource("1_5cjbk")
+metallic = 0.04
+roughness_texture = ExtResource("3_3di0n")
+normal_enabled = true
+normal_scale = 1.1
+normal_texture = ExtResource("2_obfh4")
+texture_filter = 5

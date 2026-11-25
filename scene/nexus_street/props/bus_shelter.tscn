@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://scene/nexus_street/meshes/bus_shelter.res" id="1_hdyua"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_82qho"]
+size = Vector3(1.1, 2.7, 5.6)
+
+[node name="BusShelter" type="Node3D" unique_id=1397523805]
+
+[node name="ShelterCollision" type="StaticBody3D" parent="." unique_id=1057231362]
+
+[node name="@CollisionShape3D@15" type="CollisionShape3D" parent="ShelterCollision" unique_id=798655291]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.35, 0)
+shape = SubResource("BoxShape3D_82qho")
+
+[node name="ShelterMesh" type="MeshInstance3D" parent="." unique_id=462976037]
+mesh = ExtResource("1_hdyua")

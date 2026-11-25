@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://scene/nexus_street/meshes/chunk_road_ew_64.res" id="1_csqje"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sblub"]
+size = Vector3(64, 0.1, 64)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xgwc0"]
+size = Vector3(55.6, 0.15, 23.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tdi3x"]
+size = Vector3(55.6, 0.15, 23.6)
+
+[node name="ChunkRoad_EW_64" type="Node3D" unique_id=780976510]
+
+[node name="RoadCollision" type="StaticBody3D" parent="." unique_id=359774006]
+
+[node name="@CollisionShape3D@5" type="CollisionShape3D" parent="RoadCollision" unique_id=2135348884]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+shape = SubResource("BoxShape3D_sblub")
+
+[node name="@CollisionShape3D@6" type="CollisionShape3D" parent="RoadCollision" unique_id=727208434]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -16)
+shape = SubResource("BoxShape3D_xgwc0")
+
+[node name="@CollisionShape3D@7" type="CollisionShape3D" parent="RoadCollision" unique_id=1032498455]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 16)
+shape = SubResource("BoxShape3D_tdi3x")
+
+[node name="RoadMesh" type="MeshInstance3D" parent="." unique_id=466038173]
+cast_shadow = 0
+mesh = ExtResource("1_csqje")

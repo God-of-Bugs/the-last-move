@@ -1,0 +1,275 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://scene/nexus_street/meshes/civic_park_48.res" id="1_25e7k"]
+[ext_resource type="PackedScene" path="res://scene/nexus_street/props/urban_tree.tscn" id="2_pg5w4"]
+[ext_resource type="ArrayMesh" path="res://scene/nexus_street/meshes/urban_tree.res" id="3_ar4xg"]
+[ext_resource type="PackedScene" path="res://scene/nexus_street/props/park_bench.tscn" id="4_qney7"]
+[ext_resource type="ArrayMesh" path="res://scene/nexus_street/meshes/park_bench.res" id="5_tg1x4"]
+[ext_resource type="PackedScene" path="res://scene/nexus_street/props/street_lamp.tscn" id="6_e0s8t"]
+[ext_resource type="ArrayMesh" path="res://scene/nexus_street/meshes/street_lamp.res" id="7_mpioa"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7c0h3"]
+size = Vector3(5, 1, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_acas3"]
+size = Vector3(18, 0.7, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_c2ygf"]
+size = Vector3(0.4, 0.7, 18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ufj83"]
+size = Vector3(18, 0.7, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8ctrp"]
+size = Vector3(0.4, 0.7, 18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_80d84"]
+size = Vector3(18, 0.7, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7x5nx"]
+size = Vector3(0.4, 0.7, 18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1fpsb"]
+size = Vector3(18, 0.7, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f5gcv"]
+size = Vector3(0.4, 0.7, 18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bhi2f"]
+size = Vector3(1.45, 0.16, 1.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6c8ui"]
+size = Vector3(0.45, 3, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gciky"]
+size = Vector3(0.6, 0.9, 1.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ud0gc"]
+size = Vector3(0.32, 5, 0.32)
+
+[node name="CivicPark48" type="Node3D" unique_id=180582533]
+
+[node name="ParkCollision" type="StaticBody3D" parent="." unique_id=1029190061]
+
+[node name="@CollisionShape3D@28" type="CollisionShape3D" parent="ParkCollision" unique_id=431775284]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_7c0h3")
+
+[node name="@CollisionShape3D@29" type="CollisionShape3D" parent="ParkCollision" unique_id=1633446763]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.35, -22.8)
+shape = SubResource("BoxShape3D_acas3")
+
+[node name="@CollisionShape3D@30" type="CollisionShape3D" parent="ParkCollision" unique_id=2110642378]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.8, 0.35, -13.5)
+shape = SubResource("BoxShape3D_c2ygf")
+
+[node name="@CollisionShape3D@31" type="CollisionShape3D" parent="ParkCollision" unique_id=867374030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0.35, -22.8)
+shape = SubResource("BoxShape3D_ufj83")
+
+[node name="@CollisionShape3D@32" type="CollisionShape3D" parent="ParkCollision" unique_id=41587008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.8, 0.35, 13.5)
+shape = SubResource("BoxShape3D_8ctrp")
+
+[node name="@CollisionShape3D@33" type="CollisionShape3D" parent="ParkCollision" unique_id=86022370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.35, 22.8)
+shape = SubResource("BoxShape3D_80d84")
+
+[node name="@CollisionShape3D@34" type="CollisionShape3D" parent="ParkCollision" unique_id=1544130968]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.8, 0.35, -13.5)
+shape = SubResource("BoxShape3D_7x5nx")
+
+[node name="@CollisionShape3D@35" type="CollisionShape3D" parent="ParkCollision" unique_id=1444502553]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0.35, 22.8)
+shape = SubResource("BoxShape3D_1fpsb")
+
+[node name="@CollisionShape3D@36" type="CollisionShape3D" parent="ParkCollision" unique_id=297122833]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.8, 0.35, 13.5)
+shape = SubResource("BoxShape3D_f5gcv")
+
+[node name="ParkMesh" type="MeshInstance3D" parent="." unique_id=591734929]
+mesh = ExtResource("1_25e7k")
+
+[node name="UrbanTree" type="Node3D" parent="." unique_id=2138388373 instance=ExtResource("2_pg5w4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0.2, -12.5)
+
+[node name="TreeMesh" type="MeshInstance3D" parent="UrbanTree" unique_id=1512317845]
+mesh = ExtResource("3_ar4xg")
+
+[node name="TreeCollision" type="StaticBody3D" parent="UrbanTree" unique_id=968854382]
+
+[node name="@CollisionShape3D@18" type="CollisionShape3D" parent="UrbanTree/TreeCollision" unique_id=66723545]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+shape = SubResource("BoxShape3D_bhi2f")
+
+[node name="@CollisionShape3D@19" type="CollisionShape3D" parent="UrbanTree/TreeCollision" unique_id=369173607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_6c8ui")
+
+[node name="@Node3D@37" type="Node3D" parent="." unique_id=1783642422 instance=ExtResource("2_pg5w4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0.2, -12.5)
+
+[node name="TreeMesh" type="MeshInstance3D" parent="@Node3D@37" unique_id=542885830]
+mesh = ExtResource("3_ar4xg")
+
+[node name="TreeCollision" type="StaticBody3D" parent="@Node3D@37" unique_id=958664375]
+
+[node name="@CollisionShape3D@18" type="CollisionShape3D" parent="@Node3D@37/TreeCollision" unique_id=1523385825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+shape = SubResource("BoxShape3D_bhi2f")
+
+[node name="@CollisionShape3D@19" type="CollisionShape3D" parent="@Node3D@37/TreeCollision" unique_id=310945563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_6c8ui")
+
+[node name="@Node3D@38" type="Node3D" parent="." unique_id=1744040557 instance=ExtResource("2_pg5w4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0.2, 12.5)
+
+[node name="TreeMesh" type="MeshInstance3D" parent="@Node3D@38" unique_id=1043347781]
+mesh = ExtResource("3_ar4xg")
+
+[node name="TreeCollision" type="StaticBody3D" parent="@Node3D@38" unique_id=2061906184]
+
+[node name="@CollisionShape3D@18" type="CollisionShape3D" parent="@Node3D@38/TreeCollision" unique_id=1060524782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+shape = SubResource("BoxShape3D_bhi2f")
+
+[node name="@CollisionShape3D@19" type="CollisionShape3D" parent="@Node3D@38/TreeCollision" unique_id=1470532202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_6c8ui")
+
+[node name="@Node3D@39" type="Node3D" parent="." unique_id=243817450 instance=ExtResource("2_pg5w4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0.2, 12.5)
+
+[node name="TreeMesh" type="MeshInstance3D" parent="@Node3D@39" unique_id=2049882251]
+mesh = ExtResource("3_ar4xg")
+
+[node name="TreeCollision" type="StaticBody3D" parent="@Node3D@39" unique_id=207126280]
+
+[node name="@CollisionShape3D@18" type="CollisionShape3D" parent="@Node3D@39/TreeCollision" unique_id=821541076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+shape = SubResource("BoxShape3D_bhi2f")
+
+[node name="@CollisionShape3D@19" type="CollisionShape3D" parent="@Node3D@39/TreeCollision" unique_id=737419518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_6c8ui")
+
+[node name="@Node3D@40" type="Node3D" parent="." unique_id=1468976002 instance=ExtResource("2_pg5w4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0, -6.8)
+
+[node name="TreeMesh" type="MeshInstance3D" parent="@Node3D@40" unique_id=1582456275]
+mesh = ExtResource("3_ar4xg")
+
+[node name="TreeCollision" type="StaticBody3D" parent="@Node3D@40" unique_id=794166336]
+
+[node name="@CollisionShape3D@18" type="CollisionShape3D" parent="@Node3D@40/TreeCollision" unique_id=391502811]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+shape = SubResource("BoxShape3D_bhi2f")
+
+[node name="@CollisionShape3D@19" type="CollisionShape3D" parent="@Node3D@40/TreeCollision" unique_id=1162779729]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_6c8ui")
+
+[node name="@Node3D@41" type="Node3D" parent="." unique_id=2000391127 instance=ExtResource("2_pg5w4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, 6.8)
+
+[node name="TreeMesh" type="MeshInstance3D" parent="@Node3D@41" unique_id=1325811625]
+mesh = ExtResource("3_ar4xg")
+
+[node name="TreeCollision" type="StaticBody3D" parent="@Node3D@41" unique_id=969404104]
+
+[node name="@CollisionShape3D@18" type="CollisionShape3D" parent="@Node3D@41/TreeCollision" unique_id=286497011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+shape = SubResource("BoxShape3D_bhi2f")
+
+[node name="@CollisionShape3D@19" type="CollisionShape3D" parent="@Node3D@41/TreeCollision" unique_id=61649703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_6c8ui")
+
+[node name="ParkBench" type="Node3D" parent="." unique_id=1590559617 instance=ExtResource("4_qney7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0, -2.5)
+
+[node name="BenchCollision" type="StaticBody3D" parent="ParkBench" unique_id=174203625]
+
+[node name="@CollisionShape3D@16" type="CollisionShape3D" parent="ParkBench/BenchCollision" unique_id=1409801636]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("BoxShape3D_gciky")
+
+[node name="BenchMesh" type="MeshInstance3D" parent="ParkBench" unique_id=1669713918]
+mesh = ExtResource("5_tg1x4")
+
+[node name="@Node3D@42" type="Node3D" parent="." unique_id=662291513 instance=ExtResource("4_qney7")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5.8, 0, 2.5)
+
+[node name="BenchCollision" type="StaticBody3D" parent="@Node3D@42" unique_id=1610194208]
+
+[node name="@CollisionShape3D@16" type="CollisionShape3D" parent="@Node3D@42/BenchCollision" unique_id=1698722649]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("BoxShape3D_gciky")
+
+[node name="BenchMesh" type="MeshInstance3D" parent="@Node3D@42" unique_id=526084510]
+mesh = ExtResource("5_tg1x4")
+
+[node name="@Node3D@43" type="Node3D" parent="." unique_id=1295420486 instance=ExtResource("4_qney7")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.5, 0, 5.8)
+
+[node name="BenchCollision" type="StaticBody3D" parent="@Node3D@43" unique_id=2107639262]
+
+[node name="@CollisionShape3D@16" type="CollisionShape3D" parent="@Node3D@43/BenchCollision" unique_id=198540732]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("BoxShape3D_gciky")
+
+[node name="BenchMesh" type="MeshInstance3D" parent="@Node3D@43" unique_id=1962026852]
+mesh = ExtResource("5_tg1x4")
+
+[node name="@Node3D@44" type="Node3D" parent="." unique_id=773635995 instance=ExtResource("4_qney7")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.5, 0, -5.8)
+
+[node name="BenchCollision" type="StaticBody3D" parent="@Node3D@44" unique_id=727177820]
+
+[node name="@CollisionShape3D@16" type="CollisionShape3D" parent="@Node3D@44/BenchCollision" unique_id=2080716043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("BoxShape3D_gciky")
+
+[node name="BenchMesh" type="MeshInstance3D" parent="@Node3D@44" unique_id=1153931646]
+mesh = ExtResource("5_tg1x4")
+
+[node name="StreetLamp" type="Node3D" parent="." unique_id=1062031584 instance=ExtResource("6_e0s8t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, -14)
+
+[node name="LampMesh" type="MeshInstance3D" parent="StreetLamp" unique_id=1534732901]
+mesh = ExtResource("7_mpioa")
+
+[node name="LampCollision" type="StaticBody3D" parent="StreetLamp" unique_id=814302695]
+
+[node name="@CollisionShape3D@17" type="CollisionShape3D" parent="StreetLamp/LampCollision" unique_id=1142623877]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+shape = SubResource("BoxShape3D_ud0gc")
+
+[node name="StreetLight" type="SpotLight3D" parent="StreetLamp" unique_id=1923952333]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1.44, 5.5, 0)
+light_color = Color(1, 0.74, 0.38, 1)
+light_energy = 5.5
+spot_range = 15.0
+spot_angle = 62.0
+spot_angle_attenuation = 0.65
+
+[node name="@Node3D@45" type="Node3D" parent="." unique_id=1221317137 instance=ExtResource("6_e0s8t")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.2, 0, 14)
+
+[node name="LampMesh" type="MeshInstance3D" parent="@Node3D@45" unique_id=1851710578]
+mesh = ExtResource("7_mpioa")
+
+[node name="LampCollision" type="StaticBody3D" parent="@Node3D@45" unique_id=826845072]
+
+[node name="@CollisionShape3D@17" type="CollisionShape3D" parent="@Node3D@45/LampCollision" unique_id=1593319282]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+shape = SubResource("BoxShape3D_ud0gc")
+
+[node name="StreetLight" type="SpotLight3D" parent="@Node3D@45" unique_id=1543917471]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1.44, 5.5, 0)
+light_color = Color(1, 0.74, 0.38, 1)
+light_energy = 5.5
+spot_range = 15.0
+spot_angle = 62.0
+spot_angle_attenuation = 0.65

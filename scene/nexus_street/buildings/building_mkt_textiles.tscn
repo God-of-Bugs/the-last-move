@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://scene/nexus_street/meshes/building_mkt_textiles.res" id="1_rbspo"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o2p38"]
+size = Vector3(12, 10.7, 20)
+
+[node name="building_mkt_textiles" type="Node3D" unique_id=1354682409]
+
+[node name="BuildingCollision" type="StaticBody3D" parent="." unique_id=807020062]
+
+[node name="@CollisionShape3D@21" type="CollisionShape3D" parent="BuildingCollision" unique_id=980836821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 5.35, 0)
+shape = SubResource("BoxShape3D_o2p38")
+
+[node name="BuildingMesh" type="MeshInstance3D" parent="." unique_id=1204288405]
+mesh = ExtResource("1_rbspo")

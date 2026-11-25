@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://scene/nexus_street/meshes/building_civic_hall.res" id="1_q3mtp"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mhdn0"]
+size = Vector3(13, 12, 22)
+
+[node name="building_civic_hall" type="Node3D" unique_id=403069217]
+
+[node name="BuildingCollision" type="StaticBody3D" parent="." unique_id=2137381679]
+
+[node name="@CollisionShape3D@26" type="CollisionShape3D" parent="BuildingCollision" unique_id=836552581]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 6, 0)
+shape = SubResource("BoxShape3D_mhdn0")
+
+[node name="BuildingMesh" type="MeshInstance3D" parent="." unique_id=1972841236]
+mesh = ExtResource("1_q3mtp")
