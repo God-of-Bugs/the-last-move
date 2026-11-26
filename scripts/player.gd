@@ -74,6 +74,7 @@ func _setup_inputs() -> void:
 		"move_left": KEY_A,
 		"move_right": KEY_D,
 		"sprint": KEY_SHIFT,
+		"handbrake": KEY_SPACE,
 		"interact": KEY_E,
 		"case_log": KEY_TAB,
 		"evidence_board": KEY_B,
@@ -117,6 +118,25 @@ func set_player_control_enabled(enable: bool) -> void:
 	if not enable:
 		velocity.x = 0.0
 		velocity.z = 0.0
+		current_interactable = null
+		if prompt_label:
+			prompt_label.text = ""
+
+
+func set_vehicle_mode(in_vehicle: bool) -> void:
+	set_player_control_enabled(not in_vehicle)
+	visible = not in_vehicle
+	velocity = Vector3.ZERO
+	var col := get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if in_vehicle:
+		set_physics_process(false)
+		if col:
+			col.disabled = true
+	else:
+		# Defer collision re-enable 1 frame so Jolt syncs new exit position before waking capsule
+		if col:
+			col.set_deferred("disabled", false)
+		set_physics_process.call_deferred(true)
 
 
 func _physics_process(delta: float) -> void:
@@ -161,7 +181,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	_update_interactable()
+	if control_enabled:
+		_update_interactable()
+	else:
+		current_interactable = null
+		if prompt_label:
+			prompt_label.text = ""
 	_update_character_animation(delta)
 
 
