@@ -16,9 +16,10 @@ layer = 12
 script = ExtResource("1_ohud")
 
 [node name="Container" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(360, 0)
 offset_left = 24.0
 offset_top = 20.0
-offset_right = 280.0
+offset_right = 384.0
 offset_bottom = 68.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
 
@@ -40,7 +41,9 @@ theme_override_font_sizes/font_size = 9
 text = "// CURRENT OBJECTIVE"
 
 [node name="ObjectiveLabel" type="Label" parent="Container/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(334, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.95, 0.98, 1)
 theme_override_font_sizes/font_size = 12
 text = "INVESTIGATE THE CONTROL ROOM"
+autowrap_mode = 3

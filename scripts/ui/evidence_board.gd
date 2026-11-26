@@ -62,10 +62,13 @@ func open_board() -> void:
 	if player and "control_enabled" in player and not player.control_enabled:
 		return
 
-	# Ensure CaseLog is closed if currently open
+	# Ensure CaseLog and NavigationHUD map are closed if currently open
 	var clog = get_node_or_null("../CaseLog")
 	if clog and clog.is_open:
 		clog.close_log()
+	var navhud = get_node_or_null("../NavigationHUD")
+	if navhud and "is_map_open" in navhud and navhud.is_map_open:
+		navhud.close_map()
 
 	is_open = true
 	prev_mouse_mode = Input.mouse_mode

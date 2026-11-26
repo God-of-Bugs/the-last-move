@@ -11,6 +11,8 @@ signal door_state_changed(is_open: bool)
 @export var open_duration: float = 1.8
 @export var close_duration: float = 1.8
 @export var slide_distance: float = 2.125  # Distance each leaf travels along Z
+@export var is_locked: bool = true
+@export var required_evidence_id: String = "dead_identity"
 
 @onready var leaf_north: AnimatableBody3D = get_node_or_null("DoorLeaf_North") as AnimatableBody3D
 @onready var leaf_south: AnimatableBody3D = get_node_or_null("DoorLeaf_South") as AnimatableBody3D
@@ -48,7 +50,44 @@ func _on_interacted(_by: Node) -> void:
 			return
 		close_door()
 	else:
+		if not _has_vault_clearance():
+			_show_locked_feedback()
+			return
+		is_locked = false
 		open_door()
+
+
+func _has_vault_clearance() -> bool:
+	if not is_locked or required_evidence_id.is_empty():
+		return true
+
+	if is_inside_tree() and get_tree() and get_tree().root:
+		var im = get_tree().root.get_node_or_null("InvestigationManager")
+		if im and im.has_method("is_discovered") and im.is_discovered(required_evidence_id):
+			return true
+
+	var im_script := preload("res://scripts/investigation/investigation_manager.gd")
+	if im_script and im_script.instance and im_script.instance.has_method("is_discovered"):
+		if im_script.instance.is_discovered(required_evidence_id):
+			return true
+
+	return false
+
+
+func _show_locked_feedback() -> void:
+	if not is_inside_tree():
+		return
+	var root := get_tree().root
+	if not root:
+		return
+	var dbox = root.find_child("DialogueBox", true, false)
+	if dbox and dbox.has_method("show_transient_line"):
+		dbox.show_transient_line(
+			"VAULT SECURITY",
+			"Inner Vault blast door locked. Level 4 Vault Wing credentials required.",
+			Color(0.95, 0.45, 0.2),
+			3.0
+		)
 
 
 func open_door() -> void:

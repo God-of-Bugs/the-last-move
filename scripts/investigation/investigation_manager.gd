@@ -93,3 +93,9 @@ func get_collected_evidence() -> Array[EvidenceData]:
 
 func is_investigation_complete() -> bool:
 	return is_complete
+
+
+func reset_state() -> void:
+	collected_ids.clear()
+	collected_order.clear()
+	is_complete = false

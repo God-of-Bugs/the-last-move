@@ -1,0 +1,204 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/events/national_reserve_building.gd" id="1_reserve_bldg"]
+[ext_resource type="Material" path="res://scene/nexus_street/materials/mat_sandstone.tres" id="2_sandstone"]
+[ext_resource type="Material" path="res://scene/nexus_street/materials/mat_granite_dark.tres" id="3_granite"]
+[ext_resource type="Material" path="res://scene/nexus_street/materials/mat_plaster_cream.tres" id="4_cream"]
+[ext_resource type="Material" path="res://scene/nexus_street/materials/mat_metal_dark.tres" id="5_metal"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bronze_crown"]
+albedo_color = Color(0.42, 0.34, 0.22, 1)
+metallic = 0.75
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_spire_beacon"]
+albedo_color = Color(0.95, 0.72, 0.24, 1)
+emission_enabled = true
+emission = Color(0.95, 0.74, 0.28, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="BoxMesh" id="BoxMesh_apron"]
+material = ExtResource("3_granite")
+size = Vector3(14.0, 0.16, 4.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_apron"]
+size = Vector3(14.0, 0.16, 4.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_south_flank"]
+material = ExtResource("2_sandstone")
+size = Vector3(11.8, 6.0, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_upper_main"]
+material = ExtResource("4_cream")
+size = Vector3(31.2, 7.8, 25.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cornice"]
+material = ExtResource("3_granite")
+size = Vector3(32.2, 0.7, 26.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_frieze"]
+material = SubResource("StandardMaterial3D_bronze_crown")
+size = Vector3(31.6, 0.4, 26.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pilaster"]
+material = ExtResource("2_sandstone")
+size = Vector3(0.65, 13.4, 0.65)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_roof"]
+material = ExtResource("3_granite")
+size = Vector3(22.8, 0.45, 16.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_west_skin"]
+material = ExtResource("2_sandstone")
+size = Vector3(0.24, 6.0, 16.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vault_south_skin"]
+material = ExtResource("2_sandstone")
+size = Vector3(22.6, 6.0, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_back_roof"]
+material = ExtResource("3_granite")
+size = Vector3(63.4, 0.45, 28.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_east_skin"]
+material = ExtResource("2_sandstone")
+size = Vector3(0.24, 6.0, 29.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_north_skin"]
+material = ExtResource("2_sandstone")
+size = Vector3(20.0, 6.0, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_service_roof"]
+material = ExtResource("3_granite")
+size = Vector3(22.6, 0.45, 14.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_service_south_skin"]
+material = ExtResource("2_sandstone")
+size = Vector3(18.2, 6.0, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_spire"]
+material = SubResource("StandardMaterial3D_spire_beacon")
+size = Vector3(0.8, 2.4, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_upper_block"]
+size = Vector3(31.2, 7.8, 25.8)
+
+[node name="NationalReserveBuilding" type="Node3D"]
+script = ExtResource("1_reserve_bldg")
+
+[node name="ExteriorShell" type="Node3D" parent="."]
+
+[node name="ForecourtApron" type="StaticBody3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 26.0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorShell/ForecourtApron"]
+mesh = SubResource("BoxMesh_apron")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorShell/ForecourtApron"]
+shape = SubResource("BoxShape3D_apron")
+
+[node name="SouthFacade_West" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.7, 3.0, 20.42)
+mesh = SubResource("BoxMesh_south_flank")
+
+[node name="SouthFacade_East" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 3.0, 20.42)
+mesh = SubResource("BoxMesh_south_flank")
+
+[node name="UpperStoryBody" type="StaticBody3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.95, 8.0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorShell/UpperStoryBody"]
+mesh = SubResource("BoxMesh_upper_main")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorShell/UpperStoryBody"]
+shape = SubResource("BoxShape3D_upper_block")
+
+[node name="BronzeFrieze" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 8.0)
+mesh = SubResource("BoxMesh_frieze")
+
+[node name="RoofCornice" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.1, 8.0)
+mesh = SubResource("BoxMesh_cornice")
+
+[node name="Pilaster_W1" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 6.8, 20.9)
+mesh = SubResource("BoxMesh_pilaster")
+
+[node name="Pilaster_W2" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 6.8, 20.9)
+mesh = SubResource("BoxMesh_pilaster")
+
+[node name="Pilaster_W3" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 6.8, 20.9)
+mesh = SubResource("BoxMesh_pilaster")
+
+[node name="Pilaster_E1" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 6.8, 20.9)
+mesh = SubResource("BoxMesh_pilaster")
+
+[node name="Pilaster_E2" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 6.8, 20.9)
+mesh = SubResource("BoxMesh_pilaster")
+
+[node name="Pilaster_E3" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.8, 6.8, 20.9)
+mesh = SubResource("BoxMesh_pilaster")
+
+[node name="CrownSign" type="Label3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.2, 21.05)
+modulate = Color(0.98, 0.9, 0.68, 1)
+outline_modulate = Color(0.08, 0.06, 0.04, 1)
+text = "NATIONAL RESERVE OF INDIA
+भारतीय राष्ट्रीय रिज़र्व"
+font_size = 76
+outline_size = 10
+
+[node name="VaultWingRoof" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 6.25, 8.0)
+mesh = SubResource("BoxMesh_vault_roof")
+
+[node name="VaultWingWestSkin" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.92, 3.0, 8.0)
+mesh = SubResource("BoxMesh_vault_west_skin")
+
+[node name="VaultWingSouthSkin" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 3.0, 16.45)
+mesh = SubResource("BoxMesh_vault_south_skin")
+
+[node name="VaultWingNorthSkin" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 3.0, -0.45)
+mesh = SubResource("BoxMesh_vault_south_skin")
+
+[node name="BackWingsRoof" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 6.25, -18.0)
+mesh = SubResource("BoxMesh_back_roof")
+
+[node name="EastCompoundSkin" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.55, 3.0, -5.0)
+mesh = SubResource("BoxMesh_east_skin")
+
+[node name="ControlNorthSkin" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -31.85)
+mesh = SubResource("BoxMesh_north_skin")
+
+[node name="ServiceWingRoof" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 6.25, 3.0)
+mesh = SubResource("BoxMesh_service_roof")
+
+[node name="ServiceWingSouthSkin" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 3.0, 10.12)
+mesh = SubResource("BoxMesh_service_south_skin")
+
+[node name="RoofBeaconSpire" type="MeshInstance3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.6, 17.5)
+mesh = SubResource("BoxMesh_spire")
+
+[node name="BeaconLight" type="OmniLight3D" parent="ExteriorShell/RoofBeaconSpire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 1.0)
+light_color = Color(0.95, 0.72, 0.28, 1)
+light_energy = 2.6
+omni_range = 18.0
+
+[node name="InteriorAnchor" type="Node3D" parent="."]

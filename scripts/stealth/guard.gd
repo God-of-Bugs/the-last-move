@@ -184,9 +184,10 @@ func _process_patrol(delta: float) -> void:
 		return
 
 	var target := patrol_waypoints[current_waypoint_index]
-	_move_toward(target, walk_speed, delta)
+	var world_target := (get_parent() as Node3D).to_global(target) if get_parent() is Node3D else target
+	_move_toward(world_target, walk_speed, delta)
 
-	var flat_dist := Vector2(position.x - target.x, position.z - target.z).length()
+	var flat_dist := Vector2(global_position.x - world_target.x, global_position.z - world_target.z).length()
 	if flat_dist <= waypoint_tolerance:
 		current_waypoint_index = (current_waypoint_index + 1) % patrol_waypoints.size()
 		patrol_reached_waypoint.emit(current_waypoint_index)
@@ -242,9 +243,10 @@ func _process_return(delta: float) -> void:
 		return
 
 	var target := patrol_waypoints[current_waypoint_index]
-	_move_toward(target, walk_speed, delta)
+	var world_target := (get_parent() as Node3D).to_global(target) if get_parent() is Node3D else target
+	_move_toward(world_target, walk_speed, delta)
 
-	var flat_dist := Vector2(position.x - target.x, position.z - target.z).length()
+	var flat_dist := Vector2(global_position.x - world_target.x, global_position.z - world_target.z).length()
 	if flat_dist <= waypoint_tolerance:
 		_set_state(GuardState.PATROL)
 

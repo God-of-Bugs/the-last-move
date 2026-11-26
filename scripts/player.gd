@@ -77,6 +77,7 @@ func _setup_inputs() -> void:
 		"interact": KEY_E,
 		"case_log": KEY_TAB,
 		"evidence_board": KEY_B,
+		"toggle_map": KEY_M,
 	}
 	for action in keys:
 		if not InputMap.has_action(action):

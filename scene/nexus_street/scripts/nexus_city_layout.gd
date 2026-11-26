@@ -6,9 +6,14 @@ extends RefCounted
 
 const CHUNK_SIZE := 64.0
 const CITY_HALF_EXTENT := 2 # Core city spans cx, cz in [-2, +2] (5x5 = 25 blocks = 320m x 320m)
+const NATIONAL_RESERVE_CHUNK := Vector2i(0, -2)
+const NATIONAL_RESERVE_ENTRANCE_POS := Vector3(0.0, 1.5, -103.8)
+const NATIONAL_RESERVE_WAYPOINT_POS := Vector3(0.0, 7.6, -103.8)
+const NATIONAL_RESERVE_BUILDING_ORIGIN := Vector3(0.0, 0.15, -124.0)
 
 enum District {
 	HERO_COMMERCIAL,
+	NATIONAL_RESERVE,
 	COMMERCIAL,
 	MARKET,
 	CORPORATE,
@@ -37,6 +42,8 @@ static func get_district(chunk: Vector2i) -> int:
 
 	if chunk == Vector2i(0, 0):
 		return District.HERO_COMMERCIAL
+	if chunk == Vector2i(0, -2):
+		return District.NATIONAL_RESERVE
 	if chunk == Vector2i(-1, -1):
 		return District.CIVIC_PARK
 	if chunk == Vector2i(-1, -2):
@@ -64,6 +71,8 @@ static func get_district_display_name(chunk: Vector2i) -> String:
 	match get_district(chunk):
 		District.HERO_COMMERCIAL:
 			return "Commercial Spine (Sector 7 Hero Street)"
+		District.NATIONAL_RESERVE:
+			return "Financial Plaza — National Reserve of India"
 		District.COMMERCIAL:
 			return "Commercial District"
 		District.MARKET:
@@ -82,6 +91,24 @@ static func get_district_display_name(chunk: Vector2i) -> String:
 			return "City Ring Boulevard (Perimeter)"
 		_:
 			return "Nexus City"
+
+
+static func get_chunk_road_type(chunk: Vector2i) -> String:
+	match get_district(chunk):
+		District.HERO_COMMERCIAL:
+			return "road_ns"
+		District.NATIONAL_RESERVE:
+			return "plaza_base"
+		District.COMMERCIAL:
+			return "road_ew" if chunk == Vector2i(-1, 0) else "road_ns"
+		District.MARKET:
+			return "road_bazaar"
+		District.CORPORATE:
+			return "road_ns" if ((chunk.x + chunk.y) % 2 == 0) else "plaza_base"
+		District.RESIDENTIAL:
+			return "road_ew" if (abs(chunk.x + chunk.y) % 2 == 1) else "plaza_base"
+		_:
+			return "plaza_base"
 
 
 static func deterministic_hash(cx: int, cz: int, salt: int = 0) -> int:

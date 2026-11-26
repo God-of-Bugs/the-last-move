@@ -15,9 +15,11 @@ var _objective_manager = null
 
 var _stealth_complete: bool = false
 var _checkpoint_active: bool = false
+var _checkpoint_reset_world_pos: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
+	_checkpoint_reset_world_pos = to_global(checkpoint_reset_position)
 	_resolve_references()
 	_connect_signals()
 
@@ -28,8 +30,12 @@ func _resolve_references() -> void:
 		return
 
 	_player = root_playable.get_node_or_null("Player") as CharacterBody3D
+	if not _player and is_inside_tree():
+		_player = get_tree().get_first_node_in_group("player") as CharacterBody3D
 	_guard = root_playable.get_node_or_null("Guard") as CharacterBody3D
 	_stealth_hud = root_playable.get_node_or_null("UI/StealthHUD") as CanvasLayer
+	if not _stealth_hud and is_inside_tree() and get_tree().current_scene:
+		_stealth_hud = get_tree().current_scene.get_node_or_null("UI/StealthHUD") as CanvasLayer
 	_objective_manager = preload("res://scripts/narrative/objective_manager.gd").instance
 
 	if _guard and not _stealth_complete:
@@ -126,7 +132,7 @@ func _on_checkpoint_trigger_entered(body: Node3D) -> void:
 	if body != _player:
 		return
 	# Record checkpoint — on next reset, player returns here.
-	checkpoint_reset_position = _player.global_position
+	_checkpoint_reset_world_pos = _player.global_position
 
 
 func _on_stealth_exit_entered(body: Node3D) -> void:
@@ -151,7 +157,7 @@ func _reset_player_to_checkpoint() -> void:
 		return
 
 	# Teleport player to checkpoint
-	_player.global_position = checkpoint_reset_position
+	_player.global_position = _checkpoint_reset_world_pos
 	_player.velocity = Vector3.ZERO
 
 	# Reset guard

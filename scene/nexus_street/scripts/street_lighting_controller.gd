@@ -59,6 +59,15 @@ func _input(event: InputEvent) -> void:
 				apply_preset(Preset.NIGHT)
 
 
+func _exit_tree() -> void:
+	_sign_mats.clear()
+	_mat_lamp = null
+	_mat_warm = null
+	_mat_cool = null
+	_mat_atm = null
+	_mat_beacon = null
+
+
 func apply_preset(preset: Preset) -> void:
 	current_preset = preset
 	var env := world_environment.environment if world_environment else null

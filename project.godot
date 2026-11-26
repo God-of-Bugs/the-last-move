@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="THE LAST MOVE"
-run/main_scene="res://scene/levels/blackout_playable.tscn"
+run/main_scene="res://scene/levels/nexus_city.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -21,6 +21,7 @@ InvestigationManager="*res://scripts/investigation/investigation_manager.gd"
 DeductionManager="*res://scripts/investigation/deduction_manager.gd"
 ObjectiveManager="*res://scripts/narrative/objective_manager.gd"
 DialogueManager="*res://scripts/narrative/dialogue_manager.gd"
+MissionFlow="*res://scripts/narrative/mission_flow.gd"
 
 [display]
 

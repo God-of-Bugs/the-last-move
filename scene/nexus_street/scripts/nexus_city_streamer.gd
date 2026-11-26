@@ -126,6 +126,8 @@ func _spawn_chunk(coords: Vector2i) -> void:
 	match district:
 		Layout.District.HERO_COMMERCIAL:
 			_populate_hero_chunk(chunk)
+		Layout.District.NATIONAL_RESERVE:
+			_populate_national_reserve_chunk(chunk)
 		Layout.District.COMMERCIAL:
 			_populate_commercial_chunk(chunk, coords, h)
 		Layout.District.MARKET:
@@ -224,6 +226,15 @@ func _populate_hero_chunk(chunk: Node3D) -> void:
 	_place(chunk, "tree", Vector3(5.8, 0.15, -23.5))
 	_place(chunk, "tree", Vector3(5.8, 0.15, -1.1), 0.0, 0.90)
 	_place(chunk, "tree", Vector3(5.8, 0.15, 23.5))
+
+
+func _populate_national_reserve_chunk(chunk: Node3D) -> void:
+	# Chunk (0, -2) provides the granite plaza pad under the mounted real NationalReserveBuilding.
+	_place(chunk, "plaza_base", Vector3.ZERO)
+	_place(chunk, "lamp", Vector3(-8.5, 0.15, 29.0), 0.0)
+	_place(chunk, "lamp", Vector3(8.5, 0.15, 29.0), PI)
+	_place(chunk, "tree", Vector3(-25.6, 0.15, 24.8), 0.0, 0.92)
+	_place(chunk, "tree", Vector3(25.6, 0.15, 24.8), 0.0, 0.92)
 
 
 func _populate_commercial_chunk(chunk: Node3D, coords: Vector2i, h: int) -> void:
@@ -344,8 +355,8 @@ func _populate_civic_park_chunk(chunk: Node3D) -> void:
 func _populate_civic_transit_chunk(chunk: Node3D) -> void:
 	_place(chunk, "plaza_base", Vector3.ZERO)
 	_place(chunk, "civic_hall", Vector3(-8.5, 0.15, 0.0), 0.0)
-	_place(chunk, "shelter", Vector3(24.5, 0.15, -11.0), 0.0)
-	_place(chunk, "shelter", Vector3(24.5, 0.15, 11.0), 0.0)
+	_place(chunk, "shelter", Vector3(14.5, 0.15, -11.0), 0.0)
+	_place(chunk, "shelter", Vector3(14.5, 0.15, 11.0), 0.0)
 	_place(chunk, "bench", Vector3(10.0, 0.15, -6.0), PI)
 	_place(chunk, "bench", Vector3(10.0, 0.15, 6.0), PI)
 	_place(chunk, "tree", Vector3(14.0, 0.15, -16.0))
@@ -399,6 +410,12 @@ func _cull_distant_streetlights(player_pos: Vector3) -> void:
 			var n3d := node as Node3D
 			var d2: float = n3d.global_position.distance_squared_to(player_pos)
 			n3d.visible = d2 <= max_dist_sq
+
+
+func _exit_tree() -> void:
+	_loaded_chunks.clear()
+	_scenes.clear()
+	_player_node = null
 
 
 func get_telemetry() -> Dictionary:

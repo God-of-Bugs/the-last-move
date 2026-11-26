@@ -1,9 +1,19 @@
 [gd_scene format=3 uid="uid://di7auhpwjye3i"]
 
-[ext_resource type="Script" uid="uid://cti3e0mqmxwg1" path="res://scene/nexus_street/scripts/nexus_city_world.gd" id="1_city_world"]
+[ext_resource type="Script" path="res://scene/nexus_street/scripts/nexus_city_world.gd" id="1_city_world"]
 [ext_resource type="Script" uid="uid://dk12fv40ypx3m" path="res://scene/nexus_street/scripts/street_lighting_controller.gd" id="2_light_ctrl"]
-[ext_resource type="Script" uid="uid://ca8p3ayq511bs" path="res://scene/nexus_street/scripts/nexus_city_streamer.gd" id="3_streamer"]
+[ext_resource type="Script" path="res://scene/nexus_street/scripts/nexus_city_streamer.gd" id="3_streamer"]
 [ext_resource type="PackedScene" uid="uid://uqxpnlmbofgw" path="res://scene/player/player.tscn" id="4_player"]
+[ext_resource type="PackedScene" path="res://scene/ui/objective_hud.tscn" id="5_ohud"]
+[ext_resource type="PackedScene" path="res://scene/ui/dialogue_box.tscn" id="6_dbox"]
+[ext_resource type="PackedScene" path="res://scene/ui/navigation_hud.tscn" id="7_navhud"]
+[ext_resource type="PackedScene" path="res://scene/levels/national_reserve_building.tscn" id="8_reserve"]
+[ext_resource type="PackedScene" path="res://scene/ui/evidence_notification.tscn" id="9_evnotif"]
+[ext_resource type="PackedScene" path="res://scene/ui/case_log.tscn" id="10_caselog"]
+[ext_resource type="PackedScene" path="res://scene/ui/evidence_board.tscn" id="11_evboard"]
+[ext_resource type="PackedScene" path="res://scene/ui/inspection_modal.tscn" id="12_inspect"]
+[ext_resource type="PackedScene" path="res://scene/ui/narrative_message.tscn" id="13_nmsg"]
+[ext_resource type="PackedScene" path="res://scene/ui/stealth_hud.tscn" id="14_stealth"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_city"]
 sky_top_color = Color(0.28, 0.5, 0.78, 1)
@@ -71,17 +81,44 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 1.05, 18)
 script = ExtResource("3_streamer")
 lighting_controller = NodePath("../StreetLightingController")
 
+[node name="NationalReserveBuilding" parent="." instance=ExtResource("8_reserve")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -124)
+
 [node name="HudLayer" type="CanvasLayer" parent="." unique_id=1826017781]
 
 [node name="Panel" type="PanelContainer" parent="HudLayer" unique_id=156272348]
-offset_left = 12.0
-offset_top = 12.0
-offset_right = 560.0
-offset_bottom = 84.0
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -360.0
+offset_top = 68.0
+offset_right = -16.0
+offset_bottom = 128.0
+grow_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_city_hud")
 
 [node name="Label" type="Label" parent="HudLayer/Panel" unique_id=1206949549]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 11
 text = "NEXUS CITY"
+
+[node name="UI" type="Node" parent="."]
+
+[node name="ObjectiveHUD" parent="UI" instance=ExtResource("5_ohud")]
+
+[node name="DialogueBox" parent="UI" instance=ExtResource("6_dbox")]
+
+[node name="NavigationHUD" parent="UI" instance=ExtResource("7_navhud")]
+
+[node name="EvidenceNotification" parent="UI" instance=ExtResource("9_evnotif")]
+
+[node name="CaseLog" parent="UI" instance=ExtResource("10_caselog")]
+
+[node name="EvidenceBoard" parent="UI" instance=ExtResource("11_evboard")]
+
+[node name="InspectionModal" parent="UI" instance=ExtResource("12_inspect")]
+
+[node name="NarrativeMessage" parent="UI" instance=ExtResource("13_nmsg")]
+
+[node name="StealthHUD" parent="UI" instance=ExtResource("14_stealth")]

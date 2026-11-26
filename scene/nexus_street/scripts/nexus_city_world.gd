@@ -4,6 +4,8 @@
 extends Node3D
 
 const LightingScript = preload("res://scene/nexus_street/scripts/street_lighting_controller.gd")
+const Layout = preload("res://scene/nexus_street/scripts/nexus_city_layout.gd")
+const MissionFlowScript = preload("res://scripts/narrative/mission_flow.gd")
 
 @onready var lighting: Node = $StreetLightingController
 @onready var streamer: Node3D = $NexusCityStreamer
@@ -17,24 +19,62 @@ var _frame: int = 0
 var _walk_frame: int = 0
 var _hud_timer: float = 0.0
 
-var _artifact_dir := "C:/Users/mayan/.gemini/antigravity/brain/6dfedbdb-c813-4aea-b5a1-c0b6e7b773f4"
-var _scratch_dir := "C:/Users/mayan/OneDrive/Documents/the-last-move/scratch/city_captures"
+var _capture_dir := "user://city_captures"
+var _artifact_dir := ""
 
 
 func _ready() -> void:
-	DirAccess.make_dir_recursive_absolute(_scratch_dir)
-	for arg in OS.get_cmdline_args():
+	var all_args: PackedStringArray = OS.get_cmdline_args() + OS.get_cmdline_user_args()
+	for arg in all_args:
 		if arg == "--smoke-test":
 			_is_smoke_test = true
 		elif arg == "--perf-check":
 			_is_perf_check = true
 		elif arg == "--record-walk":
 			_record_walk = true
+		elif arg.begins_with("--capture-dir="):
+			_capture_dir = arg.trim_prefix("--capture-dir=")
+		elif arg.begins_with("--artifact-dir="):
+			_artifact_dir = arg.trim_prefix("--artifact-dir=")
+
+	if _is_smoke_test or _record_walk:
+		DirAccess.make_dir_recursive_absolute(_capture_dir)
 
 	var player := get_tree().get_first_node_in_group("player") as CharacterBody3D
 	if player and (_is_smoke_test or _is_perf_check):
 		player.control_enabled = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif not _is_smoke_test and not _is_perf_check:
+		var om_script := preload("res://scripts/narrative/objective_manager.gd")
+		if om_script and om_script.instance:
+			if om_script.instance.get_current_objective().is_empty():
+				om_script.instance.set_objective("LOCATE THE NATIONAL RESERVE")
+			om_script.instance.set_waypoint(Layout.NATIONAL_RESERVE_WAYPOINT_POS, "NATIONAL RESERVE")
+
+		var mf = MissionFlowScript.instance
+		var should_onboard: bool = (mf == null) or (not mf.city_onboarding_shown)
+		if should_onboard:
+			if mf:
+				mf.city_onboarding_shown = true
+			call_deferred("_show_city_onboarding")
+
+
+func _show_city_onboarding() -> void:
+	if not is_inside_tree():
+		return
+	var t := get_tree().create_timer(0.8)
+	t.timeout.connect(func():
+		if not is_inside_tree():
+			return
+		var dbox := find_child("DialogueBox", true, false)
+		if dbox and dbox.has_method("show_transient_line"):
+			dbox.show_transient_line(
+				"NAVIGATION",
+				"Follow the waypoint to locate the National Reserve. Press M to open the city map.",
+				Color(0.35, 0.75, 0.95),
+				5.0
+			)
+	)
 
 
 func _input(event: InputEvent) -> void:
@@ -71,7 +111,7 @@ func _update_hud() -> void:
 		"FPS: %.0f (%.1f ms)  |  Draw Calls: %d  |  Mem: %.1f MB  |  Chunk %s (%d active)\n" % [
 			fps, ft_ms, draws, mem_mb, str(chunk_c), active_c
 		] +
-		"[WASD] Move  [Shift] Sprint  [2] Day  [3] Sunset  [4] Night  [F1] HUD  [Esc] Mouse"
+		"[WASD] Move  [Shift] Sprint  [M] Map  [2/3/4] Time  [F1] HUD  [Esc] Mouse"
 	)
 
 
@@ -175,7 +215,7 @@ func _run_smoke_sequence() -> void:
 			_walk_frame += 1
 			var img := get_viewport().get_texture().get_image()
 			if img and not img.is_empty():
-				img.save_png("%s/city_walk_%03d.png" % [_scratch_dir, _walk_frame])
+				img.save_png("%s/city_walk_%03d.png" % [_capture_dir, _walk_frame])
 
 	elif (_record_walk and _frame >= 320) or (not _record_walk and _frame >= 225):
 		print("\n[NexusCityWorld] All district checks & traversal captures complete.")
@@ -199,8 +239,9 @@ func _save_shot(filename: String) -> void:
 	var img := get_viewport().get_texture().get_image()
 	if not img or img.is_empty():
 		return
-	img.save_png(_artifact_dir + "/" + filename)
-	img.save_png(_scratch_dir + "/" + filename)
+	if not _artifact_dir.is_empty():
+		img.save_png(_artifact_dir.path_join(filename))
+	img.save_png(_capture_dir.path_join(filename))
 	print("[NexusCityWorld] Saved: ", filename)
 
 

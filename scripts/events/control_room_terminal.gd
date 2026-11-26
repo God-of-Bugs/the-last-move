@@ -33,6 +33,8 @@ func _resolve_references() -> void:
 
 	zfc_controller = root_playable.get_node_or_null("ZeroFirstContact")
 	player = root_playable.get_node_or_null("Player") as CharacterBody3D
+	if not player and is_inside_tree():
+		player = get_tree().get_first_node_in_group("player") as CharacterBody3D
 	monitor_label = root_playable.get_node_or_null("ZeroMonitor/Label3D") as Label3D
 	service_trigger = root_playable.get_node_or_null("ServiceAccessTrigger") as Area3D
 

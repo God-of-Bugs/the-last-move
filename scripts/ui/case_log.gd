@@ -52,10 +52,13 @@ func open_log() -> void:
 	if player and "control_enabled" in player and not player.control_enabled:
 		return
 		
-	# Ensure EvidenceBoard is closed if currently open
+	# Ensure EvidenceBoard and NavigationHUD map are closed if currently open
 	var eboard = get_node_or_null("../EvidenceBoard")
 	if eboard and eboard.is_open:
 		eboard.close_board()
+	var navhud = get_node_or_null("../NavigationHUD")
+	if navhud and "is_map_open" in navhud and navhud.is_map_open:
+		navhud.close_map()
 
 	is_open = true
 	prev_mouse_mode = Input.mouse_mode

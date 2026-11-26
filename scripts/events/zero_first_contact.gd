@@ -51,13 +51,28 @@ func _ready() -> void:
 	_connect_signals()
 
 
+func _exit_tree() -> void:
+	var dm = preload("res://scripts/investigation/deduction_manager.gd").instance
+	if dm:
+		if dm.master_deduction_completed.is_connected(_on_master_deduction_completed):
+			dm.master_deduction_completed.disconnect(_on_master_deduction_completed)
+		if dm.board_toggled.is_connected(_on_board_toggled):
+			dm.board_toggled.disconnect(_on_board_toggled)
+
+
 func _resolve_scene_nodes() -> void:
 	var root_playable := get_parent()
 	if not root_playable:
 		return
 
 	player = root_playable.get_node_or_null("Player") as CharacterBody3D
+	if not player and is_inside_tree():
+		player = get_tree().get_first_node_in_group("player") as CharacterBody3D
+
 	narrative_ui = root_playable.get_node_or_null("UI/NarrativeMessage") as CanvasLayer
+	if not narrative_ui and is_inside_tree() and get_tree().current_scene:
+		narrative_ui = get_tree().current_scene.get_node_or_null("UI/NarrativeMessage") as CanvasLayer
+
 	emergency_lights = root_playable.get_node_or_null("EmergencyLights") as Node3D
 	control_trigger = root_playable.get_node_or_null("ControlRoomTrigger") as Area3D
 	monitor_label = root_playable.get_node_or_null("ZeroMonitor/Label3D") as Label3D
@@ -74,6 +89,10 @@ func _resolve_scene_nodes() -> void:
 	if env_node:
 		dir_light = env_node.get_node_or_null("Lighting/DirectionalLight3D") as DirectionalLight3D
 		world_env = env_node.get_node_or_null("Environment/WorldEnvironment") as WorldEnvironment
+	if not dir_light and is_inside_tree() and get_tree().current_scene:
+		dir_light = get_tree().current_scene.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+	if not world_env and is_inside_tree() and get_tree().current_scene:
+		world_env = get_tree().current_scene.get_node_or_null("WorldEnvironment") as WorldEnvironment
 
 	if dir_light:
 		original_directional_energy = dir_light.light_energy
@@ -104,6 +123,8 @@ func _on_master_deduction_completed() -> void:
 	# Check if EvidenceBoard is open
 	var root_playable := get_parent()
 	var eboard = root_playable.get_node_or_null("UI/EvidenceBoard") if root_playable else null
+	if not eboard and is_inside_tree() and get_tree().current_scene:
+		eboard = get_tree().current_scene.get_node_or_null("UI/EvidenceBoard")
 	if eboard and eboard.is_open:
 		current_state = SequenceState.ARMED_WAITING_FOR_CLOSE
 	else:
@@ -134,9 +155,16 @@ func _execute_lighting_disturbance() -> void:
 	current_state = SequenceState.DISTURBANCE
 	sequence_started.emit()
 
+	if dir_light:
+		original_directional_energy = dir_light.light_energy
+	if world_env and world_env.environment:
+		original_ambient_energy = world_env.environment.ambient_light_energy
+
 	# Clear any pending evidence notifications so they never collide with ZERO
 	var root_playable := get_parent()
 	var notif = root_playable.get_node_or_null("UI/EvidenceNotification") if root_playable else null
+	if not notif and is_inside_tree() and get_tree().current_scene:
+		notif = get_tree().current_scene.get_node_or_null("UI/EvidenceNotification")
 	if notif and notif.has_method("clear_queue"):
 		notif.clear_queue()
 

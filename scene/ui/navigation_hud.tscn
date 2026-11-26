@@ -1,0 +1,258 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/navigation_hud.gd" id="1_nav_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_compass"]
+bg_color = Color(0.05, 0.07, 0.1, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.32, 0.68, 0.84, 0.78)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_map_panel"]
+bg_color = Color(0.05, 0.07, 0.1, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.34, 0.74, 0.9, 0.88)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_legend"]
+bg_color = Color(0.07, 0.1, 0.14, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24, 0.36, 0.46, 0.75)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="NavigationHUD" type="CanvasLayer"]
+process_mode = 3
+layer = 14
+script = ExtResource("1_nav_hud")
+
+[node name="WaypointLayer" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="WaypointBadge" type="Control" parent="WaypointLayer"]
+custom_minimum_size = Vector2(140, 52)
+layout_mode = 0
+offset_right = 140.0
+offset_bottom = 52.0
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="WaypointLayer/WaypointBadge"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Diamond" type="Label" parent="WaypointLayer/WaypointBadge/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.86, 0.98, 0.96)
+theme_override_colors/font_outline_color = Color(0.03, 0.05, 0.08, 0.95)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "◈"
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="WaypointLayer/WaypointBadge/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 0.95)
+theme_override_colors/font_outline_color = Color(0.03, 0.05, 0.08, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "NATIONAL RESERVE"
+horizontal_alignment = 1
+
+[node name="DistLabel" type="Label" parent="WaypointLayer/WaypointBadge/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.32, 0.96)
+theme_override_colors/font_outline_color = Color(0.03, 0.05, 0.08, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 11
+text = "0 m"
+horizontal_alignment = 1
+
+[node name="CompassContainer" type="PanelContainer" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -170.0
+offset_top = 16.0
+offset_right = 170.0
+offset_bottom = 58.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_compass")
+
+[node name="Margin" type="MarginContainer" parent="CompassContainer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 4
+
+[node name="CompassCanvas" type="Control" parent="CompassContainer/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MapLayer" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 28
+
+[node name="MapBackdrop" type="ColorRect" parent="MapLayer"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.05, 0.78)
+
+[node name="CenterContainer" type="CenterContainer" parent="MapLayer/MapBackdrop"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MapPanel" type="PanelContainer" parent="MapLayer/MapBackdrop/CenterContainer"]
+custom_minimum_size = Vector2(780, 560)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_map_panel")
+
+[node name="Margin" type="MarginContainer" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_font_sizes/font_size = 16
+text = "NEXUS CITY // SCHEMATIC SECTOR MAP"
+
+[node name="CloseButton" type="Button" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox/Header"]
+layout_mode = 2
+text = "Close Map [M]"
+
+[node name="BodySplit" type="HBoxContainer" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="MapFrame" type="PanelContainer" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox/BodySplit"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_legend")
+
+[node name="MapCanvas" type="Control" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox/BodySplit/MapFrame"]
+layout_mode = 2
+
+[node name="LegendPanel" type="PanelContainer" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox/BodySplit"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_legend")
+
+[node name="LegendMargin" type="MarginContainer" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox/BodySplit/LegendPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="LegendVBox" type="VBoxContainer" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox/BodySplit/LegendPanel/LegendMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LegendHeading" type="Label" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox/BodySplit/LegendPanel/LegendMargin/LegendVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.84, 0.96, 1)
+theme_override_font_sizes/font_size = 12
+text = "// MAP LEGEND"
+
+[node name="PlayerKey" type="Label" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox/BodySplit/LegendPanel/LegendMargin/LegendVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.76, 0.25, 1)
+theme_override_font_sizes/font_size = 12
+text = "▲  Detective Aarav (Heading)"
+
+[node name="ReserveKey" type="Label" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox/BodySplit/LegendPanel/LegendMargin/LegendVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "◆  National Reserve Entrance"
+
+[node name="RoadKey" type="Label" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox/BodySplit/LegendPanel/LegendMargin/LegendVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.8, 0.88, 1)
+theme_override_font_sizes/font_size = 12
+text = "■  Avenues & Interior Streets"
+
+[node name="Sep" type="HSeparator" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox/BodySplit/LegendPanel/LegendMargin/LegendVBox"]
+layout_mode = 2
+
+[node name="StatusHeading" type="Label" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox/BodySplit/LegendPanel/LegendMargin/LegendVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.84, 0.96, 1)
+theme_override_font_sizes/font_size = 12
+text = "// LIVE TELEMETRY"
+
+[node name="PlayerCoordsLabel" type="Label" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox/BodySplit/LegendPanel/LegendMargin/LegendVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.92, 0.96, 1)
+theme_override_font_sizes/font_size = 11
+text = "Sector (0, 0)"
+autowrap_mode = 2
+
+[node name="TargetDistLabel" type="Label" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox/BodySplit/LegendPanel/LegendMargin/LegendVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.32, 1)
+theme_override_font_sizes/font_size = 12
+text = "Target: 0 m"
+autowrap_mode = 2
+
+[node name="Disclaimer" type="Label" parent="MapLayer/MapBackdrop/CenterContainer/MapPanel/Margin/VBox/BodySplit/LegendPanel/LegendMargin/LegendVBox"]
+layout_mode = 2
+size_flags_vertical = 10
+theme_override_colors/font_color = Color(0.58, 0.65, 0.74, 0.85)
+theme_override_font_sizes/font_size = 10
+text = "Simplified layout schematic built directly from NexusCityLayout (5x5 core blocks, 320m x 320m). North is up (-Z)."
+autowrap_mode = 2
