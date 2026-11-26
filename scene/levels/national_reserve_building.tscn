@@ -18,11 +18,25 @@ emission = Color(0.95, 0.74, 0.28, 1)
 emission_energy_multiplier = 2.2
 
 [sub_resource type="BoxMesh" id="BoxMesh_apron"]
-material = ExtResource("3_granite")
-size = Vector3(14.0, 0.16, 4.4)
+material = ExtResource("2_sandstone")
+size = Vector3(13.6, 0.05, 24.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_apron"]
-size = Vector3(14.0, 0.16, 4.4)
+size = Vector3(13.6, 0.05, 24.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_foundation"]
+size = Vector3(76.2, 0.3, 56.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bollard"]
+material = ExtResource("3_granite")
+size = Vector3(1.1, 1.35, 1.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bollard"]
+size = Vector3(1.1, 1.35, 1.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bollard_cap"]
+material = SubResource("StandardMaterial3D_spire_beacon")
+size = Vector3(0.65, 0.18, 0.65)
 
 [sub_resource type="BoxMesh" id="BoxMesh_south_flank"]
 material = ExtResource("2_sandstone")
@@ -88,14 +102,64 @@ script = ExtResource("1_reserve_bldg")
 
 [node name="ExteriorShell" type="Node3D" parent="."]
 
-[node name="ForecourtApron" type="StaticBody3D" parent="ExteriorShell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 26.0)
+[node name="CompoundFoundation" type="StaticBody3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.155, -2.0)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorShell/ForecourtApron"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorShell/CompoundFoundation"]
+shape = SubResource("BoxShape3D_foundation")
+
+[node name="ForecourtWalkway" type="StaticBody3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 32.6)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorShell/ForecourtWalkway"]
 mesh = SubResource("BoxMesh_apron")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorShell/ForecourtApron"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorShell/ForecourtWalkway"]
 shape = SubResource("BoxShape3D_apron")
+
+[node name="ForecourtBollard_SW" type="StaticBody3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0.675, 42.0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorShell/ForecourtBollard_SW"]
+mesh = SubResource("BoxMesh_bollard")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorShell/ForecourtBollard_SW"]
+shape = SubResource("BoxShape3D_bollard")
+
+[node name="Cap" type="MeshInstance3D" parent="ExteriorShell/ForecourtBollard_SW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("BoxMesh_bollard_cap")
+
+[node name="ForecourtBollard_SE" type="StaticBody3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 0.675, 42.0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorShell/ForecourtBollard_SE"]
+mesh = SubResource("BoxMesh_bollard")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorShell/ForecourtBollard_SE"]
+shape = SubResource("BoxShape3D_bollard")
+
+[node name="Cap" type="MeshInstance3D" parent="ExteriorShell/ForecourtBollard_SE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("BoxMesh_bollard_cap")
+
+[node name="ForecourtBollard_NW" type="StaticBody3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0.675, 29.0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorShell/ForecourtBollard_NW"]
+mesh = SubResource("BoxMesh_bollard")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorShell/ForecourtBollard_NW"]
+shape = SubResource("BoxShape3D_bollard")
+
+[node name="ForecourtBollard_NE" type="StaticBody3D" parent="ExteriorShell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 0.675, 29.0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ExteriorShell/ForecourtBollard_NE"]
+mesh = SubResource("BoxMesh_bollard")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorShell/ForecourtBollard_NE"]
+shape = SubResource("BoxShape3D_bollard")
 
 [node name="SouthFacade_West" type="MeshInstance3D" parent="ExteriorShell"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.7, 3.0, 20.42)

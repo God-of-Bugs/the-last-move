@@ -82,7 +82,7 @@ script = ExtResource("3_streamer")
 lighting_controller = NodePath("../StreetLightingController")
 
 [node name="NationalReserveBuilding" parent="." instance=ExtResource("8_reserve")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, -124)
+transform = Transform3D(0.68, 0, 0, 0, 0.68, 0, 0, 0, 0.68, 0, 0.15, -132)
 
 [node name="HudLayer" type="CanvasLayer" parent="." unique_id=1826017781]
 

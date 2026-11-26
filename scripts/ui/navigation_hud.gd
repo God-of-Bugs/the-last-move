@@ -334,8 +334,8 @@ func _on_draw_city_map() -> void:
 
 	# 2. Highlight National Reserve physical compound footprint & Grand South Entrance
 	var reserve_screen := _world_to_map(Layout.NATIONAL_RESERVE_ENTRANCE_POS, origin, side)
-	var reserve_bldg_tl := _world_to_map(Vector3(-37.8, 0.0, -155.7), origin, side)
-	var reserve_bldg_br := _world_to_map(Vector3(37.4, 0.0, -103.8), origin, side)
+	var reserve_bldg_tl := _world_to_map(Vector3(-25.7, 0.0, -153.6), origin, side)
+	var reserve_bldg_br := _world_to_map(Vector3(25.4, 0.0, -118.26), origin, side)
 	map_canvas.draw_rect(Rect2(reserve_bldg_tl, reserve_bldg_br - reserve_bldg_tl), Color(0.24, 0.56, 0.68, 0.42), true)
 	map_canvas.draw_rect(Rect2(reserve_bldg_tl, reserve_bldg_br - reserve_bldg_tl), Color(0.45, 0.92, 1.0, 0.95), false, 1.5)
 

@@ -6,8 +6,8 @@ extends Node3D
 const BANK_PLAYABLE_PATH := "res://scene/levels/blackout_playable.tscn"
 const ObjectiveManagerScript := preload("res://scripts/narrative/objective_manager.gd")
 
-@export var mount_distance_m: float = 98.0
-@export var visibility_cull_distance_m: float = 148.0
+@export var mount_distance_m: float = 82.0
+@export var visibility_cull_distance_m: float = 165.0
 
 @onready var interior_anchor: Node3D = $InteriorAnchor
 
@@ -35,7 +35,7 @@ func _resolve_player() -> void:
 
 
 func get_entrance_world_pos() -> Vector3:
-	return global_position + Vector3(0.0, 1.5, 20.2)
+	return to_global(Vector3(0.0, 2.2, 20.2))
 
 
 func get_scanner_world_pos() -> Vector3:
@@ -43,7 +43,7 @@ func get_scanner_world_pos() -> Vector3:
 		var scanner := _bank_instance.find_child("ExteriorBiometricReader", true, false) as Node3D
 		if scanner:
 			return scanner.global_position
-	return global_position + Vector3(2.4, 1.4, 21.2)
+	return to_global(Vector3(2.4, 1.4, 21.2))
 
 
 func force_mount_interior() -> void:
@@ -64,16 +64,16 @@ func _evaluate_streaming() -> void:
 	var entrance_pos := get_entrance_world_pos()
 	var dist := _player.global_position.distance_to(entrance_pos)
 
-	# Stream in interior once player enters Financial Avenue / Reserve precinct
-	if not _is_mounted and (_player.global_position.z <= -28.0 or dist <= mount_distance_m):
+	# Stream in interior once player enters Chunk (0, -1) / Financial Avenue so Chunk (0, -2) is already active
+	if not _is_mounted and (_player.global_position.z <= -36.0 or dist <= mount_distance_m):
 		_mount_reserve_interior()
 
 	if _is_mounted and interior_anchor:
-		var should_show := dist <= visibility_cull_distance_m or _player.global_position.z <= -20.0
+		var should_show := dist <= visibility_cull_distance_m or _player.global_position.z <= -32.0
 		if interior_anchor.visible != should_show:
 			interior_anchor.visible = should_show
 
-	if not _approach_triggered and dist <= 18.0:
+	if not _approach_triggered and dist <= 16.0:
 		_trigger_approach_feedback()
 
 
@@ -111,6 +111,16 @@ func _mount_reserve_interior() -> void:
 		interior_anchor.add_child(bank)
 	else:
 		add_child(bank)
+
+	# Keep CharacterBody3D guards at true 1:1 human scale & ensure South Gate guard stands cleanly on forecourt
+	var inv_scale := 1.0 / maxf(scale.x, 0.01)
+	for g_name in ["ExteriorGuard", "Guard"]:
+		var g := bank.get_node_or_null(g_name) as CharacterBody3D
+		if g:
+			g.scale = Vector3.ONE * inv_scale
+			g.velocity = Vector3.ZERO
+			if g_name == "ExteriorGuard":
+				g.position = Vector3(4.3, 0.02, 22.4)
 
 	if _player and is_instance_valid(_player):
 		var player_cam := _player.get_node_or_null("CameraPivot/SpringArm3D/Camera3D") as Camera3D

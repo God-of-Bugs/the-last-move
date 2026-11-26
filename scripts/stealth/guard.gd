@@ -171,6 +171,17 @@ func _physics_process(delta: float) -> void:
 
 func _apply_gravity(delta: float) -> void:
 	if not is_on_floor():
+		# Do not fall into void while surrounding city chunks are still unstreamed
+		if is_inside_tree() and get_world_3d():
+			var space := get_world_3d().direct_space_state
+			var q := PhysicsRayQueryParameters3D.create(
+				global_position + Vector3(0.0, 0.5, 0.0),
+				global_position + Vector3(0.0, -4.5, 0.0)
+			)
+			q.exclude = [get_rid()]
+			if space.intersect_ray(q).is_empty():
+				velocity.y = 0.0
+				return
 		velocity.y -= _gravity * delta
 	else:
 		velocity.y = 0.0

@@ -7,9 +7,10 @@ extends RefCounted
 const CHUNK_SIZE := 64.0
 const CITY_HALF_EXTENT := 2 # Core city spans cx, cz in [-2, +2] (5x5 = 25 blocks = 320m x 320m)
 const NATIONAL_RESERVE_CHUNK := Vector2i(0, -2)
-const NATIONAL_RESERVE_ENTRANCE_POS := Vector3(0.0, 1.5, -103.8)
-const NATIONAL_RESERVE_WAYPOINT_POS := Vector3(0.0, 7.6, -103.8)
-const NATIONAL_RESERVE_BUILDING_ORIGIN := Vector3(0.0, 0.15, -124.0)
+const NATIONAL_RESERVE_BUILDING_SCALE := 0.68
+const NATIONAL_RESERVE_BUILDING_ORIGIN := Vector3(0.0, 0.15, -132.0)
+const NATIONAL_RESERVE_ENTRANCE_POS := Vector3(0.0, 1.5, -118.264)
+const NATIONAL_RESERVE_WAYPOINT_POS := Vector3(0.0, 6.0, -118.264)
 
 enum District {
 	HERO_COMMERCIAL,
