@@ -51,8 +51,6 @@ const WHEEL_RADIUS := 0.33
 @onready var cam: Camera3D = $VehicleCameraPivot/SpringArm3D/Camera3D
 
 @onready var drive_hud: CanvasLayer = get_node_or_null("DrivingHUD") as CanvasLayer
-@onready var speed_label: Label = get_node_or_null("DrivingHUD/Panel/HBox/SpeedLabel") as Label
-@onready var hint_label: Label = get_node_or_null("DrivingHUD/Panel/HBox/HintLabel") as Label
 
 var is_occupied: bool = false
 var _driver: CharacterBody3D = null
@@ -60,6 +58,8 @@ var _forward_speed: float = 0.0
 var _prev_forward_speed: float = 0.0
 var _longitudinal_accel: float = 0.0
 var _reverse_hold_timer: float = 0.0
+var _hud_is_reverse: bool = false
+var _hud_handbrake_active: bool = false
 var _steer_angle: float = 0.0
 var _wheel_spin: float = 0.0
 var _orbit_yaw_offset: float = 0.0
@@ -158,6 +158,8 @@ func enter_vehicle(player: CharacterBody3D) -> void:
 	_orbit_yaw_offset = 0.0
 	_orbit_pitch = -0.18
 	_mouse_look_idle_time = 99.0
+	_hud_is_reverse = false
+	_hud_handbrake_active = false
 
 	if cam_spring and _driver:
 		cam_spring.add_excluded_object(_driver.get_rid())
@@ -305,11 +307,13 @@ func _physics_process(delta: float) -> void:
 	var braking_visual := false
 	var prev_speed := _forward_speed
 	var active_grip := lateral_grip
+	_hud_handbrake_active = false
 
 	if is_occupied and not paused:
 		var throttle := Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
 		var steer_in := Input.get_action_strength("move_left") - Input.get_action_strength("move_right")
 		var handbrake := Input.is_action_pressed("handbrake")
+		_hud_handbrake_active = handbrake
 
 		# Crisp turn-in and natural self-centering steering return
 		var active_steer_rate := steer_speed if absf(steer_in) > 0.05 else steer_return_speed
@@ -319,12 +323,15 @@ func _physics_process(delta: float) -> void:
 			_forward_speed = move_toward(_forward_speed, 0.0, handbrake_rate * delta)
 			braking_visual = true
 			active_grip = handbrake_lateral_grip
+			_hud_is_reverse = _forward_speed < -0.15
 		elif throttle > 0.05:
 			_reverse_hold_timer = 0.0
 			if _forward_speed < -0.35:
 				_forward_speed = move_toward(_forward_speed, 0.0, brake_rate * delta)
 				braking_visual = true
+				_hud_is_reverse = true
 			else:
+				_hud_is_reverse = false
 				# Snappier low-end launch torque that tapers smoothly toward cruising speed
 				var fwd_ratio := clampf(maxf(_forward_speed, 0.0) / maxf(max_forward_speed, 0.01), 0.0, 1.0)
 				var torque_mult := lerpf(1.22, 0.62, pow(fwd_ratio, 0.85))
@@ -334,16 +341,20 @@ func _physics_process(delta: float) -> void:
 				_forward_speed = move_toward(_forward_speed, 0.0, brake_rate * delta)
 				_reverse_hold_timer = reverse_engage_delay
 				braking_visual = true
+				_hud_is_reverse = false
 			elif _reverse_hold_timer > 0.0:
 				_forward_speed = 0.0
 				_reverse_hold_timer = maxf(0.0, _reverse_hold_timer - delta)
 				braking_visual = true
+				_hud_is_reverse = false
 			else:
 				_forward_speed = move_toward(_forward_speed, throttle * max_reverse_speed, reverse_accel_rate * delta)
 				braking_visual = true
+				_hud_is_reverse = true
 		else:
 			_reverse_hold_timer = 0.0
 			_forward_speed = move_toward(_forward_speed, 0.0, coast_drag * delta)
+			_hud_is_reverse = _forward_speed < -0.15
 
 		# Speed-sensitive steering: nimble at urban intersections, calm at cruising speed
 		if absf(_forward_speed) > 0.20:
@@ -478,18 +489,26 @@ func _update_camera(delta: float) -> void:
 
 
 func _update_driving_hud() -> void:
-	if drive_hud:
-		drive_hud.visible = is_occupied
-	if not is_occupied:
+	if not drive_hud:
 		return
-	var kmh := int(roundf(absf(_forward_speed) * 3.6))
-	if speed_label:
-		speed_label.text = "%d km/h" % kmh
-	if hint_label:
-		if absf(_forward_speed) <= max_exit_speed:
-			hint_label.text = "[WASD] Drive  [SPACE] Brake\n[E] Exit Vehicle"
-		else:
-			hint_label.text = "[WASD] Drive  [SPACE] Brake\nSlow down to Exit"
+	if drive_hud.has_method("set_active"):
+		if not is_occupied:
+			drive_hud.set_active(false)
+			return
+		drive_hud.visible = true
+	else:
+		drive_hud.visible = is_occupied
+		if not is_occupied:
+			return
+
+	var horiz_vel := Vector3(velocity.x, 0.0, velocity.z)
+	if drive_hud.has_method("update_telemetry"):
+		drive_hud.update_telemetry(
+			horiz_vel,
+			_hud_is_reverse,
+			_hud_handbrake_active,
+			absf(_forward_speed) <= max_exit_speed
+		)
 
 
 func _show_transient_notice(msg: String) -> void:

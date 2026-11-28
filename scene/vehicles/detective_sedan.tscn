@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/vehicles/detective_sedan.gd" id="1_sedan_scr"]
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="2_interactable"]
+[ext_resource type="PackedScene" path="res://scene/ui/vehicle_hud.tscn" id="3_veh_hud"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_lower_body"]
 size = Vector3(1.82, 0.60, 4.44)
@@ -115,22 +116,6 @@ radial_segments = 12
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_door_interact"]
 radius = 1.65
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_drive_hud"]
-content_margin_left = 14.0
-content_margin_top = 8.0
-content_margin_right = 14.0
-content_margin_bottom = 8.0
-bg_color = Color(0.05, 0.07, 0.1, 0.86)
-border_width_left = 2
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.32, 0.72, 0.88, 0.8)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
 
 [node name="DetectiveSedan" type="CharacterBody3D"]
 collision_layer = 1
@@ -303,32 +288,4 @@ margin = 0.25
 [node name="Camera3D" type="Camera3D" parent="VehicleCameraPivot/SpringArm3D"]
 fov = 64.0
 
-[node name="DrivingHUD" type="CanvasLayer" parent="."]
-visible = false
-layer = 8
-
-[node name="Panel" type="PanelContainer" parent="DrivingHUD"]
-offset_left = 24.0
-offset_top = 88.0
-offset_right = 268.0
-offset_bottom = 152.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_drive_hud")
-
-[node name="HBox" type="VBoxContainer" parent="DrivingHUD/Panel"]
-layout_mode = 2
-theme_override_constants/separation = 3
-alignment = 1
-
-[node name="SpeedLabel" type="Label" parent="DrivingHUD/Panel/HBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.38, 0.86, 0.98, 1)
-theme_override_font_sizes/font_size = 15
-text = "0 km/h"
-
-[node name="HintLabel" type="Label" parent="DrivingHUD/Panel/HBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.88, 0.92, 0.96, 0.92)
-theme_override_font_sizes/font_size = 10
-text = "[WASD] Drive  [SPACE] Brake
-[E] Exit Vehicle"
+[node name="DrivingHUD" parent="." instance=ExtResource("3_veh_hud")]
