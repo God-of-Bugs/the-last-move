@@ -8,15 +8,21 @@ signal driver_entered(driver: Node3D)
 signal driver_exited(driver: Node3D)
 
 @export_group("Handling")
-@export var max_forward_speed: float = 18.0       # ~65 km/h urban detective pace
-@export var max_reverse_speed: float = 6.5
-@export var accel_rate: float = 10.5
-@export var brake_rate: float = 20.0
-@export var handbrake_rate: float = 32.0
-@export var coast_drag: float = 5.5
-@export var max_steer_rad: float = 0.48
-@export var steer_speed: float = 4.2
-@export var turn_response: float = 2.35
+@export var max_forward_speed: float = 19.5       # ~70 km/h urban detective pace
+@export var max_reverse_speed: float = 7.0
+@export var accel_rate: float = 13.5
+@export var reverse_accel_rate: float = 8.2
+@export var brake_rate: float = 24.5
+@export var handbrake_rate: float = 28.5
+@export var coast_drag: float = 2.4
+@export var max_steer_rad: float = 0.52
+@export var steer_speed: float = 6.0
+@export var steer_return_speed: float = 8.8
+@export var turn_response: float = 2.75
+@export var handbrake_turn_boost: float = 1.24
+@export var lateral_grip: float = 14.5
+@export var handbrake_lateral_grip: float = 7.8
+@export var reverse_engage_delay: float = 0.14
 @export var max_exit_speed: float = 1.6
 
 @export_group("Camera")
@@ -51,6 +57,9 @@ const WHEEL_RADIUS := 0.33
 var is_occupied: bool = false
 var _driver: CharacterBody3D = null
 var _forward_speed: float = 0.0
+var _prev_forward_speed: float = 0.0
+var _longitudinal_accel: float = 0.0
+var _reverse_hold_timer: float = 0.0
 var _steer_angle: float = 0.0
 var _wheel_spin: float = 0.0
 var _orbit_yaw_offset: float = 0.0
@@ -294,47 +303,67 @@ func _physics_process(delta: float) -> void:
 
 	var paused := is_inside_tree() and get_tree().paused
 	var braking_visual := false
+	var prev_speed := _forward_speed
+	var active_grip := lateral_grip
 
 	if is_occupied and not paused:
 		var throttle := Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
 		var steer_in := Input.get_action_strength("move_left") - Input.get_action_strength("move_right")
 		var handbrake := Input.is_action_pressed("handbrake")
 
-		_steer_angle = lerpf(_steer_angle, steer_in * max_steer_rad, steer_speed * delta)
+		# Crisp turn-in and natural self-centering steering return
+		var active_steer_rate := steer_speed if absf(steer_in) > 0.05 else steer_return_speed
+		_steer_angle = lerpf(_steer_angle, steer_in * max_steer_rad, clampf(active_steer_rate * delta, 0.0, 1.0))
 
 		if handbrake:
 			_forward_speed = move_toward(_forward_speed, 0.0, handbrake_rate * delta)
 			braking_visual = true
+			active_grip = handbrake_lateral_grip
 		elif throttle > 0.05:
-			if _forward_speed < -0.5:
+			_reverse_hold_timer = 0.0
+			if _forward_speed < -0.35:
 				_forward_speed = move_toward(_forward_speed, 0.0, brake_rate * delta)
 				braking_visual = true
 			else:
-				_forward_speed = move_toward(_forward_speed, throttle * max_forward_speed, accel_rate * delta)
+				# Snappier low-end launch torque that tapers smoothly toward cruising speed
+				var fwd_ratio := clampf(maxf(_forward_speed, 0.0) / maxf(max_forward_speed, 0.01), 0.0, 1.0)
+				var torque_mult := lerpf(1.22, 0.62, pow(fwd_ratio, 0.85))
+				_forward_speed = move_toward(_forward_speed, throttle * max_forward_speed, accel_rate * torque_mult * delta)
 		elif throttle < -0.05:
-			if _forward_speed > 0.5:
+			if _forward_speed > 0.35:
 				_forward_speed = move_toward(_forward_speed, 0.0, brake_rate * delta)
+				_reverse_hold_timer = reverse_engage_delay
+				braking_visual = true
+			elif _reverse_hold_timer > 0.0:
+				_forward_speed = 0.0
+				_reverse_hold_timer = maxf(0.0, _reverse_hold_timer - delta)
 				braking_visual = true
 			else:
-				_forward_speed = move_toward(_forward_speed, throttle * max_reverse_speed, accel_rate * 0.85 * delta)
+				_forward_speed = move_toward(_forward_speed, throttle * max_reverse_speed, reverse_accel_rate * delta)
 				braking_visual = true
 		else:
+			_reverse_hold_timer = 0.0
 			_forward_speed = move_toward(_forward_speed, 0.0, coast_drag * delta)
 
-		# Natural speed-gated Ackermann-style turning
-		if absf(_forward_speed) > 0.25:
-			var speed_factor := clampf(absf(_forward_speed) / 4.5, 0.0, 1.0)
-			var high_speed_damp := lerpf(1.0, 0.72, clampf(absf(_forward_speed) / max_forward_speed, 0.0, 1.0))
+		# Speed-sensitive steering: nimble at urban intersections, calm at cruising speed
+		if absf(_forward_speed) > 0.20:
+			var speed_factor := clampf(absf(_forward_speed) / 3.2, 0.0, 1.0)
+			var speed_ratio := clampf(absf(_forward_speed) / maxf(max_forward_speed, 0.01), 0.0, 1.0)
+			var high_speed_damp := lerpf(1.05, 0.62, pow(speed_ratio, 0.85))
+			var hb_mult := handbrake_turn_boost if (handbrake and absf(_forward_speed) > 3.5) else 1.0
 			var reverse_sign := 1.0 if _forward_speed >= 0.0 else -1.0
-			rotation.y += (_steer_angle / maxf(max_steer_rad, 0.01)) * turn_response * speed_factor * high_speed_damp * reverse_sign * delta
+			rotation.y += (_steer_angle / maxf(max_steer_rad, 0.01)) * turn_response * speed_factor * high_speed_damp * hb_mult * reverse_sign * delta
 	else:
-		_steer_angle = lerpf(_steer_angle, 0.0, 6.0 * delta)
-		_forward_speed = move_toward(_forward_speed, 0.0, handbrake_rate * 0.6 * delta)
+		_reverse_hold_timer = 0.0
+		_steer_angle = lerpf(_steer_angle, 0.0, clampf(steer_return_speed * delta, 0.0, 1.0))
+		_forward_speed = move_toward(_forward_speed, 0.0, handbrake_rate * 0.65 * delta)
 
 	var forward_dir := -transform.basis.z
-	var target_vel := forward_dir * _forward_speed
-	velocity.x = target_vel.x
-	velocity.z = target_vel.z
+	var desired_horiz := forward_dir * _forward_speed
+	var current_horiz := Vector3(velocity.x, 0.0, velocity.z)
+	var blended_horiz := current_horiz.lerp(desired_horiz, clampf(active_grip * delta, 0.0, 1.0))
+	velocity.x = blended_horiz.x
+	velocity.z = blended_horiz.z
 
 	_try_curb_step_up(delta)
 	move_and_slide()
@@ -344,6 +373,10 @@ func _physics_process(delta: float) -> void:
 		var post_fwd := Vector2(velocity.x, velocity.z).dot(Vector2(forward_dir.x, forward_dir.z))
 		if absf(post_fwd) < absf(_forward_speed) * 0.85:
 			_forward_speed = post_fwd
+
+	var raw_accel := (_forward_speed - prev_speed) / maxf(delta, 0.001)
+	_longitudinal_accel = lerpf(_longitudinal_accel, raw_accel, clampf(10.0 * delta, 0.0, 1.0))
+	_prev_forward_speed = _forward_speed
 
 	# Keep hidden driver synced to vehicle world transform for chunk streaming, HUD, and waypoints
 	if is_occupied and _driver and is_instance_valid(_driver):
@@ -409,12 +442,13 @@ func _update_visual_rig(delta: float, braking: bool) -> void:
 			w.rotation.x = _wheel_spin
 
 	if chassis_visual:
-		var accel_pitch := clampf((_forward_speed / max_forward_speed) * 0.015, -0.02, 0.02)
-		if braking and absf(_forward_speed) > 1.0:
-			accel_pitch = -0.025 * signf(_forward_speed)
-		var turn_roll := (_steer_angle / maxf(max_steer_rad, 0.01)) * clampf(_forward_speed / 12.0, -1.0, 1.0) * 0.032
-		chassis_visual.rotation.x = lerpf(chassis_visual.rotation.x, accel_pitch, 8.0 * delta)
-		chassis_visual.rotation.z = lerpf(chassis_visual.rotation.z, turn_roll, 8.0 * delta)
+		# Subtle acceleration squat (+pitch nose up) and braking dive (-pitch nose down)
+		var accel_pitch := clampf((_longitudinal_accel / 18.0) * 0.024, -0.028, 0.022)
+		if braking and absf(_forward_speed) < 0.35:
+			accel_pitch = 0.0
+		var turn_roll := (_steer_angle / maxf(max_steer_rad, 0.01)) * clampf(_forward_speed / 12.0, -1.0, 1.0) * 0.028
+		chassis_visual.rotation.x = lerpf(chassis_visual.rotation.x, accel_pitch, clampf(9.0 * delta, 0.0, 1.0))
+		chassis_visual.rotation.z = lerpf(chassis_visual.rotation.z, turn_roll, clampf(9.0 * delta, 0.0, 1.0))
 
 	_update_lights(braking)
 
