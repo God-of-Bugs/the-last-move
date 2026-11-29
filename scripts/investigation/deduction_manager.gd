@@ -7,11 +7,24 @@ signal all_deductions_solved()
 signal master_theory_confirmed(title: String, summary: String)
 signal master_deduction_completed()
 signal board_toggled(is_open: bool)
+signal wrong_theory_accepted(pair: Array, cost_id: String, cost_text: String)
 
 static var instance = null
 
 const MASTER_THEORY_TITLE: String = "THE ROBBERY WAS PREPARED FROM INSIDE THE RESERVE"
 const MASTER_THEORY_SUMMARY: String = "1. The 11-second blackout was an engineered window, not an electrical failure.\n2. The vault alarm sensors were bypassed without triggering.\n3. A long-term routine was rehearsed nightly at exactly 2:17 AM.\n4. The perpetrator operated inside the Reserve using a deceased person's identity.\n5. The established routine was broken specifically on the night of the breach."
+
+# Wrong-theory consequences (GDD v0.2 §5). Keys are sorted evidence ids
+# joined with "|". A matched pair is still a tentative theory — it is
+# accepted and played out, but it now costs something in the world.
+# Gameplay effect hooks (e.g. guard_manager) connect to
+# wrong_theory_accepted; see data/design/evidence_board_rules.md.
+const WRONG_THEORY_COSTS: Dictionary = {
+	"cleaner_absent|vault_alarm_missing": {
+		"cost_id": "guard_detained",
+		"cost_text": "Rana detains the night guard on Aarav's theory. The service level loses its one friendly warning — stealth gets harder, not failed.",
+	},
+}
 
 # Registry of canonical deductions
 var deductions_registry: Array[DeductionData] = []
@@ -123,6 +136,16 @@ func evaluate_connection(id1: String, id2: String) -> Dictionary:
 	if not already_tentative:
 		tentative_connections.append(pair)
 
+	var cost: Dictionary = _lookup_wrong_theory_cost(pair)
+	if not cost.is_empty():
+		wrong_theory_accepted.emit(pair, str(cost.get("cost_id", "")), str(cost.get("cost_text", "")))
+		return {
+			"status": "tentative",
+			"message": reasoning,
+			"cost_id": str(cost.get("cost_id", "")),
+			"cost_text": str(cost.get("cost_text", "")),
+		}
+
 	return {
 		"status": "tentative",
 		"message": reasoning
@@ -151,6 +174,17 @@ func _generate_tentative_reasoning(id1: String, id2: String) -> String:
 		return "Having dead credentials doesn't automatically grant vault bypass privileges without technical manipulation."
 
 	return "There's an intriguing connection here, but I don't have enough corroborating evidence to form a concrete theory."
+
+
+func _lookup_wrong_theory_cost(pair: Array) -> Dictionary:
+	var key: String = "|".join(pair)
+	if WRONG_THEORY_COSTS.has(key):
+		return WRONG_THEORY_COSTS[key]
+	return {}
+
+
+func get_wrong_theory_costs() -> Dictionary:
+	return WRONG_THEORY_COSTS.duplicate()
 
 
 func can_form_master_theory() -> bool:

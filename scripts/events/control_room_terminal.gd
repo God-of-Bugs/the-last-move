@@ -152,6 +152,17 @@ func interact(by: Node) -> void:
 
 
 func _on_dialogue_completed() -> void:
+	# Control-room finale (GDD v0.2 §6, LOCKED line): ZERO's cliffhanger
+	# plays before the player is released into the service sector.
+	var root_playable := get_parent()
+	var nm = root_playable.get_node_or_null("UI/NarrativeMessage") if root_playable else null
+	if nm and nm.has_method("display_zero_cliffhanger"):
+		nm.display_zero_cliffhanger(_finish_terminal_sequence)
+	else:
+		_finish_terminal_sequence()
+
+
+func _finish_terminal_sequence() -> void:
 	# 1. Restore player locomotion and camera
 	if player and player.has_method("set_player_control_enabled"):
 		player.set_player_control_enabled(true)

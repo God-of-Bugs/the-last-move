@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EvidenceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/investigation/evidence_data.gd" id="1_ev06"]
+
+[resource]
+script = ExtResource("1_ev06")
+id = "archive_0714_reference"
+display_name = "0714 Cross-Reference Stamp"
+discovery_text = "The dead cleaner's archive file carries a 0714 case cross-reference stamp."
+significance = "A routine personnel file references a buried case number. Someone filed this identity under the 0714 scandal."
+location_name = "Security Office Archive Terminal"
+category = "optional"
+board_position = Vector2(446, 410)

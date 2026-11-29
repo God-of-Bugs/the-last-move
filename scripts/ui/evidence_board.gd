@@ -308,6 +308,10 @@ func _on_card_clicked(clue_id: String) -> void:
 			feedback_headline.text = "TENTATIVE OBSERVATION"
 			feedback_headline.modulate = Color(0.65, 0.72, 0.82)
 			feedback_text.text = "\"" + str(result.get("message", "")) + "\""
+			if result.has("cost_text") and str(result.get("cost_text", "")).length() > 0:
+				feedback_headline.text = "THEORY ACCEPTED — WITH A COST"
+				feedback_headline.modulate = Color(0.95, 0.55, 0.25)
+				feedback_text.text += "\n\nCOST: " + str(result.get("cost_text", ""))
 
 		_refresh_board()
 

@@ -3,6 +3,7 @@ extends Node
 signal evidence_discovered(evidence: EvidenceData)
 signal all_evidence_collected()
 signal case_log_toggled(is_open: bool)
+signal optional_evidence_discovered(evidence: EvidenceData)
 
 static var instance = null
 
@@ -15,6 +16,13 @@ var collected_ids: Dictionary = {} # id (String) -> bool
 var collected_order: Array[EvidenceData] = []
 
 var is_complete: bool = false
+
+# Optional evidence (GDD v0.2 §4 + §10): found, but never required for the
+# 5-clue master theory. Feeds the Checkmate ending via DecisionTracker.
+var optional_registry: Array[EvidenceData] = []
+var _optional_by_id: Dictionary = {}
+var optional_collected_ids: Dictionary = {} # id (String) -> bool
+var optional_collected_order: Array[EvidenceData] = []
 
 
 func _init() -> void:
@@ -40,6 +48,23 @@ func _init_registry() -> void:
 			if res:
 				register_evidence(res)
 
+	var optional_paths := [
+		"res://data/evidence/archive_0714_reference.tres"
+	]
+	for path in optional_paths:
+		if ResourceLoader.exists(path):
+			var res = load(path) as EvidenceData
+			if res:
+				register_optional_evidence(res)
+
+
+func register_optional_evidence(data: EvidenceData) -> void:
+	if not data or data.id.is_empty():
+		return
+	if not _optional_by_id.has(data.id):
+		optional_registry.append(data)
+		_optional_by_id[data.id] = data
+
 
 func register_evidence(data: EvidenceData) -> void:
 	if not data or data.id.is_empty():
@@ -51,6 +76,8 @@ func register_evidence(data: EvidenceData) -> void:
 
 func discover_evidence(id: String) -> bool:
 	if not _registry_by_id.has(id):
+		if _optional_by_id.has(id):
+			return _discover_optional(id)
 		return false
 	if collected_ids.has(id):
 		return false # Already collected, prevent duplicate
@@ -64,6 +91,16 @@ func discover_evidence(id: String) -> bool:
 		is_complete = true
 		all_evidence_collected.emit()
 		
+	return true
+
+
+func _discover_optional(id: String) -> bool:
+	if optional_collected_ids.has(id):
+		return false # Already collected, prevent duplicate
+	optional_collected_ids[id] = true
+	var data: EvidenceData = _optional_by_id[id]
+	optional_collected_order.append(data)
+	optional_evidence_discovered.emit(data)
 	return true
 
 
@@ -95,7 +132,25 @@ func is_investigation_complete() -> bool:
 	return is_complete
 
 
+func get_optional_total_count() -> int:
+	return optional_registry.size()
+
+
+func get_optional_collected_count() -> int:
+	return optional_collected_ids.size()
+
+
+func is_optional_discovered(id: String) -> bool:
+	return optional_collected_ids.has(id)
+
+
+func get_collected_optional_evidence() -> Array[EvidenceData]:
+	return optional_collected_order.duplicate()
+
+
 func reset_state() -> void:
 	collected_ids.clear()
 	collected_order.clear()
 	is_complete = false
+	optional_collected_ids.clear()
+	optional_collected_order.clear()
