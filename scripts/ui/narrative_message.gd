@@ -12,6 +12,7 @@ const AUDIO_ZERO_WELCOME := "res://assets/audio/prototype_voice/zero_welcome_aar
 
 var current_tween: Tween = null
 var voice_player: AudioStreamPlayer = null
+var _end_options_visible: bool = false
 
 
 func _ready() -> void:
@@ -188,3 +189,57 @@ func display_zero_cliffhanger(completion_callback: Callable = Callable()) -> voi
 		if completion_callback.is_valid():
 			completion_callback.call()
 	)
+
+
+## END OF PROTOTYPE — end screen (Patch 5). Called by
+## BlackLedgerTerminal after display_prototype_complete fades.
+## Same nodes, no new scene, no buttons: the player answers with keys.
+##   [R] Restart Chapter 1 — reloads the current scene.
+##   [Q] Quit to Menu — returns to the project's main scene
+##       (nexus_city.tscn, the hub). No real main-menu scene exists
+##       in the repo yet; when one is built, swap QUIT_TO_MENU_SCENE
+##       for its path and keep everything else.
+## Player control stays frozen and the mouse stays visible while this
+## screen is up; the choice itself unfreezes nothing — the scene
+## change does that.
+const QUIT_TO_MENU_SCENE := "res://scene/levels/nexus_city.tscn"
+
+
+func display_prototype_end_options() -> void:
+	if current_tween and current_tween.is_valid():
+		current_tween.kill()
+
+	visible = true
+	backdrop.modulate.a = 1.0
+	header_label.modulate.a = 0.7
+	zero_glyph.modulate.a = 1.0
+	message_label.modulate.a = 1.0
+	scanline_bar.modulate.a = 0.0
+
+	zero_glyph.text = "0"
+	message_label.text = "END OF PROTOTYPE\nTHE BLACKOUT — CHAPTER 1 COMPLETE\n\n[R]  RESTART CHAPTER 1\n[Q]  QUIT TO MENU"
+	_end_options_visible = true
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _end_options_visible:
+		return
+	if not (event is InputEventKey):
+		return
+	var key_event := event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return
+	match key_event.keycode:
+		KEY_R:
+			_end_options_visible = false
+			visible = false
+			get_tree().reload_current_scene()
+		KEY_Q:
+			_end_options_visible = false
+			visible = false
+			if ResourceLoader.exists(QUIT_TO_MENU_SCENE):
+				get_tree().change_scene_to_file(QUIT_TO_MENU_SCENE)
+			else:
+				# No hub scene to return to: quit the game instead of
+				# leaving the player stuck on a dead end screen.
+				get_tree().quit()

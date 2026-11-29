@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 @export var walk_speed := 2.7
 @export var sprint_speed := 5.5
+@export var crouch_speed := 1.2
 @export var accel := 13.5
 @export var decel := 16.5
 @export var turn_speed := 14.0
@@ -14,6 +15,25 @@ const MIN_SPRING_LENGTH := 0.65
 const BASE_SHOULDER_X := 0.45
 const BASE_FOV := 70.0
 const SPRINT_FOV := 73.5
+
+# Crouch (Patch 5) — capsule facts confirmed from
+# scene/player/player.tscn (2026-11-29): the CapsuleShape3D sets no
+# height/radius, so Godot defaults apply (height 2.0, radius 0.5),
+# and its CollisionShape3D node scales it 0.9x — effective standing
+# capsule is 1.8 m tall, 0.45 m radius. Crouched shape height 1.34
+# gives 1.34 x 0.9 = 1.2 m effective. Height must stay >= 2x radius
+# (1.0); 1.34 clears that. Head/eye heights follow the same scale:
+# standing eye 1.2 m (matches guard.gd head target), crouched 0.7 m.
+const CROUCH_CAPSULE_HEIGHT := 1.34
+const CROUCH_PIVOT_DROP := 0.25
+const CROUCH_EYE_HEIGHT := 0.7
+const STAND_EYE_HEIGHT := 1.2
+# Capsule half-heights, effective (shape height x 0.9 node scale / 2):
+# standing 2.0 x 0.9 / 2 = 0.9, crouched 1.34 x 0.9 / 2 = 0.6.
+# The capsule is centred on the body origin, so these are also the
+# capsule-top heights above the origin.
+const STAND_CAPSULE_HALF_HEIGHT := 0.9
+const CROUCH_CAPSULE_HALF_HEIGHT := 0.6
 
 @onready var pivot: Node3D = $CameraPivot
 @onready var spring: SpringArm3D = $CameraPivot/SpringArm3D
@@ -33,8 +53,15 @@ const SPRINT_FOV := 73.5
 
 var current_interactable: Interactable = null
 var control_enabled: bool = true
+var is_crouching: bool = false
 var _last_interact_time: float = 0.0
 const INTERACTION_COOLDOWN: float = 0.35
+
+# Crouch capsule (Patch 5): duplicated at runtime so shrinking it
+# never touches the shared scene resource.
+var _collision_shape: CollisionShape3D = null
+var _capsule_shape: CapsuleShape3D = null
+var _stand_capsule_height: float = 2.0
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -94,6 +121,15 @@ func _ready() -> void:
 	_last_applied_rot = pivot.rotation
 	_current_move_speed = walk_speed
 
+	# Crouch capsule (Patch 5): duplicate the scene's capsule so the
+	# runtime height change is per-instance, then record its standing
+	# height (2.0 default — see consts above).
+	_collision_shape = get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if _collision_shape and _collision_shape.shape is CapsuleShape3D:
+		_capsule_shape = (_collision_shape.shape as CapsuleShape3D).duplicate() as CapsuleShape3D
+		_collision_shape.shape = _capsule_shape
+		_stand_capsule_height = _capsule_shape.height
+
 	if spine:
 		_base_spine_pos_y = spine.position.y
 
@@ -108,6 +144,7 @@ func _setup_inputs() -> void:
 		"move_left": KEY_A,
 		"move_right": KEY_D,
 		"sprint": KEY_SHIFT,
+		"crouch": KEY_CTRL,
 		"handbrake": KEY_SPACE,
 		"interact": KEY_E,
 		"case_log": KEY_TAB,
@@ -163,6 +200,11 @@ func set_vehicle_mode(in_vehicle: bool) -> void:
 	visible = not in_vehicle
 	velocity = Vector3.ZERO
 	_current_move_speed = walk_speed
+	# Leaving a vehicle always stands the player back up: a crouched
+	# capsule must never survive into driving / on-foot transitions.
+	if not in_vehicle and is_crouching:
+		is_crouching = false
+		_apply_crouch_shape()
 	var col := get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if in_vehicle:
 		set_physics_process(false)
@@ -201,7 +243,13 @@ func _physics_process(delta: float) -> void:
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var dir := (Basis(Vector3.UP, pivot.global_rotation.y) * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 
-	var target_speed := sprint_speed if Input.is_action_pressed("sprint") else walk_speed
+	_update_crouch()
+	# Crouched: slow walk, no sprint. Standing: sprint as before.
+	var target_speed := walk_speed
+	if is_crouching:
+		target_speed = crouch_speed
+	elif Input.is_action_pressed("sprint"):
+		target_speed = sprint_speed
 	var speed_blend := 1.0 - exp(-9.0 * delta)
 	_current_move_speed = lerpf(_current_move_speed, target_speed, speed_blend)
 
@@ -275,7 +323,9 @@ func _update_camera(delta: float) -> void:
 	if absf(dy) > 0.002 and absf(dy) < 0.45:
 		pivot.position.y = clampf(pivot.position.y - dy, _base_pivot_y - 0.35, _base_pivot_y + 0.35)
 	_prev_global_y = global_position.y
-	pivot.position.y = lerpf(pivot.position.y, _base_pivot_y, 1.0 - exp(-14.0 * delta))
+	# Crouched: the camera rides 0.25 m lower (0.35 target vs 0.6 base).
+	var target_pivot_y := _base_pivot_y - (CROUCH_PIVOT_DROP if is_crouching else 0.0)
+	pivot.position.y = lerpf(pivot.position.y, target_pivot_y, 1.0 - exp(-14.0 * delta))
 
 	_update_camera_obstruction(delta)
 
@@ -436,7 +486,7 @@ func _has_line_of_sight(target: Interactable) -> bool:
 	if not space:
 		return true
 
-	var from_pos := global_position + Vector3(0.0, 1.2, 0.0)
+	var from_pos := global_position + Vector3(0.0, CROUCH_EYE_HEIGHT if is_crouching else STAND_EYE_HEIGHT, 0.0)
 	var to_pos := target.global_position
 	var col := target.get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if col:
@@ -460,3 +510,40 @@ func _has_line_of_sight(target: Interactable) -> bool:
 		return true
 
 	return false
+
+
+## Crouch (Patch 5) — hold CTRL to crouch, release to stand.
+## Standing up is blocked while something is overhead, so the
+## capsule can never grow into a ceiling and pop the player out.
+func _update_crouch() -> void:
+	var want_crouch := Input.is_action_pressed("crouch") and control_enabled
+	if want_crouch and not is_crouching:
+		is_crouching = true
+		_apply_crouch_shape()
+	elif not want_crouch and is_crouching:
+		if _has_stand_headroom():
+			is_crouching = false
+			_apply_crouch_shape()
+
+
+func _apply_crouch_shape() -> void:
+	if _capsule_shape:
+		_capsule_shape.height = CROUCH_CAPSULE_HEIGHT if is_crouching else _stand_capsule_height
+
+
+func _has_stand_headroom() -> bool:
+	# Growing the capsule adds ~0.3 m above the crouched capsule top
+	# (origin + 0.6 -> origin + 0.9). Raycast that span: a hit means
+	# a ceiling / beam is overhead — stay crouched.
+	if not is_inside_tree() or not get_world_3d():
+		return true
+	var space := get_world_3d().direct_space_state
+	if not space:
+		return true
+	var from := global_position + Vector3(0.0, CROUCH_CAPSULE_HALF_HEIGHT, 0.0)
+	var to := global_position + Vector3(0.0, STAND_CAPSULE_HALF_HEIGHT + 0.05, 0.0)
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.collision_mask = 1
+	query.exclude = [get_rid()]
+	var hit := space.intersect_ray(query)
+	return hit.is_empty()

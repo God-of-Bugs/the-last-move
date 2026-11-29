@@ -22,6 +22,7 @@ DeductionManager="*res://scripts/investigation/deduction_manager.gd"
 ObjectiveManager="*res://scripts/narrative/objective_manager.gd"
 DialogueManager="*res://scripts/narrative/dialogue_manager.gd"
 MissionFlow="*res://scripts/narrative/mission_flow.gd"
+DecisionTracker="*res://scripts/narrative/decision_tracker.gd"
 
 [display]
 
@@ -45,3 +46,4 @@ handbrake={
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+

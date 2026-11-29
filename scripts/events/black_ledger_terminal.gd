@@ -92,6 +92,15 @@ func _on_prototype_card_finished() -> void:
 	var om = ObjectiveManagerScript.instance
 	if om:
 		om.set_objective("PROTOTYPE COMPLETE // THANK YOU FOR PLAYING")
+	# Patch 5: the card is no longer the end — show the end screen
+	# (Restart Chapter 1 / Quit to Menu) instead of handing control
+	# back immediately. Control stays frozen and the mouse stays
+	# visible until the player picks R or Q on that screen.
+	if _narrative_ui and _narrative_ui.has_method("display_prototype_end_options"):
+		_narrative_ui.display_prototype_end_options()
+		return
+	# Fallback (older NarrativeMessage without the end screen):
+	# restore control exactly as Patch 4 did.
 	if _player and _player.has_method("set_player_control_enabled"):
 		_player.set_player_control_enabled(true)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

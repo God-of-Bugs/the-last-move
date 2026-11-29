@@ -279,7 +279,12 @@ func _update_detection(delta: float) -> void:
 
 	if can_see:
 		last_known_player_pos = player_ref.global_position
-		detection_meter = min(detection_meter + detection_rate * delta, 1.0)
+		# Crouch (Patch 5): a crouched player fills the meter half as
+		# fast — crouch helps, but it is not invisibility: standing
+		# in open ground in front of the guard still gets you caught.
+		var crouched := bool(player_ref.get("is_crouching"))
+		var rate := detection_rate * (0.5 if crouched else 1.0)
+		detection_meter = min(detection_meter + rate * delta, 1.0)
 	else:
 		detection_meter = max(detection_meter - drain_rate * delta, 0.0)
 
@@ -312,7 +317,11 @@ func _can_see_player() -> bool:
 	if _raycast == null:
 		return false
 
-	var target_head := player_ref.global_position + Vector3(0.0, 1.2, 0.0)
+	# Crouch (Patch 5): the head target drops from +1.2 m to +0.7 m
+	# when the player is crouched, so the vision ray can be blocked
+	# by low cover that would not hide a standing detective.
+	var head_height := 0.7 if bool(player_ref.get("is_crouching")) else 1.2
+	var target_head := player_ref.global_position + Vector3(0.0, head_height, 0.0)
 	var local_target := _vision_origin.to_local(target_head)
 	_raycast.target_position = local_target
 
