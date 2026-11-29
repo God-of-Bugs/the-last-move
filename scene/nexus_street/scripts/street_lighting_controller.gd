@@ -83,7 +83,7 @@ func apply_preset(preset: Preset) -> void:
 			if sun_light:
 				sun_light.rotation_degrees = Vector3(-52.0, 34.0, 0.0)
 				sun_light.light_color = Color(1.0, 0.96, 0.89)
-				sun_light.light_energy = 1.45
+				sun_light.light_energy = 1.08
 				sun_light.shadow_enabled = true
 			if sky_mat:
 				sky_mat.sky_top_color = Color(0.28, 0.50, 0.78)
@@ -92,8 +92,10 @@ func apply_preset(preset: Preset) -> void:
 				sky_mat.ground_horizon_color = Color(0.54, 0.58, 0.62)
 				sky_mat.sun_angle_max = 18.0
 			if env:
-				env.ambient_light_sky_contribution = 0.68
-				env.ambient_light_energy = 1.0
+				env.ambient_light_sky_contribution = 0.52
+				env.ambient_light_energy = 0.85
+				env.tonemap_exposure = 0.94
+				env.tonemap_white = 1.45
 				env.fog_light_color = Color(0.68, 0.75, 0.82)
 				env.fog_density = 0.0045
 
@@ -113,6 +115,8 @@ func apply_preset(preset: Preset) -> void:
 			if env:
 				env.ambient_light_sky_contribution = 0.52
 				env.ambient_light_energy = 0.85
+				env.tonemap_exposure = 1.0
+				env.tonemap_white = 1.0
 				env.fog_light_color = Color(0.62, 0.44, 0.36)
 				env.fog_density = 0.0065
 
@@ -132,6 +136,8 @@ func apply_preset(preset: Preset) -> void:
 			if env:
 				env.ambient_light_sky_contribution = 0.45
 				env.ambient_light_energy = 0.78
+				env.tonemap_exposure = 1.0
+				env.tonemap_white = 1.0
 				env.fog_light_color = Color(0.06, 0.08, 0.14)
 				env.fog_density = 0.008
 
@@ -157,7 +163,7 @@ func _update_lights_and_materials(night_factor: float) -> void:
 		_mat_cool.emission_energy_multiplier = 1.65 * night_factor
 		_mat_cool.albedo_color = Color(0.07, 0.09, 0.12) if night_factor < 0.2 else Color(0.76, 0.88, 0.98)
 
-	var sign_mult := lerpf(0.08, 0.85, night_factor)
+	var sign_mult := lerpf(0.0, 0.85, night_factor)
 	for sm in _sign_mats:
 		if sm:
 			sm.emission_energy_multiplier = sign_mult

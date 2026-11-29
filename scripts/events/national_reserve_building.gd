@@ -122,7 +122,8 @@ func _mount_reserve_interior() -> void:
 			if g_name == "ExteriorGuard":
 				g.position = Vector3(4.3, 0.02, 22.4)
 
-	if _player and is_instance_valid(_player):
+	# Only restore player camera if Aarav is actually active on foot (do not steal vehicle chase camera).
+	if _player and is_instance_valid(_player) and _player.visible and _player.control_enabled:
 		var player_cam := _player.get_node_or_null("CameraPivot/SpringArm3D/Camera3D") as Camera3D
 		if player_cam:
 			player_cam.make_current()

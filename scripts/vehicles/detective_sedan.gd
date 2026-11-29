@@ -22,16 +22,19 @@ signal driver_exited(driver: Node3D)
 @export var handbrake_turn_boost: float = 1.24
 @export var lateral_grip: float = 14.5
 @export var handbrake_lateral_grip: float = 7.8
-@export var reverse_engage_delay: float = 0.14
+@export var reverse_engage_delay: float = 0.26
 @export var max_exit_speed: float = 1.6
 
 @export_group("Camera")
-@export var camera_follow_lerp: float = 6.5
+@export var camera_follow_lerp: float = 8.5
 @export var camera_mouse_sens: float = 0.002
 
 const INTERACT_COOLDOWN := 0.35
 const CURB_STEP_HEIGHT := 0.18
 const WHEEL_RADIUS := 0.33
+const BASE_SPRING_LENGTH := 4.8
+const MIN_SPRING_LENGTH := 1.05
+const CAMERA_SPHERE_RADIUS := 0.22
 
 @onready var chassis_visual: Node3D = $ChassisVisual
 @onready var body_collision: CollisionShape3D = $BodyCollision
@@ -64,6 +67,10 @@ var _steer_angle: float = 0.0
 var _wheel_spin: float = 0.0
 var _orbit_yaw_offset: float = 0.0
 var _orbit_pitch: float = -0.18
+var _chase_world_yaw: float = 0.0
+var _prev_car_yaw: float = 0.0
+var _current_spring_len: float = BASE_SPRING_LENGTH
+var _wall_blocked_normal: Vector3 = Vector3.ZERO
 var _mouse_look_idle_time: float = 99.0
 var _last_toggle_time: float = -10.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
@@ -74,9 +81,16 @@ func _ready() -> void:
 	_setup_inputs()
 	floor_snap_length = 0.35
 	floor_max_angle = deg_to_rad(30.0)
+	_chase_world_yaw = rotation.y
+	_prev_car_yaw = rotation.y
 
 	if cam_spring:
 		cam_spring.add_excluded_object(get_rid())
+		if cam_spring.shape == null:
+			var cam_sphere := SphereShape3D.new()
+			cam_sphere.radius = CAMERA_SPHERE_RADIUS
+			cam_spring.shape = cam_sphere
+		cam_spring.spring_length = BASE_SPRING_LENGTH
 	if cam:
 		cam.current = false
 
@@ -131,7 +145,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_orbit_yaw_offset = wrapf(_orbit_yaw_offset - event.relative.x * camera_mouse_sens, -PI, PI)
-		_orbit_pitch = clampf(_orbit_pitch - event.relative.y * camera_mouse_sens, deg_to_rad(-38.0), deg_to_rad(14.0))
+		_orbit_pitch = clampf(_orbit_pitch - event.relative.y * camera_mouse_sens, deg_to_rad(-34.0), deg_to_rad(6.0))
 		_mouse_look_idle_time = 0.0
 
 	if event.is_action_pressed("interact"):
@@ -157,12 +171,16 @@ func enter_vehicle(player: CharacterBody3D) -> void:
 	is_occupied = true
 	_orbit_yaw_offset = 0.0
 	_orbit_pitch = -0.18
+	_chase_world_yaw = rotation.y
+	_prev_car_yaw = rotation.y
+	_current_spring_len = BASE_SPRING_LENGTH
 	_mouse_look_idle_time = 99.0
 	_hud_is_reverse = false
 	_hud_handbrake_active = false
 
 	if cam_spring and _driver:
 		cam_spring.add_excluded_object(_driver.get_rid())
+		cam_spring.spring_length = BASE_SPRING_LENGTH
 
 	if _driver.has_method("set_vehicle_mode"):
 		_driver.set_vehicle_mode(true)
@@ -236,7 +254,7 @@ func _exit_vehicle_at(exit_xform: Transform3D) -> void:
 			p_model.rotation.y = rotation.y
 		var p_pivot := driver.get_node_or_null("CameraPivot") as Node3D
 		if p_pivot:
-			p_pivot.rotation = Vector3(-0.08, rotation.y + _orbit_yaw_offset, 0.0)
+			p_pivot.rotation = Vector3(-0.08, _chase_world_yaw + _orbit_yaw_offset, 0.0)
 		var p_cam := driver.get_node_or_null("CameraPivot/SpringArm3D/Camera3D") as Camera3D
 		if p_cam:
 			p_cam.make_current()
@@ -315,8 +333,9 @@ func _physics_process(delta: float) -> void:
 		var handbrake := Input.is_action_pressed("handbrake")
 		_hud_handbrake_active = handbrake
 
-		# Crisp turn-in and natural self-centering steering return
-		var active_steer_rate := steer_speed if absf(steer_in) > 0.05 else steer_return_speed
+		var speed_ratio := clampf(absf(_forward_speed) / maxf(max_forward_speed, 0.01), 0.0, 1.0)
+		# Responsive low-speed steering, smoother progressive ramp at highway speed
+		var active_steer_rate := lerpf(steer_speed, 3.6, speed_ratio) if absf(steer_in) > 0.05 else steer_return_speed
 		_steer_angle = lerpf(_steer_angle, steer_in * max_steer_rad, clampf(active_steer_rate * delta, 0.0, 1.0))
 
 		if handbrake:
@@ -356,14 +375,21 @@ func _physics_process(delta: float) -> void:
 			_forward_speed = move_toward(_forward_speed, 0.0, coast_drag * delta)
 			_hud_is_reverse = _forward_speed < -0.15
 
-		# Speed-sensitive steering: nimble at urban intersections, calm at cruising speed
+		# Mild natural cornering scrub at high speed so sharp turns stay planted on the road
+		if throttle >= -0.05 and absf(_forward_speed) > 8.0 and absf(_steer_angle) > 0.12:
+			_forward_speed = move_toward(_forward_speed, 0.0, (absf(_steer_angle) / maxf(max_steer_rad, 0.01)) * speed_ratio * 1.45 * delta)
+
+		# Speed-sensitive steering: nimble at urban intersections, calm & predictable at 65-70 km/h
 		if absf(_forward_speed) > 0.20:
 			var speed_factor := clampf(absf(_forward_speed) / 3.2, 0.0, 1.0)
-			var speed_ratio := clampf(absf(_forward_speed) / maxf(max_forward_speed, 0.01), 0.0, 1.0)
-			var high_speed_damp := lerpf(1.05, 0.62, pow(speed_ratio, 0.85))
+			var high_speed_damp := lerpf(1.05, 0.44, pow(speed_ratio, 1.05))
 			var hb_mult := handbrake_turn_boost if (handbrake and absf(_forward_speed) > 3.5) else 1.0
 			var reverse_sign := 1.0 if _forward_speed >= 0.0 else -1.0
 			rotation.y += (_steer_angle / maxf(max_steer_rad, 0.01)) * turn_response * speed_factor * high_speed_damp * hb_mult * reverse_sign * delta
+		elif _wall_blocked_normal != Vector3.ZERO and absf(steer_in) > 0.1 and absf(throttle) > 0.05:
+			# Allow low-speed unstick pivot when pressed against a wall/curb
+			var unstick_sign := 1.0 if throttle >= 0.0 else -1.0
+			rotation.y += steer_in * 0.95 * unstick_sign * delta
 	else:
 		_reverse_hold_timer = 0.0
 		_steer_angle = lerpf(_steer_angle, 0.0, clampf(steer_return_speed * delta, 0.0, 1.0))
@@ -373,14 +399,26 @@ func _physics_process(delta: float) -> void:
 	var desired_horiz := forward_dir * _forward_speed
 	var current_horiz := Vector3(velocity.x, 0.0, velocity.z)
 	var blended_horiz := current_horiz.lerp(desired_horiz, clampf(active_grip * delta, 0.0, 1.0))
+	if _wall_blocked_normal != Vector3.ZERO and is_occupied and not paused:
+		# Gentle wall-separation nudge so brushing a building or lamp post never binds the bumper
+		blended_horiz += _wall_blocked_normal * 0.75
 	velocity.x = blended_horiz.x
 	velocity.z = blended_horiz.z
 
 	_try_curb_step_up(delta)
 	move_and_slide()
 
-	# Reflect collisions accurately so pushing against a solid wall zeros blocked forward speed
-	if get_slide_collision_count() > 0:
+	# Reflect collisions accurately and track horizontal wall contact for smooth slide recovery
+	_wall_blocked_normal = Vector3.ZERO
+	var col_count := get_slide_collision_count()
+	if col_count > 0:
+		var wall_n_sum := Vector3.ZERO
+		for i in range(col_count):
+			var n := get_slide_collision(i).get_normal()
+			if absf(n.y) < 0.5:
+				wall_n_sum += Vector3(n.x, 0.0, n.z)
+		if wall_n_sum.length_squared() > 0.001:
+			_wall_blocked_normal = wall_n_sum.normalized()
 		var post_fwd := Vector2(velocity.x, velocity.z).dot(Vector2(forward_dir.x, forward_dir.z))
 		if absf(post_fwd) < absf(_forward_speed) * 0.85:
 			_forward_speed = post_fwd
@@ -475,17 +513,53 @@ func _update_camera(delta: float) -> void:
 	if not is_occupied or not cam_pivot:
 		return
 
+	# Snap chase yaw only if the vehicle transform was externally teleported while stationary
+	if absf(_forward_speed) < 0.25 and absf(angle_difference(_prev_car_yaw, rotation.y)) > 0.55:
+		_chase_world_yaw = rotation.y
+	_prev_car_yaw = rotation.y
+
+	# Smoothly trail the vehicle's heading so turns flow naturally and collision jolts do not snap the view
+	var yaw_follow_t := 1.0 - exp(-camera_follow_lerp * delta)
+	_chase_world_yaw = lerp_angle(_chase_world_yaw, rotation.y, yaw_follow_t)
+
 	_mouse_look_idle_time += delta
 	if _mouse_look_idle_time > 1.35 and absf(_forward_speed) > 1.5:
-		_orbit_yaw_offset = lerp_angle(_orbit_yaw_offset, 0.0, 2.2 * delta)
-		_orbit_pitch = lerpf(_orbit_pitch, -0.16, 2.2 * delta)
+		_orbit_yaw_offset = lerp_angle(_orbit_yaw_offset, 0.0, 2.4 * delta)
+		_orbit_pitch = lerpf(_orbit_pitch, -0.16, 2.4 * delta)
 
-	cam_pivot.rotation.x = lerpf(cam_pivot.rotation.x, _orbit_pitch, camera_follow_lerp * delta)
-	cam_pivot.rotation.y = lerp_angle(cam_pivot.rotation.y, _orbit_yaw_offset, camera_follow_lerp * delta)
+	var desired_local_yaw := wrapf(_chase_world_yaw - rotation.y + _orbit_yaw_offset, -PI, PI)
+	cam_pivot.rotation.x = lerpf(cam_pivot.rotation.x, _orbit_pitch, 1.0 - exp(-10.0 * delta))
+	cam_pivot.rotation.y = lerp_angle(cam_pivot.rotation.y, desired_local_yaw, 1.0 - exp(-12.0 * delta))
+
+	_update_camera_obstruction(delta)
 
 	if cam:
 		var target_fov := lerpf(64.0, 72.0, clampf(absf(_forward_speed) / max_forward_speed, 0.0, 1.0))
 		cam.fov = lerpf(cam.fov, target_fov, 4.5 * delta)
+
+
+func _update_camera_obstruction(delta: float) -> void:
+	if not cam_spring or not cam_pivot or not is_inside_tree() or not get_world_3d():
+		return
+	var space := get_world_3d().direct_space_state
+	var origin := cam_pivot.global_position
+	var back_dir := cam_pivot.global_transform.basis.z.normalized()
+	var q := PhysicsRayQueryParameters3D.create(origin, origin + back_dir * BASE_SPRING_LENGTH)
+	q.collision_mask = 1
+	var excl: Array[RID] = [get_rid()]
+	if _driver and is_instance_valid(_driver):
+		excl.append(_driver.get_rid())
+	q.exclude = excl
+
+	var target_len := BASE_SPRING_LENGTH
+	var hit := space.intersect_ray(q)
+	if not hit.is_empty():
+		var hit_dist := origin.distance_to(hit.position as Vector3)
+		target_len = clampf(hit_dist - CAMERA_SPHERE_RADIUS, MIN_SPRING_LENGTH, BASE_SPRING_LENGTH)
+
+	var rate := 22.0 if target_len < _current_spring_len else 5.5
+	_current_spring_len = lerpf(_current_spring_len, target_len, 1.0 - exp(-rate * delta))
+	cam_spring.spring_length = _current_spring_len
 
 
 func _update_driving_hud() -> void:

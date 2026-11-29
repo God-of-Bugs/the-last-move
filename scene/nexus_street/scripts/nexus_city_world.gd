@@ -40,6 +40,10 @@ func _ready() -> void:
 	if _is_smoke_test or _record_walk:
 		DirAccess.make_dir_recursive_absolute(_capture_dir)
 
+	# Keep developer diagnostics hidden in normal gameplay; toggle anytime with [F1]
+	if hud_layer and not _is_smoke_test and not _is_perf_check:
+		hud_layer.visible = false
+
 	var player := get_tree().get_first_node_in_group("player") as CharacterBody3D
 	if player and (_is_smoke_test or _is_perf_check):
 		player.control_enabled = false

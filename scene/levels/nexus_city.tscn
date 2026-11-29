@@ -29,11 +29,14 @@ sky_material = SubResource("ProceduralSkyMaterial_city")
 background_mode = 2
 sky = SubResource("Sky_city")
 ambient_light_source = 3
-ambient_light_sky_contribution = 0.68
+ambient_light_sky_contribution = 0.52
+ambient_light_energy = 0.85
 tonemap_mode = 2
+tonemap_exposure = 0.94
+tonemap_white = 1.45
 fog_enabled = true
 fog_light_color = Color(0.68, 0.75, 0.82, 1)
-fog_density = 0.0065
+fog_density = 0.0045
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_city_hud"]
 content_margin_left = 10.0
@@ -60,7 +63,7 @@ environment = SubResource("Environment_city")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1431053972]
 transform = Transform3D(0.829038, -0.440899, 0.344202, 0, 0.615661, 0.788011, -0.559193, -0.653291, 0.510406, 0, 35, 0)
 light_color = Color(1, 0.96, 0.89, 1)
-light_energy = 1.45
+light_energy = 1.08
 shadow_enabled = true
 shadow_bias = 0.04
 shadow_normal_bias = 0.8
@@ -89,6 +92,7 @@ lighting_controller = NodePath("../StreetLightingController")
 transform = Transform3D(0.68, 0, 0, 0, 0.68, 0, 0, 0, 0.68, 0, 0.15, -132)
 
 [node name="HudLayer" type="CanvasLayer" parent="." unique_id=1826017781]
+visible = false
 
 [node name="Panel" type="PanelContainer" parent="HudLayer" unique_id=156272348]
 anchors_preset = 1

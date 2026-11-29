@@ -1,9 +1,19 @@
 extends CharacterBody3D
 
-@export var walk_speed := 2.6
-@export var sprint_speed := 5.4
-@export var accel := 10.0
+@export var walk_speed := 2.7
+@export var sprint_speed := 5.5
+@export var accel := 13.5
+@export var decel := 16.5
+@export var turn_speed := 14.0
 @export var mouse_sens := 0.002
+
+const MIN_PITCH_RAD := -0.767945  # -44 deg
+const MAX_PITCH_RAD := 0.349066   # +20 deg (prevents dropping camera onto ground/sky extremes)
+const BASE_SPRING_LENGTH := 2.6
+const MIN_SPRING_LENGTH := 0.65
+const BASE_SHOULDER_X := 0.45
+const BASE_FOV := 70.0
+const SPRINT_FOV := 73.5
 
 @onready var pivot: Node3D = $CameraPivot
 @onready var spring: SpringArm3D = $CameraPivot/SpringArm3D
@@ -28,6 +38,16 @@ const INTERACTION_COOLDOWN: float = 0.35
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
+# Camera & movement smoothing state
+var _target_yaw: float = 0.0
+var _target_pitch: float = 0.0
+var _last_applied_rot: Vector3 = Vector3.ZERO
+var _base_pivot_y: float = 0.6
+var _prev_global_y: float = 0.0
+var _current_spring_len: float = BASE_SPRING_LENGTH
+var _current_shoulder_x: float = BASE_SHOULDER_X
+var _current_move_speed: float = 2.7
+
 # Animation state variables
 var _locomotion_phase: float = 0.0
 var _move_weight: float = 0.0        # 0.0 = idle, 1.0 = moving
@@ -50,8 +70,14 @@ func _ready() -> void:
 			global_transform = spawn.global_transform
 
 	spring.add_excluded_object(get_rid())
+	if spring.shape == null:
+		var cam_sphere := SphereShape3D.new()
+		cam_sphere.radius = 0.14
+		spring.shape = cam_sphere
+	spring.spring_length = BASE_SPRING_LENGTH
 	var cam := spring.get_node_or_null("Camera3D") as Camera3D
 	if cam:
+		cam.fov = BASE_FOV
 		cam.make_current()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	interact_area.collision_layer = 0
@@ -59,6 +85,14 @@ func _ready() -> void:
 	prompt_label.text = ""
 	floor_snap_length = 0.3
 	floor_constant_speed = true
+
+	_base_pivot_y = pivot.position.y
+	_prev_global_y = global_position.y
+	_target_pitch = clampf(pivot.rotation.x, MIN_PITCH_RAD, MAX_PITCH_RAD)
+	_target_yaw = pivot.rotation.y
+	pivot.rotation.x = _target_pitch
+	_last_applied_rot = pivot.rotation
+	_current_move_speed = walk_speed
 
 	if spine:
 		_base_spine_pos_y = spine.position.y
@@ -93,10 +127,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		pivot.rotation.y -= event.relative.x * mouse_sens
-		pivot.rotation.x = clamp(
-			pivot.rotation.x - event.relative.y * mouse_sens,
-			deg_to_rad(-60), deg_to_rad(40)
+		_sync_external_pivot_rotation()
+		_target_yaw -= event.relative.x * mouse_sens
+		_target_pitch = clampf(
+			_target_pitch - event.relative.y * mouse_sens,
+			MIN_PITCH_RAD, MAX_PITCH_RAD
 		)
 
 	if event.is_action_pressed("interact") and current_interactable:
@@ -127,12 +162,26 @@ func set_vehicle_mode(in_vehicle: bool) -> void:
 	set_player_control_enabled(not in_vehicle)
 	visible = not in_vehicle
 	velocity = Vector3.ZERO
+	_current_move_speed = walk_speed
 	var col := get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if in_vehicle:
 		set_physics_process(false)
 		if col:
 			col.disabled = true
 	else:
+		# Sync camera smoothing baselines immediately to vehicle exit transform
+		_prev_global_y = global_position.y
+		_current_spring_len = BASE_SPRING_LENGTH
+		_current_shoulder_x = BASE_SHOULDER_X
+		if pivot:
+			pivot.position.y = _base_pivot_y
+			_target_pitch = clampf(pivot.rotation.x, MIN_PITCH_RAD, MAX_PITCH_RAD)
+			_target_yaw = pivot.rotation.y
+			pivot.rotation.x = _target_pitch
+			_last_applied_rot = pivot.rotation
+		if spring:
+			spring.spring_length = BASE_SPRING_LENGTH
+			spring.position.x = BASE_SHOULDER_X
 		# Defer collision re-enable 1 frame so Jolt syncs new exit position before waking capsule
 		if col:
 			col.set_deferred("disabled", false)
@@ -152,15 +201,25 @@ func _physics_process(delta: float) -> void:
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var dir := (Basis(Vector3.UP, pivot.global_rotation.y) * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 
-	var speed := sprint_speed if Input.is_action_pressed("sprint") else walk_speed
+	var target_speed := sprint_speed if Input.is_action_pressed("sprint") else walk_speed
+	var speed_blend := 1.0 - exp(-9.0 * delta)
+	_current_move_speed = lerpf(_current_move_speed, target_speed, speed_blend)
 
 	if dir != Vector3.ZERO:
-		velocity.x = lerp(velocity.x, dir.x * speed, accel * delta)
-		velocity.z = lerp(velocity.z, dir.z * speed, accel * delta)
-		model.rotation.y = lerp_angle(model.rotation.y, atan2(-dir.x, -dir.z), 10.0 * delta)
+		var accel_t := 1.0 - exp(-accel * delta)
+		velocity.x = lerpf(velocity.x, dir.x * _current_move_speed, accel_t)
+		velocity.z = lerpf(velocity.z, dir.z * _current_move_speed, accel_t)
+		var desired_yaw := atan2(-dir.x, -dir.z)
+		var yaw_gap := absf(angle_difference(model.rotation.y, desired_yaw))
+		var eff_turn := turn_speed * (1.3 if yaw_gap > PI * 0.55 else 1.0)
+		model.rotation.y = lerp_angle(model.rotation.y, desired_yaw, 1.0 - exp(-eff_turn * delta))
 	else:
-		velocity.x = lerp(velocity.x, 0.0, accel * delta)
-		velocity.z = lerp(velocity.z, 0.0, accel * delta)
+		var decel_t := 1.0 - exp(-decel * delta)
+		velocity.x = lerpf(velocity.x, 0.0, decel_t)
+		velocity.z = lerpf(velocity.z, 0.0, decel_t)
+		if Vector2(velocity.x, velocity.z).length() < 0.03:
+			velocity.x = 0.0
+			velocity.z = 0.0
 
 	# Low curb / step-up handling (up to 0.25m curbs/daises)
 	var horiz_vel := Vector3(velocity.x, 0.0, velocity.z)
@@ -183,11 +242,83 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if control_enabled:
 		_update_interactable()
+		_update_camera(delta)
 	else:
 		current_interactable = null
 		if prompt_label:
 			prompt_label.text = ""
 	_update_character_animation(delta)
+
+
+func _sync_external_pivot_rotation() -> void:
+	if not pivot:
+		return
+	if not pivot.rotation.is_equal_approx(_last_applied_rot):
+		_target_pitch = clampf(pivot.rotation.x, MIN_PITCH_RAD, MAX_PITCH_RAD)
+		_target_yaw = pivot.rotation.y
+		pivot.rotation.x = _target_pitch
+		_last_applied_rot = pivot.rotation
+
+
+func _update_camera(delta: float) -> void:
+	if not pivot:
+		return
+	_sync_external_pivot_rotation()
+
+	var rot_t := 1.0 - exp(-24.0 * delta)
+	pivot.rotation.x = lerpf(pivot.rotation.x, _target_pitch, rot_t)
+	pivot.rotation.y = lerp_angle(pivot.rotation.y, _target_yaw, rot_t)
+	_last_applied_rot = pivot.rotation
+
+	# Smooth sudden curb/step height jumps so camera stays steady on sidewalks
+	var dy := global_position.y - _prev_global_y
+	if absf(dy) > 0.002 and absf(dy) < 0.45:
+		pivot.position.y = clampf(pivot.position.y - dy, _base_pivot_y - 0.35, _base_pivot_y + 0.35)
+	_prev_global_y = global_position.y
+	pivot.position.y = lerpf(pivot.position.y, _base_pivot_y, 1.0 - exp(-14.0 * delta))
+
+	_update_camera_obstruction(delta)
+
+	var cam := spring.get_node_or_null("Camera3D") as Camera3D if spring else null
+	if cam:
+		var target_fov := lerpf(BASE_FOV, SPRINT_FOV, _sprint_weight)
+		cam.fov = lerpf(cam.fov, target_fov, 1.0 - exp(-6.0 * delta))
+
+
+func _update_camera_obstruction(delta: float) -> void:
+	if not spring or not pivot or not is_inside_tree() or not get_world_3d():
+		return
+	var space := get_world_3d().direct_space_state
+	var excl: Array[RID] = [get_rid()]
+
+	# Keep shoulder offset clear of right-hand walls in narrow corridors
+	var p_origin := pivot.global_position
+	var right_dir := pivot.global_transform.basis.x.normalized()
+	var q_shoulder := PhysicsRayQueryParameters3D.create(p_origin, p_origin + right_dir * (BASE_SHOULDER_X + 0.25))
+	q_shoulder.collision_mask = 1
+	q_shoulder.exclude = excl
+	var target_shoulder_x := BASE_SHOULDER_X
+	var hit_s := space.intersect_ray(q_shoulder)
+	if not hit_s.is_empty():
+		var dist_s := p_origin.distance_to(hit_s.position as Vector3)
+		target_shoulder_x = clampf(dist_s - 0.24, 0.12, BASE_SHOULDER_X)
+	_current_shoulder_x = lerpf(_current_shoulder_x, target_shoulder_x, 1.0 - exp(-16.0 * delta))
+	spring.position.x = _current_shoulder_x
+
+	# Smooth boom obstruction pull-in and recovery
+	var s_origin := spring.global_position
+	var back_dir := spring.global_transform.basis.z.normalized()
+	var q_boom := PhysicsRayQueryParameters3D.create(s_origin, s_origin + back_dir * BASE_SPRING_LENGTH)
+	q_boom.collision_mask = 1
+	q_boom.exclude = excl
+	var target_len := BASE_SPRING_LENGTH
+	var hit_b := space.intersect_ray(q_boom)
+	if not hit_b.is_empty():
+		var dist_b := s_origin.distance_to(hit_b.position as Vector3)
+		target_len = clampf(dist_b - 0.18, MIN_SPRING_LENGTH, BASE_SPRING_LENGTH)
+	var rate := 22.0 if target_len < _current_spring_len else 7.5
+	_current_spring_len = lerpf(_current_spring_len, target_len, 1.0 - exp(-rate * delta))
+	spring.spring_length = _current_spring_len
 
 
 ## Comprehensive Locomotion & Character Animation System
@@ -197,12 +328,12 @@ func _update_character_animation(delta: float) -> void:
 
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()
 	var is_moving := is_on_floor() and horiz_speed > 0.15 and control_enabled
-	var target_move_weight := 1.0 if is_moving else 0.0
-	var target_sprint_weight := 1.0 if (is_moving and horiz_speed > (walk_speed + 0.5)) else 0.0
+	var target_move_weight := clampf(horiz_speed / maxf(walk_speed, 0.1), 0.0, 1.0) if is_moving else 0.0
+	var target_sprint_weight := clampf((horiz_speed - walk_speed) / maxf(sprint_speed - walk_speed, 0.1), 0.0, 1.0) if is_moving else 0.0
 
-	# Smooth transition blending (responsive, no snapping)
-	_move_weight = lerpf(_move_weight, target_move_weight, 10.0 * delta)
-	_sprint_weight = lerpf(_sprint_weight, target_sprint_weight, 7.0 * delta)
+	# Smooth transition blending (frame-rate independent, no snapping)
+	_move_weight = lerpf(_move_weight, target_move_weight, 1.0 - exp(-12.0 * delta))
+	_sprint_weight = lerpf(_sprint_weight, target_sprint_weight, 1.0 - exp(-8.5 * delta))
 
 	# Angular velocity & Turn banking
 	var current_rot_y := model.rotation.y
