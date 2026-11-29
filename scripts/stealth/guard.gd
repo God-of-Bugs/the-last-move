@@ -1,7 +1,12 @@
 ## Guard AI — Phase 8 Stealth Foundation
 ## Single security guard with state machine, FOV line-of-sight detection,
 ## gradual detection meter, and non-combat failure (checkpoint reset).
+## Patch 6 (2026-11-29): warn-first guard (shouts a warning and holds
+## before chasing), grace + far-waypoint reset (no catch loop), and a
+## real E-to-talk conversation for the friendly ExteriorGuard.
 extends CharacterBody3D
+
+const DialogueManagerScript := preload("res://scripts/narrative/dialogue_manager.gd")
 
 signal detection_meter_changed(value: float)
 signal player_detected()
@@ -24,7 +29,7 @@ enum GuardState {
 # ─── Exports ─────────────────────────────────────────────────────────────────
 
 @export var walk_speed: float = 2.5
-@export var alert_speed: float = 4.8
+@export var alert_speed: float = 4.0
 @export var patrol_waypoints: PackedVector3Array = []
 
 ## Field-of-view angle in degrees (half-angle; total cone = 2× this).
@@ -35,7 +40,9 @@ enum GuardState {
 @export var peripheral_range: float = 3.5
 
 ## Detection fills at this rate per second when player is inside FOV + range.
-@export var detection_rate: float = 0.55
+## Patch 6: 0.55 -> 0.35 (0.175 crouched) — the old rate + instant
+## re-detection after a checkpoint reset is what built the catch loop.
+@export var detection_rate: float = 0.35
 ## Detection drains at this rate per second when player is out of sight.
 @export var drain_rate: float = 0.30
 ## Suspicious state activates above this threshold.
@@ -51,6 +58,16 @@ enum GuardState {
 @export var waypoint_tolerance: float = 1.2
 ## Distance within which the guard can physically catch the player (hostile mode only).
 @export var catch_distance: float = 1.8
+
+## Patch 6 warn-first tuning. When the meter hits the suspicious
+## threshold the guard STOPS, faces the player, shouts a warning and
+## HOLDS for warn_duration seconds instead of charging. Back off past
+## warn_backoff_distance, break line of sight, or crouch and the meter
+## drains and he goes back to patrol. Stay visible in the open, or
+## close within warn_close_distance, and he goes ALERT.
+@export var warn_duration: float = 4.0
+@export var warn_backoff_distance: float = 8.0
+@export var warn_close_distance: float = 4.0
 
 ## Investigation friendly guard mode: greets the player upon sighting without hostile chase or teleport.
 @export var is_investigation_friendly: bool = true
@@ -74,6 +91,14 @@ var player_ref: CharacterBody3D = null
 var _is_caught: bool = false
 var has_greeted: bool = false
 
+# Patch 6 warn / grace / alertness state.
+var _warn_active: bool = false
+var _warn_timer: float = 0.0
+var _grace_timer: float = 0.0
+var _alertness_boost: bool = false
+var _talking: bool = false
+var _last_dialogue_end_msec: int = -10000
+
 # Internal
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var _raycast: RayCast3D = null
@@ -87,7 +112,20 @@ func _ready() -> void:
 	_setup_speech_label()
 	_setup_interaction()
 	_resolve_player()
+	_connect_dialogue()
 	_set_state(GuardState.PATROL)
+
+
+func _connect_dialogue() -> void:
+	var dm = DialogueManagerScript.instance
+	if dm and dm.has_signal("dialogue_finished"):
+		if not dm.dialogue_finished.is_connected(_on_dialogue_finished):
+			dm.dialogue_finished.connect(_on_dialogue_finished)
+
+
+func _on_dialogue_finished(_dialogue_id: String) -> void:
+	_talking = false
+	_last_dialogue_end_msec = Time.get_ticks_msec()
 
 
 func _setup_interaction() -> void:
@@ -164,6 +202,15 @@ func _physics_process(delta: float) -> void:
 		GuardState.RETURN:
 			_process_return(delta)
 
+	# Patch 6: if the player walks away mid-conversation, end the
+	# talk instead of leaving the dialogue box up across the level.
+	# The guard waits — he never follows or teleports the player.
+	if _talking and is_investigation_friendly and player_ref:
+		if global_position.distance_to(player_ref.global_position) > 5.0:
+			var dm = DialogueManagerScript.instance
+			if dm and dm.has_method("stop_dialogue"):
+				dm.stop_dialogue()
+
 	_update_detection(delta)
 
 	move_and_slide()
@@ -196,7 +243,7 @@ func _process_patrol(delta: float) -> void:
 
 	var target := patrol_waypoints[current_waypoint_index]
 	var world_target := (get_parent() as Node3D).to_global(target) if get_parent() is Node3D else target
-	_move_toward(world_target, walk_speed, delta)
+	_move_toward(world_target, _effective_walk_speed(), delta)
 
 	var flat_dist := Vector2(global_position.x - world_target.x, global_position.z - world_target.z).length()
 	if flat_dist <= waypoint_tolerance:
@@ -212,6 +259,35 @@ func _process_suspicious(delta: float) -> void:
 	# Locomotion paused during suspicious — guard stays in place.
 	velocity.x = 0.0
 	velocity.z = 0.0
+
+	# Patch 6 warn hold: the guard already shouted his warning when
+	# this state was entered (see _enter_warn). He gives the player
+	# warn_duration seconds to back off before he charges.
+	if not _warn_active:
+		return
+	_warn_timer -= delta
+	if player_ref:
+		var dist := global_position.distance_to(player_ref.global_position)
+		# Walking right up to a guard who just warned you is a
+		# provocation — he charges at once, even before the hold ends.
+		if dist <= warn_close_distance and _can_see_player():
+			_warn_active = false
+			_trigger_alert()
+			return
+	if _warn_timer <= 0.0:
+		_warn_active = false
+		var can_see := _can_see_player()
+		var dist2 := global_position.distance_to(player_ref.global_position) if player_ref else 999.0
+		var crouched := bool(player_ref.get("is_crouching")) if player_ref else false
+		if can_see and dist2 <= warn_backoff_distance and not crouched:
+			# Still standing in the open in front of him: he charges.
+			_trigger_alert()
+		else:
+			# Backed off, crouched, or broke line of sight: he
+			# stands down and goes back to patrol.
+			detection_meter = 0.0
+			detection_meter_changed.emit(0.0)
+			_set_state(GuardState.PATROL)
 
 
 func _process_alert(delta: float) -> void:
@@ -232,7 +308,7 @@ func _process_alert(delta: float) -> void:
 
 	# Guard charges toward last known player position.
 	if last_known_player_pos != Vector3.ZERO:
-		_move_toward(last_known_player_pos, alert_speed, delta)
+		_move_toward(last_known_player_pos, _effective_alert_speed(), delta)
 	else:
 		velocity.x = 0.0
 		velocity.z = 0.0
@@ -242,7 +318,7 @@ func _process_search(delta: float) -> void:
 	# Guard moves toward last known position and waits.
 	search_timer -= delta
 	if last_known_player_pos != Vector3.ZERO:
-		_move_toward(last_known_player_pos, walk_speed, delta)
+		_move_toward(last_known_player_pos, _effective_walk_speed(), delta)
 
 	if search_timer <= 0.0:
 		_set_state(GuardState.RETURN)
@@ -255,7 +331,7 @@ func _process_return(delta: float) -> void:
 
 	var target := patrol_waypoints[current_waypoint_index]
 	var world_target := (get_parent() as Node3D).to_global(target) if get_parent() is Node3D else target
-	_move_toward(world_target, walk_speed, delta)
+	_move_toward(world_target, _effective_walk_speed(), delta)
 
 	var flat_dist := Vector2(global_position.x - world_target.x, global_position.z - world_target.z).length()
 	if flat_dist <= waypoint_tolerance:
@@ -267,14 +343,35 @@ func _update_detection(delta: float) -> void:
 	if player_ref == null:
 		return
 
+	# Patch 6 grace: for _grace_timer seconds after a caught reset
+	# the guard cannot detect anyone. This is what breaks the old
+	# catch -> hall reset -> instant re-detect loop.
+	if _grace_timer > 0.0:
+		_grace_timer = maxf(_grace_timer - delta, 0.0)
+		if detection_meter != 0.0:
+			detection_meter = 0.0
+			detection_meter_changed.emit(0.0)
+		return
+
 	var can_see := _can_see_player()
 
 	if is_investigation_friendly:
-		if can_see and not has_greeted:
-			has_greeted = true
-			_trigger_greeting()
+		# Patch 6: no more sight-triggered greeting. The friendly
+		# guard only talks when the player presses E (see interact).
+		# The old 4s transient line was easy to miss entirely.
 		detection_meter = 0.0
 		detection_meter_changed.emit(0.0)
+		return
+
+	# Patch 6 warn hold: while the guard is shouting his warning the
+	# meter is FROZEN. Back off, break line of sight, or crouch and
+	# it drains fast; stand in the open and it simply waits.
+	if current_state == GuardState.SUSPICIOUS and _warn_active:
+		var dist := global_position.distance_to(player_ref.global_position)
+		if not can_see or dist > warn_backoff_distance or bool(player_ref.get("is_crouching")):
+			detection_meter = maxf(detection_meter - drain_rate * 2.0 * delta, 0.0)
+		detection_meter_changed.emit(detection_meter)
+		_evaluate_detection_state(can_see)
 		return
 
 	if can_see:
@@ -283,13 +380,42 @@ func _update_detection(delta: float) -> void:
 		# fast — crouch helps, but it is not invisibility: standing
 		# in open ground in front of the guard still gets you caught.
 		var crouched := bool(player_ref.get("is_crouching"))
-		var rate := detection_rate * (0.5 if crouched else 1.0)
-		detection_meter = min(detection_meter + rate * delta, 1.0)
+		var rate := _effective_detection_rate() * (0.5 if crouched else 1.0)
+		detection_meter = minf(detection_meter + rate * delta, 1.0)
 	else:
-		detection_meter = max(detection_meter - drain_rate * delta, 0.0)
+		detection_meter = maxf(detection_meter - drain_rate * delta, 0.0)
 
 	detection_meter_changed.emit(detection_meter)
 	_evaluate_detection_state(can_see)
+
+
+## Patch 6: effective rates. During the ledger decryption escape the
+## guard patrols faster and detects slightly faster — pressure, not
+## an instant catch.
+func _effective_detection_rate() -> float:
+	return detection_rate * (1.3 if _alertness_boost else 1.0)
+
+
+func _effective_walk_speed() -> float:
+	return walk_speed * (1.3 if _alertness_boost else 1.0)
+
+
+func _effective_alert_speed() -> float:
+	return alert_speed * (1.15 if _alertness_boost else 1.0)
+
+
+## Patch 6: called by GuardManager / the ledger terminal during the
+## decryption escape. Boosts patrol speed and detection slightly.
+func set_alertness_boost(active: bool) -> void:
+	_alertness_boost = active
+
+
+## Patch 6: called by GuardManager after a caught reset. The guard
+## cannot detect anyone until the timer runs out.
+func set_detection_grace(seconds: float) -> void:
+	_grace_timer = maxf(seconds, 0.0)
+	detection_meter = 0.0
+	detection_meter_changed.emit(0.0)
 
 
 func _can_see_player() -> bool:
@@ -344,7 +470,9 @@ func _evaluate_detection_state(can_see: bool) -> void:
 			if detection_meter >= 1.0:
 				_trigger_alert()
 			elif detection_meter >= suspicious_threshold:
-				_set_state(GuardState.SUSPICIOUS)
+				# Patch 6: warn first — do not go straight to a
+				# silent suspicious stand that turns into a chase.
+				_enter_warn()
 		GuardState.SUSPICIOUS:
 			if detection_meter >= 1.0:
 				_trigger_alert()
@@ -365,9 +493,30 @@ func _evaluate_detection_state(can_see: bool) -> void:
 # ─── State Transitions ───────────────────────────────────────────────────────
 
 func _set_state(new_state: GuardState) -> void:
+	# Leaving SUSPICIOUS always ends the warn hold (the hold is
+	# re-entered only through _enter_warn, never implicitly).
+	if new_state != GuardState.SUSPICIOUS:
+		_warn_active = false
 	current_state = new_state
 	var state_name: String = GuardState.keys()[new_state] as String
 	guard_state_changed.emit(state_name)
+
+
+## Patch 6: the warn-first entry. The guard stops, faces the player
+## and shouts his warning; _process_suspicious owns the hold timer.
+func _enter_warn() -> void:
+	_set_state(GuardState.SUSPICIOUS)
+	_warn_active = true
+	_warn_timer = warn_duration
+	_show_warning()
+
+
+func _show_warning() -> void:
+	var warning := "Ruko. Detective, peeche hato — ye area band hai."
+	_show_speech_text(warning, 4.0)
+	var dbox := _find_dialogue_box()
+	if dbox and dbox.has_method("show_transient_line"):
+		dbox.show_transient_line("SECURITY", "\"" + warning + "\"", Color(0.95, 0.45, 0.2, 1.0), 4.0)
 
 
 func _trigger_alert() -> void:
@@ -405,9 +554,28 @@ func reset_to_patrol() -> void:
 	last_known_player_pos = Vector3.ZERO
 	current_waypoint_index = 0
 	_is_caught = false
+	_warn_active = false
+	_warn_timer = 0.0
+	_grace_timer = 0.0
 	detection_meter_changed.emit(0.0)
 	guard_state_changed.emit("PATROL")
 	player_lost.emit()
+
+
+## Patch 6: called by GuardManager after a caught reset. The guard
+## goes back to the FAR end of his patrol (waypoint 0) instead of
+## resuming the chase from where he caught the player — combined
+## with the 6s detection grace, the catch loop cannot restart.
+func return_to_far_waypoint() -> void:
+	reset_to_patrol()
+	if patrol_waypoints.is_empty():
+		return
+	var target: Vector3 = patrol_waypoints[0]
+	if get_parent() is Node3D:
+		target = (get_parent() as Node3D).to_global(target)
+	global_position = Vector3(target.x, global_position.y, target.z)
+	velocity = Vector3.ZERO
+	current_waypoint_index = 0
 
 
 func _find_player() -> CharacterBody3D:
@@ -456,27 +624,68 @@ func get_time_based_greeting(hour: int = -1, minute: int = -1) -> String:
 		return "Good evening."
 
 
-func _trigger_greeting() -> void:
+## Patch 6: the friendly ExteriorGuard now has a real conversation
+## instead of a one-shot sight greeting. The player presses E
+## (the prompt already reads "[E] Speak with Security Officer"),
+## the guard talks through DialogueManager, and E advances the
+## lines. He stays where he stands and waits until the player
+## walks away — he never follows or teleports anyone.
+func _talk_lines_first() -> Array:
+	var opener := custom_greeting if not custom_greeting.is_empty() else get_time_based_greeting()
+	return [
+		{"speaker": "SECURITY OFFICER", "text": opener, "color": Color(0.95, 0.85, 0.4)},
+		{"speaker": "AARAV", "text": "Eleven seconds of dark, and nothing was stolen. Who was on duty in the service wing?", "color": Color(0.35, 0.75, 0.95)},
+		{"speaker": "SECURITY OFFICER", "text": "Service wing's locked after 2 AM. Patrol doesn't know you're cleared — keep your head down in there.", "color": Color(0.95, 0.85, 0.4)},
+	]
+
+
+func _talk_lines_repeat() -> Array:
+	return [
+		{"speaker": "SECURITY OFFICER", "text": "Service wing, Detective. Patrol doesn't know you're cleared — keep low.", "color": Color(0.95, 0.85, 0.4)},
+	]
+
+
+## Public interaction method called by Interactable area
+func interact(_by: Node = null) -> void:
+	if not is_investigation_friendly:
+		return
+	# The E press that just ended a conversation must not instantly
+	# restart it: DialogueManager and the player both see the same
+	# key event, and either one may run first.
+	if Time.get_ticks_msec() - _last_dialogue_end_msec < 500:
+		return
+	var dm = DialogueManagerScript.instance
+	# While a conversation is open, E belongs to DialogueManager
+	# (it advances the lines) — not to a fresh interact.
+	if dm and dm.is_dialogue_active():
+		return
+	if dm == null:
+		_show_transient_greeting()
+		return
+	_talking = true
+	if has_greeted:
+		dm.play_dialogue_sequence("exterior_guard_reminder", _talk_lines_repeat())
+	else:
+		has_greeted = true
+		player_greeted.emit(custom_greeting if not custom_greeting.is_empty() else get_time_based_greeting())
+		dm.play_dialogue_sequence("exterior_guard_intro", _talk_lines_first())
+
+
+func _show_transient_greeting() -> void:
 	var greeting := custom_greeting if not custom_greeting.is_empty() else get_time_based_greeting()
-	player_greeted.emit(greeting)
-	_show_greeting_speech(greeting)
+	_show_speech_text(greeting, 3.5)
 	var dbox := _find_dialogue_box()
 	if dbox and dbox.has_method("show_transient_line"):
 		dbox.show_transient_line("SECURITY OFFICER", "\"" + greeting + "\"", Color(0.95, 0.85, 0.4, 1.0), 4.0)
 
 
-## Public interaction method called by Interactable area
-func interact(_by: Node = null) -> void:
-	_trigger_greeting()
-
-
-func _show_greeting_speech(greeting_text: String) -> void:
+func _show_speech_text(speech_text: String, duration: float = 3.5) -> void:
 	if _speech_label:
-		_speech_label.text = "[ SECURITY ]\n\"" + greeting_text + "\""
+		_speech_label.text = "[ SECURITY ]\n\"" + speech_text + "\""
 		_speech_label.visible = true
 		_speech_label.modulate.a = 1.0
 		var t := create_tween()
-		t.tween_interval(3.5)
+		t.tween_interval(duration)
 		t.tween_property(_speech_label, "modulate:a", 0.0, 0.5)
 		t.tween_callback(func():
 			if _speech_label:
