@@ -39,7 +39,9 @@ func _resolve_references() -> void:
 	_objective_manager = preload("res://scripts/narrative/objective_manager.gd").instance
 
 	if _guard and not _stealth_complete:
-		_guard.visible = true
+		_guard.visible = false
+		if _guard.has_method("set_stealth_active"):
+			_guard.set_stealth_active(false)
 
 
 func _connect_signals() -> void:
@@ -125,6 +127,8 @@ func _on_service_access_reached() -> void:
 	# Guard becomes active only after the player enters the service access area.
 	if _guard:
 		_guard.visible = true
+		if _guard.has_method("set_stealth_active"):
+			_guard.set_stealth_active(true)
 		if _guard.has_method("reset_to_patrol"):
 			_guard.reset_to_patrol()
 	_checkpoint_active = true

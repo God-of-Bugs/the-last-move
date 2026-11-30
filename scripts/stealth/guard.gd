@@ -51,6 +51,8 @@ enum GuardState {
 ## Immunity grace period (seconds) right after a checkpoint reset.
 @export var reset_grace_duration: float = 2.5
 ## Alert triggers at 1.0.
+## If false, hostile patrol & detection wait in standby until GuardManager enables Service Wing stealth.
+@export var stealth_active: bool = true
 
 ## How long (seconds) the guard searches after losing detection.
 @export var search_duration: float = 6.0
@@ -174,6 +176,13 @@ func _resolve_player() -> void:
 
 func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
+
+	if not stealth_active and not is_investigation_friendly:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		detection_meter = 0.0
+		move_and_slide()
+		return
 
 	if _grace_timer > 0.0:
 		_grace_timer = maxf(0.0, _grace_timer - delta)
@@ -320,7 +329,7 @@ func _update_detection(delta: float) -> void:
 		detection_meter_changed.emit(0.0)
 		return
 
-	if _grace_timer > 0.0:
+	if _grace_timer > 0.0 or (not stealth_active and not is_investigation_friendly):
 		detection_meter = 0.0
 		detection_meter_changed.emit(0.0)
 		return
@@ -475,6 +484,18 @@ func _rotate_toward_dir(dir: Vector3, delta: float) -> void:
 
 # ─── External API ────────────────────────────────────────────────────────────
 
+func set_stealth_active(active: bool) -> void:
+	stealth_active = active
+	if not active:
+		detection_meter = 0.0
+		_is_caught = false
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if _speech_label:
+			_speech_label.visible = false
+		detection_meter_changed.emit(0.0)
+
+
 ## Called by GuardManager when the player reaches the stealth checkpoint reset trigger.
 func reset_to_patrol() -> void:
 	current_state = GuardState.PATROL
@@ -594,6 +615,14 @@ func _trigger_greeting() -> void:
 func interact(_by: Node = null) -> void:
 	if not is_investigation_friendly:
 		return
+	var p := get_parent()
+	if p:
+		var entrance_trig := p.get_node_or_null("EntranceGuardTrigger")
+		var south_door := p.find_child("SouthEntranceSecurityDoor", true, false)
+		if entrance_trig and not bool(entrance_trig.get("has_triggered")) and south_door and bool(south_door.get("is_open")):
+			if entrance_trig.has_method("trigger_entrance_dialogue"):
+				entrance_trig.trigger_entrance_dialogue(_by if _by else player_ref)
+				return
 	_trigger_greeting()
 
 

@@ -52,7 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_active:
 		return
 
-	if event.is_action_pressed("interact") or (event is InputEventKey and event.pressed and event.keycode == KEY_E):
+	if event.is_action_pressed("interact") or (event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_E or event.keycode == KEY_SPACE or event.keycode == KEY_ENTER)):
 		if can_advance and not input_guard_active:
 			can_advance = false
 			input_guard_active = true
