@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 @export var walk_speed := 2.7
 @export var sprint_speed := 5.5
+@export var crouch_speed := 1.65
 @export var accel := 13.5
 @export var decel := 16.5
 @export var turn_speed := 14.0
@@ -57,6 +58,14 @@ var _prev_model_rotation_y: float = 0.0
 var _angular_velocity_y: float = 0.0
 var _base_spine_pos_y: float = 0.05
 
+var is_crouching: bool = false
+var _crouch_weight: float = 0.0
+var _standing_pivot_y: float = 0.6
+var _standing_capsule_height: float = 2.0
+var _standing_capsule_y: float = 0.0
+@onready var body_col: CollisionShape3D = get_node_or_null("CollisionShape3D") as CollisionShape3D
+@onready var mannequin: Node3D = get_node_or_null("Model/Mannequin") as Node3D
+
 
 func _ready() -> void:
 	add_to_group("player")
@@ -87,7 +96,12 @@ func _ready() -> void:
 	floor_constant_speed = true
 
 	_base_pivot_y = pivot.position.y
+	_standing_pivot_y = _base_pivot_y
 	_prev_global_y = global_position.y
+	if body_col:
+		_standing_capsule_y = body_col.position.y
+		if body_col.shape is CapsuleShape3D:
+			_standing_capsule_height = (body_col.shape as CapsuleShape3D).height
 	_target_pitch = clampf(pivot.rotation.x, MIN_PITCH_RAD, MAX_PITCH_RAD)
 	_target_yaw = pivot.rotation.y
 	pivot.rotation.x = _target_pitch
@@ -113,6 +127,7 @@ func _setup_inputs() -> void:
 		"case_log": KEY_TAB,
 		"evidence_board": KEY_B,
 		"toggle_map": KEY_M,
+		"crouch": KEY_CTRL,
 	}
 	for action in keys:
 		if not InputMap.has_action(action):
@@ -120,19 +135,40 @@ func _setup_inputs() -> void:
 			var ev := InputEventKey.new()
 			ev.physical_keycode = keys[action]
 			InputMap.action_add_event(action, ev)
+	if InputMap.has_action("crouch"):
+		var has_c := false
+		for ev in InputMap.action_get_events("crouch"):
+			if ev is InputEventKey and ev.physical_keycode == KEY_C:
+				has_c = true
+		if not has_c:
+			var ev_c := InputEventKey.new()
+			ev_c.physical_keycode = KEY_C
+			InputMap.action_add_event("crouch", ev_c)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not control_enabled:
 		return
 
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE and not get_tree().paused:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var mf_script := preload("res://scripts/narrative/mission_flow.gd")
+		var eff_sens: float = mouse_sens
+		if mf_script and mf_script.instance:
+			eff_sens = mf_script.instance.get_effective_mouse_sens(mouse_sens)
 		_sync_external_pivot_rotation()
-		_target_yaw -= event.relative.x * mouse_sens
+		_target_yaw -= event.relative.x * eff_sens
 		_target_pitch = clampf(
-			_target_pitch - event.relative.y * mouse_sens,
+			_target_pitch - event.relative.y * eff_sens,
 			MIN_PITCH_RAD, MAX_PITCH_RAD
 		)
+
+	if event.is_action_pressed("crouch"):
+		toggle_crouch()
+		get_viewport().set_input_as_handled()
 
 	if event.is_action_pressed("interact") and current_interactable:
 		var now := Time.get_ticks_msec() / 1000.0
@@ -148,6 +184,42 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+func toggle_crouch() -> void:
+	set_crouching(not is_crouching)
+
+
+func set_crouching(enable: bool) -> void:
+	if not enable and is_crouching and not _can_stand_up():
+		return
+	is_crouching = enable
+
+
+func _can_stand_up() -> bool:
+	if not is_inside_tree() or not get_world_3d():
+		return true
+	var space := get_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(
+		global_position + Vector3(0.0, 0.15, 0.0),
+		global_position + Vector3(0.0, 0.92, 0.0)
+	)
+	q.collision_mask = 1
+	q.exclude = [get_rid()]
+	return space.intersect_ray(q).is_empty()
+
+
+func _update_crouch_state(delta: float) -> void:
+	var target_w := 1.0 if is_crouching else 0.0
+	_crouch_weight = lerpf(_crouch_weight, target_w, 1.0 - exp(-12.0 * delta))
+	_base_pivot_y = lerpf(_standing_pivot_y, 0.16, _crouch_weight)
+
+	if body_col and body_col.shape is CapsuleShape3D:
+		var cap := body_col.shape as CapsuleShape3D
+		var target_h := lerpf(_standing_capsule_height, 1.25, _crouch_weight)
+		cap.height = target_h
+		var half_delta := (_standing_capsule_height - target_h) * 0.5 * body_col.scale.y
+		body_col.position.y = _standing_capsule_y - half_delta
+
+
 func set_player_control_enabled(enable: bool) -> void:
 	control_enabled = enable
 	if not enable:
@@ -160,6 +232,10 @@ func set_player_control_enabled(enable: bool) -> void:
 
 func set_vehicle_mode(in_vehicle: bool) -> void:
 	set_player_control_enabled(not in_vehicle)
+	if in_vehicle:
+		is_crouching = false
+		_crouch_weight = 0.0
+		_update_crouch_state(1.0)
 	visible = not in_vehicle
 	velocity = Vector3.ZERO
 	_current_move_speed = walk_speed
@@ -198,10 +274,14 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
+	_update_crouch_state(delta)
+	if Input.is_action_pressed("sprint") and is_crouching:
+		set_crouching(false)
+
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var dir := (Basis(Vector3.UP, pivot.global_rotation.y) * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 
-	var target_speed := sprint_speed if Input.is_action_pressed("sprint") else walk_speed
+	var target_speed := crouch_speed if is_crouching else (sprint_speed if Input.is_action_pressed("sprint") else walk_speed)
 	var speed_blend := 1.0 - exp(-9.0 * delta)
 	_current_move_speed = lerpf(_current_move_speed, target_speed, speed_blend)
 
@@ -355,10 +435,15 @@ func _update_character_animation(delta: float) -> void:
 
 	# 1. Lower Body: Leg Swings & Controlled Stride
 	var leg_swing_amp := lerpf(0.26, 0.44, _sprint_weight) * _move_weight
-	hip_l.rotation.x = sin_phase * leg_swing_amp
-	hip_r.rotation.x = -sin_phase * leg_swing_amp
+	var crouch_hip_bias := -0.18 * _crouch_weight
+	hip_l.rotation.x = sin_phase * leg_swing_amp + crouch_hip_bias
+	hip_r.rotation.x = -sin_phase * leg_swing_amp - crouch_hip_bias * 0.5
 	hip_l.rotation.z = -0.015 * (1.0 - _move_weight)
 	hip_r.rotation.z = 0.015 * (1.0 - _move_weight)
+
+	if mannequin:
+		mannequin.position.y = lerpf(0.0, -0.32, _crouch_weight)
+		mannequin.scale.y = lerpf(1.0, 0.78, _crouch_weight)
 
 	# 2. Upper Body: Arm Swings & Natural Posture
 	# Right arm forward when left leg forward
@@ -387,7 +472,7 @@ func _update_character_animation(delta: float) -> void:
 			1.0 + breath_cycle * 0.020 * (1.0 - _move_weight)
 		)
 
-	var forward_lean := lerpf(-0.02, -0.11, _sprint_weight) * _move_weight
+	var forward_lean := lerpf(-0.02, -0.11, _sprint_weight) * _move_weight - (0.22 * _crouch_weight)
 	var spine_yaw := sin_phase * 0.025 * _move_weight
 	var vertical_bounce := -absf(sin_phase) * lerpf(0.014, 0.032, _sprint_weight) * _move_weight
 	var idle_bob := breath_cycle * 0.003 * (1.0 - _move_weight)

@@ -15,6 +15,13 @@
 [ext_resource type="PackedScene" path="res://scene/ui/narrative_message.tscn" id="13_nmsg"]
 [ext_resource type="PackedScene" path="res://scene/ui/stealth_hud.tscn" id="14_stealth"]
 [ext_resource type="PackedScene" path="res://scene/vehicles/detective_sedan.tscn" id="15_sedan"]
+[ext_resource type="PackedScene" path="res://scene/ui/title_briefing_ui.tscn" id="16_title"]
+[ext_resource type="PackedScene" path="res://scene/ui/pause_menu.tscn" id="17_pause"]
+[ext_resource type="PackedScene" path="res://scene/ui/black_ledger_puzzle.tscn" id="18_puzzle"]
+[ext_resource type="PackedScene" path="res://scene/narrative/cutscene_controller.tscn" id="19_cutscene"]
+[ext_resource type="PackedScene" path="res://scene/ui/ending_choice_ui.tscn" id="20_choice"]
+[ext_resource type="PackedScene" path="res://scene/ui/ending_screen.tscn" id="21_ending"]
+[ext_resource type="PackedScene" path="res://scene/narrative/ending_climax_controller.tscn" id="22_climax"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_city"]
 sky_top_color = Color(0.28, 0.5, 0.78, 1)
@@ -117,6 +124,8 @@ text = "NEXUS CITY"
 
 [node name="DialogueBox" parent="UI" instance=ExtResource("6_dbox")]
 
+[node name="PauseMenu" parent="UI" instance=ExtResource("17_pause")]
+
 [node name="NavigationHUD" parent="UI" instance=ExtResource("7_navhud")]
 
 [node name="EvidenceNotification" parent="UI" instance=ExtResource("9_evnotif")]
@@ -126,6 +135,18 @@ text = "NEXUS CITY"
 [node name="EvidenceBoard" parent="UI" instance=ExtResource("11_evboard")]
 
 [node name="InspectionModal" parent="UI" instance=ExtResource("12_inspect")]
+
+[node name="BlackLedgerPuzzle" parent="UI" instance=ExtResource("18_puzzle")]
+
+[node name="CutsceneController" parent="UI" instance=ExtResource("19_cutscene")]
+
+[node name="EndingChoiceUI" parent="UI" instance=ExtResource("20_choice")]
+
+[node name="EndingScreen" parent="UI" instance=ExtResource("21_ending")]
+
+[node name="EndingClimaxController" parent="UI" instance=ExtResource("22_climax")]
+
+[node name="TitleBriefingUI" parent="UI" instance=ExtResource("16_title")]
 
 [node name="NarrativeMessage" parent="UI" instance=ExtResource("13_nmsg")]
 

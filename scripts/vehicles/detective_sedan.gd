@@ -143,9 +143,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if get_tree().paused:
 		return
 
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_orbit_yaw_offset = wrapf(_orbit_yaw_offset - event.relative.x * camera_mouse_sens, -PI, PI)
-		_orbit_pitch = clampf(_orbit_pitch - event.relative.y * camera_mouse_sens, deg_to_rad(-34.0), deg_to_rad(6.0))
+		var mf_script := preload("res://scripts/narrative/mission_flow.gd")
+		var eff_sens: float = camera_mouse_sens
+		if mf_script and mf_script.instance:
+			eff_sens = mf_script.instance.get_effective_mouse_sens(camera_mouse_sens)
+		_orbit_yaw_offset = wrapf(_orbit_yaw_offset - event.relative.x * eff_sens, -PI, PI)
+		_orbit_pitch = clampf(_orbit_pitch - event.relative.y * eff_sens, deg_to_rad(-34.0), deg_to_rad(6.0))
 		_mouse_look_idle_time = 0.0
 
 	if event.is_action_pressed("interact"):

@@ -179,3 +179,6 @@ func _get_default_raw_lines() -> Array[String]:
 func _on_evidence_discovered(data: EvidenceData) -> void:
 	if evidence_data and data.id == evidence_data.id:
 		_update_prompt()
+		var mf_script := preload("res://scripts/narrative/mission_flow.gd")
+		if mf_script and mf_script.instance and mf_script.instance.has_method("play_ui_cue"):
+			mf_script.instance.play_ui_cue("clue")

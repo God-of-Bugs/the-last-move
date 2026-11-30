@@ -83,6 +83,12 @@ func interact(by: Node) -> void:
 		monitor_label.modulate = Color(0.25, 0.95, 0.55, 1.0)
 		monitor_label.text = "[ SURVEILLANCE ARCHIVE // DEPT 04 ]\n[ ACCESSING INDEX... ]"
 
+	var cutscene := get_tree().root.find_child("CutsceneController", true, false)
+	var zm := get_parent().get_node_or_null("ZeroMonitor") as Node3D if get_parent() else null
+	if cutscene and cutscene.has_method("play_look_shot") and zm and is_instance_valid(zm):
+		var target := zm.global_position + Vector3(0.0, 0.6, 0.0)
+		cutscene.play_look_shot("control_room_archive", target + Vector3(0.4, 0.1, 2.2), target + Vector3(-0.2, 0.0, 1.6), target, 2.4, true, Callable(), "CONTROL ROOM // 90-DAY ARCHIVE", false)
+
 	# Build dialogue sequence
 	var dm = preload("res://scripts/narrative/dialogue_manager.gd").instance
 	var lines: Array = [
@@ -103,14 +109,14 @@ func interact(by: Node) -> void:
 			"speaker": "AARAV",
 			"text": "\"Ninety days...\"",
 			"color": Color(0.35, 0.75, 0.95, 1.0),
-			"voice_stream": null,
+			"voice_stream": load(AUDIO_AARAV_90_DAYS) if ResourceLoader.exists(AUDIO_AARAV_90_DAYS) else null,
 			"duration": 2.2
 		},
 		{
 			"speaker": "AARAV",
 			"text": "\"Same corridor. Same time.\"",
 			"color": Color(0.35, 0.75, 0.95, 1.0),
-			"voice_stream": null,
+			"voice_stream": load(AUDIO_AARAV_SAME_CORRIDOR) if ResourceLoader.exists(AUDIO_AARAV_SAME_CORRIDOR) else null,
 			"duration": 2.4
 		},
 		{
@@ -124,7 +130,7 @@ func interact(by: Node) -> void:
 			"speaker": "AARAV",
 			"text": "\"You wanted me to.\"",
 			"color": Color(0.35, 0.75, 0.95, 1.0),
-			"voice_stream": null,
+			"voice_stream": load(AUDIO_AARAV_WANTED_ME_TO) if ResourceLoader.exists(AUDIO_AARAV_WANTED_ME_TO) else null,
 			"duration": 2.2
 		},
 		{
@@ -152,6 +158,12 @@ func interact(by: Node) -> void:
 
 
 func _on_dialogue_completed() -> void:
+	var cutscene := get_tree().root.find_child("CutsceneController", true, false)
+	if cutscene and cutscene.has_method("is_playing") and cutscene.is_playing():
+		cutscene.skip_current_cutscene()
+	if cutscene and cutscene.has_method("restore_player_camera_and_control"):
+		cutscene.restore_player_camera_and_control()
+
 	# 1. Restore player locomotion and camera
 	if player and player.has_method("set_player_control_enabled"):
 		player.set_player_control_enabled(true)

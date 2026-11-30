@@ -89,12 +89,18 @@ func _on_player_detected() -> void:
 func _on_player_caught() -> void:
 	if _stealth_complete or (_guard and _guard.get("is_investigation_friendly") == true):
 		return
+	var mf_script := preload("res://scripts/narrative/mission_flow.gd")
+	if mf_script and mf_script.instance:
+		mf_script.instance.stealth_caught_count += 1
 	# Non-combat failure: guard reached player, freeze controls and reset after brief feedback
 	if _player and _player.has_method("set_player_control_enabled"):
 		_player.set_player_control_enabled(false)
 
 	if _stealth_hud and _stealth_hud.has_method("show_detected"):
 		_stealth_hud.show_detected()
+	var dbox := _find_dialogue_box()
+	if dbox and dbox.has_method("show_transient_line"):
+		dbox.show_transient_line("SECURITY ALERT", "Intercepted in Service Wing. Resetting to perimeter checkpoint.", Color(0.95, 0.35, 0.25), 2.4)
 
 	# 1.5s delay then reset to safe checkpoint
 	var t := get_tree().create_timer(1.5)
@@ -126,6 +132,15 @@ func _on_service_access_reached() -> void:
 		_stealth_hud.visible = true
 	if _objective_manager:
 		_objective_manager.set_objective("NAVIGATE THE SERVICE ACCESS — AVOID DETECTION")
+	var dbox := _find_dialogue_box()
+	if dbox and dbox.has_method("show_transient_line"):
+		dbox.show_transient_line("STEALTH TIP", "Security guard patrolling ahead. Press [CTRL] or [C] to crouch behind racks and crates.", Color(0.45, 0.85, 0.95), 5.0)
+
+
+func _find_dialogue_box() -> Node:
+	if is_inside_tree() and get_tree().root:
+		return get_tree().root.find_child("DialogueBox", true, false)
+	return null
 
 
 func _on_checkpoint_trigger_entered(body: Node3D) -> void:

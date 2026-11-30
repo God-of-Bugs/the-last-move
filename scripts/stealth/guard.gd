@@ -16,6 +16,7 @@ signal player_greeted(greeting_text: String)
 enum GuardState {
 	PATROL,
 	SUSPICIOUS,
+	WARN,
 	ALERT,
 	SEARCH,
 	RETURN
@@ -40,6 +41,15 @@ enum GuardState {
 @export var drain_rate: float = 0.30
 ## Suspicious state activates above this threshold.
 @export var suspicious_threshold: float = 0.25
+## Warning state activates before full Alert chase.
+@export var warn_threshold: float = 0.68
+## Brief warning hold time giving player fair chance to break sight before pursuit.
+@export var warn_hold_duration: float = 1.1
+## Detection range & rate multipliers when player is crouched in cover.
+@export var crouch_vision_factor: float = 0.68
+@export var crouch_rate_factor: float = 0.52
+## Immunity grace period (seconds) right after a checkpoint reset.
+@export var reset_grace_duration: float = 2.5
 ## Alert triggers at 1.0.
 
 ## How long (seconds) the guard searches after losing detection.
@@ -79,10 +89,22 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 
 var _raycast: RayCast3D = null
 var _vision_origin: Node3D = null
 var _speech_label: Label3D = null
+var _warn_timer: float = 0.0
+var _grace_timer: float = 0.0
+var _spawn_local_pos: Vector3 = Vector3.ZERO
+var _spawn_local_rot: Vector3 = Vector3.ZERO
+var _anim_phase: float = 0.0
+@onready var _left_leg: Node3D = get_node_or_null("Model/LeftLeg") as Node3D
+@onready var _right_leg: Node3D = get_node_or_null("Model/RightLeg") as Node3D
+@onready var _left_arm: Node3D = get_node_or_null("Model/LeftArm") as Node3D
+@onready var _right_arm: Node3D = get_node_or_null("Model/RightArm") as Node3D
+@onready var _flashlight: SpotLight3D = get_node_or_null("Model/RightArm/FlashlightCasing/Flashlight") as SpotLight3D
 
 # ─── Ready ───────────────────────────────────────────────────────────────────
 
 func _ready() -> void:
+	_spawn_local_pos = position
+	_spawn_local_rot = rotation
 	_setup_vision_raycast()
 	_setup_speech_label()
 	_setup_interaction()
@@ -93,6 +115,11 @@ func _ready() -> void:
 func _setup_interaction() -> void:
 	var interactable := get_node_or_null("InteractionArea") as Interactable
 	if interactable:
+		if not is_investigation_friendly:
+			interactable.prompt_text = ""
+			interactable.monitoring = false
+			interactable.monitorable = false
+			return
 		if not interactable.interacted.is_connected(_on_interacted):
 			interactable.interacted.connect(_on_interacted)
 
@@ -148,6 +175,9 @@ func _resolve_player() -> void:
 func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
 
+	if _grace_timer > 0.0:
+		_grace_timer = maxf(0.0, _grace_timer - delta)
+
 	# Lazy player resolution
 	if player_ref == null:
 		player_ref = _find_player()
@@ -157,6 +187,8 @@ func _physics_process(delta: float) -> void:
 			_process_patrol(delta)
 		GuardState.SUSPICIOUS:
 			_process_suspicious(delta)
+		GuardState.WARN:
+			_process_warn(delta)
 		GuardState.ALERT:
 			_process_alert(delta)
 		GuardState.SEARCH:
@@ -165,6 +197,8 @@ func _physics_process(delta: float) -> void:
 			_process_return(delta)
 
 	_update_detection(delta)
+	_update_patrol_animation(delta)
+	_update_flashlight_feedback()
 
 	move_and_slide()
 
@@ -214,6 +248,15 @@ func _process_suspicious(delta: float) -> void:
 	velocity.z = 0.0
 
 
+func _process_warn(delta: float) -> void:
+	if player_ref:
+		var dir_to_player := (player_ref.global_position - global_position).normalized()
+		_rotate_toward_dir(dir_to_player, delta * 1.4)
+	velocity.x = 0.0
+	velocity.z = 0.0
+	_warn_timer = maxf(0.0, _warn_timer - delta)
+
+
 func _process_alert(delta: float) -> void:
 	if _is_caught:
 		velocity.x = 0.0
@@ -221,7 +264,7 @@ func _process_alert(delta: float) -> void:
 		return
 
 	# Catch condition: guard is within catch_distance and has direct line-of-sight to player
-	if player_ref:
+	if player_ref and _grace_timer <= 0.0:
 		var dist := global_position.distance_to(player_ref.global_position)
 		if dist <= catch_distance and _can_see_player():
 			_is_caught = true
@@ -277,9 +320,21 @@ func _update_detection(delta: float) -> void:
 		detection_meter_changed.emit(0.0)
 		return
 
+	if _grace_timer > 0.0:
+		detection_meter = 0.0
+		detection_meter_changed.emit(0.0)
+		return
+
+	var player_crouched: bool = bool(player_ref.get("is_crouching")) if player_ref else false
+	var eff_rate: float = detection_rate * (crouch_rate_factor if player_crouched else 1.0)
+
 	if can_see:
 		last_known_player_pos = player_ref.global_position
-		detection_meter = min(detection_meter + detection_rate * delta, 1.0)
+		if current_state == GuardState.WARN and _warn_timer > 0.0:
+			# Hold near 0.85 during brief WARN grace before locking ALERT pursuit
+			detection_meter = min(detection_meter + eff_rate * 0.35 * delta, 0.96)
+		else:
+			detection_meter = min(detection_meter + eff_rate * delta, 1.0)
 	else:
 		detection_meter = max(detection_meter - drain_rate * delta, 0.0)
 
@@ -291,14 +346,18 @@ func _can_see_player() -> bool:
 	if not is_visible_in_tree() or player_ref == null:
 		return false
 
+	var player_crouched: bool = bool(player_ref.get("is_crouching"))
+	var eff_vision_range: float = vision_range * (crouch_vision_factor if player_crouched else 1.0)
+	var eff_peripheral_range: float = peripheral_range * (0.65 if player_crouched else 1.0)
+
 	# ── Distance check ──
 	var dist := global_position.distance_to(player_ref.global_position)
-	if dist > vision_range:
+	if dist > eff_vision_range:
 		return false
 
 	# ── FOV angle check (unless within immediate close peripheral range) ──
 	var in_fov := true
-	if dist > peripheral_range:
+	if dist > eff_peripheral_range:
 		var dir_to_player := (player_ref.global_position - global_position).normalized()
 		var guard_forward := -global_transform.basis.z  # Godot: forward = -Z
 		var angle_deg := rad_to_deg(guard_forward.angle_to(dir_to_player))
@@ -312,7 +371,8 @@ func _can_see_player() -> bool:
 	if _raycast == null:
 		return false
 
-	var target_head := player_ref.global_position + Vector3(0.0, 1.2, 0.0)
+	var target_height := -0.15 if player_crouched else 0.45
+	var target_head := player_ref.global_position + Vector3(0.0, target_height, 0.0)
 	var local_target := _vision_origin.to_local(target_head)
 	_raycast.target_position = local_target
 
@@ -322,7 +382,7 @@ func _can_see_player() -> bool:
 		# If the raycast hits the player (or player's child) — clear LOS
 		if collider == player_ref or (collider and collider.get_parent() == player_ref):
 			return true
-		# Otherwise an obstacle (opaque wall/geometry) is blocking LOS
+		# Otherwise an obstacle (opaque wall/cover geometry) is blocking LOS
 		return false
 
 	# No collision = direct line-of-sight clear
@@ -334,24 +394,51 @@ func _evaluate_detection_state(can_see: bool) -> void:
 		GuardState.PATROL:
 			if detection_meter >= 1.0:
 				_trigger_alert()
+			elif detection_meter >= warn_threshold:
+				_enter_warn()
 			elif detection_meter >= suspicious_threshold:
 				_set_state(GuardState.SUSPICIOUS)
 		GuardState.SUSPICIOUS:
 			if detection_meter >= 1.0:
 				_trigger_alert()
+			elif detection_meter >= warn_threshold:
+				_enter_warn()
 			elif detection_meter <= 0.0 and not can_see:
 				# Lost interest → resume patrol
 				_set_state(GuardState.PATROL)
+		GuardState.WARN:
+			if not can_see and detection_meter < suspicious_threshold:
+				_set_state(GuardState.SUSPICIOUS if detection_meter > 0.0 else GuardState.PATROL)
+			elif can_see and _warn_timer <= 0.0 and detection_meter >= 0.92:
+				detection_meter = 1.0
+				_trigger_alert()
 		GuardState.ALERT:
 			if detection_meter <= 0.0 and not can_see:
 				search_timer = search_duration
 				_set_state(GuardState.SEARCH)
 		GuardState.SEARCH:
-			if detection_meter >= suspicious_threshold:
+			if detection_meter >= warn_threshold:
 				_trigger_alert()
 		GuardState.RETURN:
 			if detection_meter >= suspicious_threshold:
 				_set_state(GuardState.SUSPICIOUS)
+
+
+func _enter_warn() -> void:
+	if current_state == GuardState.WARN:
+		return
+	_warn_timer = warn_hold_duration
+	_set_state(GuardState.WARN)
+	if _speech_label:
+		_speech_label.text = "[ ! ] WHO'S THERE?!"
+		_speech_label.modulate = Color(1.0, 0.72, 0.2, 1.0)
+		_speech_label.visible = true
+		var tw := create_tween()
+		tw.tween_interval(1.3)
+		tw.tween_callback(func():
+			if _speech_label and current_state != GuardState.ALERT:
+				_speech_label.visible = false
+		)
 
 # ─── State Transitions ───────────────────────────────────────────────────────
 
@@ -393,12 +480,59 @@ func reset_to_patrol() -> void:
 	current_state = GuardState.PATROL
 	detection_meter = 0.0
 	search_timer = 0.0
+	_warn_timer = 0.0
+	_grace_timer = reset_grace_duration
 	last_known_player_pos = Vector3.ZERO
 	current_waypoint_index = 0
 	_is_caught = false
+	velocity = Vector3.ZERO
+	if not patrol_waypoints.is_empty():
+		position = patrol_waypoints[0]
+	elif _spawn_local_pos != Vector3.ZERO:
+		position = _spawn_local_pos
+	rotation = _spawn_local_rot
+	if _speech_label:
+		_speech_label.visible = false
 	detection_meter_changed.emit(0.0)
 	guard_state_changed.emit("PATROL")
 	player_lost.emit()
+
+
+func _update_patrol_animation(delta: float) -> void:
+	var horiz_speed := Vector2(velocity.x, velocity.z).length()
+	if horiz_speed > 0.15:
+		_anim_phase = wrapf(_anim_phase + horiz_speed * 2.4 * delta, 0.0, TAU)
+		var sw := sin(_anim_phase) * 0.34
+		if _left_leg:
+			_left_leg.rotation.x = sw
+		if _right_leg:
+			_right_leg.rotation.x = -sw
+		if _left_arm:
+			_left_arm.rotation.x = -sw * 0.7
+		if _right_arm:
+			_right_arm.rotation.x = sw * 0.25
+	else:
+		for limb in [_left_leg, _right_leg, _left_arm, _right_arm]:
+			if limb:
+				limb.rotation.x = lerpf(limb.rotation.x, 0.0, 8.0 * delta)
+
+
+func _update_flashlight_feedback() -> void:
+	if not _flashlight:
+		return
+	match current_state:
+		GuardState.PATROL, GuardState.RETURN:
+			_flashlight.light_color = Color(1.0, 0.96, 0.85, 1.0)
+			_flashlight.light_energy = 2.5
+		GuardState.SUSPICIOUS, GuardState.SEARCH:
+			_flashlight.light_color = Color(1.0, 0.76, 0.28, 1.0)
+			_flashlight.light_energy = 3.0
+		GuardState.WARN:
+			_flashlight.light_color = Color(1.0, 0.52, 0.16, 1.0)
+			_flashlight.light_energy = 3.4
+		GuardState.ALERT:
+			_flashlight.light_color = Color(1.0, 0.25, 0.18, 1.0)
+			_flashlight.light_energy = 3.8
 
 
 func _find_player() -> CharacterBody3D:
@@ -458,6 +592,8 @@ func _trigger_greeting() -> void:
 
 ## Public interaction method called by Interactable area
 func interact(_by: Node = null) -> void:
+	if not is_investigation_friendly:
+		return
 	_trigger_greeting()
 
 

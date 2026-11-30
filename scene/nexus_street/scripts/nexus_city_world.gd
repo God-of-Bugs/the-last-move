@@ -58,9 +58,32 @@ func _ready() -> void:
 		var mf = MissionFlowScript.instance
 		var should_onboard: bool = (mf == null) or (not mf.city_onboarding_shown)
 		if should_onboard:
-			if mf:
+			var title_ui := get_tree().root.find_child("TitleBriefingUI", true, false)
+			var wait_for_title: bool = mf != null and mf.has_method("should_show_title_on_boot") and (mf.should_show_title_on_boot() if false else false)
+			if title_ui and title_ui.has_signal("briefing_completed") and title_ui.has_method("is_blocking_gameplay"):
+				# Defer check cleanly one frame in case TitleBriefingUI opens deferred on boot
+				call_deferred("_schedule_onboarding_after_title", title_ui)
+			else:
+				if mf:
+					mf.city_onboarding_shown = true
+				call_deferred("_show_city_onboarding")
+
+
+func _schedule_onboarding_after_title(title_ui: Node) -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame
+	var mf = MissionFlowScript.instance
+	if title_ui and is_instance_valid(title_ui) and title_ui.is_blocking_gameplay():
+		title_ui.briefing_completed.connect(func():
+			if mf and not mf.city_onboarding_shown:
 				mf.city_onboarding_shown = true
-			call_deferred("_show_city_onboarding")
+			_show_city_onboarding()
+		, CONNECT_ONE_SHOT)
+	else:
+		if mf and not mf.city_onboarding_shown:
+			mf.city_onboarding_shown = true
+		_show_city_onboarding()
 
 
 func _show_city_onboarding() -> void:
