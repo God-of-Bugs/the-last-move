@@ -44,6 +44,7 @@ var monitor_glow: OmniLight3D = null
 var facility_voice_player: AudioStreamPlayer = null
 
 var sequence_tween: Tween = null
+var _interior_lights: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -98,6 +99,38 @@ func _resolve_scene_nodes() -> void:
 		original_directional_energy = dir_light.light_energy
 	if world_env and world_env.environment:
 		original_ambient_energy = world_env.environment.ambient_light_energy
+	_collect_interior_lights(root_playable)
+
+
+func _collect_interior_lights(root_playable: Node) -> void:
+	_interior_lights.clear()
+	var arch := root_playable.get_node_or_null("Environment/Architecture")
+	if not arch:
+		return
+	var queue: Array[Node] = [arch]
+	while not queue.is_empty():
+		var cur := queue.pop_back() as Node
+		# Preserve exterior entrance & facade lighting outside the building
+		if cur.name == "Portal_SouthEntrance":
+			continue
+		if cur is Light3D and not (cur is DirectionalLight3D):
+			var l := cur as Light3D
+			_interior_lights.append({
+				"light": l,
+				"energy": l.light_energy,
+				"visible": l.visible
+			})
+		for child in cur.get_children():
+			queue.append(child)
+
+
+func _set_interior_lights_scale(scale_val: float) -> void:
+	for entry in _interior_lights:
+		var l: Light3D = entry.get("light", null)
+		if l and is_instance_valid(l):
+			var base_e: float = float(entry.get("energy", 0.7))
+			l.light_energy = base_e * scale_val
+			l.visible = bool(entry.get("visible", true)) if scale_val > 0.005 else false
 
 
 func _connect_signals() -> void:
@@ -159,6 +192,8 @@ func _execute_lighting_disturbance() -> void:
 		original_directional_energy = dir_light.light_energy
 	if world_env and world_env.environment:
 		original_ambient_energy = world_env.environment.ambient_light_energy
+	if _interior_lights.is_empty() and get_parent():
+		_collect_interior_lights(get_parent())
 
 	# Clear any pending evidence notifications so they never collide with ZERO
 	var root_playable := get_parent()
@@ -181,17 +216,27 @@ func _execute_lighting_disturbance() -> void:
 
 	if dir_light:
 		# Dip 1 (0.15s)
-		sequence_tween.tween_property(dir_light, "light_energy", 0.25, 0.15).set_trans(Tween.TRANS_QUAD)
+		sequence_tween.tween_property(dir_light, "light_energy", original_directional_energy * 0.25, 0.15).set_trans(Tween.TRANS_QUAD)
+		sequence_tween.parallel().tween_method(_set_interior_lights_scale, 1.0, 0.22, 0.15)
 		# Restore (0.15s)
-		sequence_tween.tween_property(dir_light, "light_energy", 1.0, 0.15).set_trans(Tween.TRANS_QUAD)
+		sequence_tween.tween_property(dir_light, "light_energy", original_directional_energy, 0.15).set_trans(Tween.TRANS_QUAD)
+		sequence_tween.parallel().tween_method(_set_interior_lights_scale, 0.22, 0.92, 0.15)
 		# Brief hold (0.35s)
 		sequence_tween.tween_interval(0.35)
 		# Dip 2 (0.2s)
-		sequence_tween.tween_property(dir_light, "light_energy", 0.10, 0.2).set_trans(Tween.TRANS_QUAD)
+		sequence_tween.tween_property(dir_light, "light_energy", original_directional_energy * 0.10, 0.2).set_trans(Tween.TRANS_QUAD)
+		sequence_tween.parallel().tween_method(_set_interior_lights_scale, 0.92, 0.10, 0.2)
 		# Sputter restore (0.1s)
-		sequence_tween.tween_property(dir_light, "light_energy", 0.40, 0.1).set_trans(Tween.TRANS_QUAD)
+		sequence_tween.tween_property(dir_light, "light_energy", original_directional_energy * 0.40, 0.1).set_trans(Tween.TRANS_QUAD)
+		sequence_tween.parallel().tween_method(_set_interior_lights_scale, 0.10, 0.35, 0.1)
 		# Final cutoff (0.1s)
 		sequence_tween.tween_property(dir_light, "light_energy", 0.0, 0.1).set_trans(Tween.TRANS_QUAD)
+		sequence_tween.parallel().tween_method(_set_interior_lights_scale, 0.35, 0.0, 0.1)
+	else:
+		sequence_tween.tween_method(_set_interior_lights_scale, 1.0, 0.22, 0.15)
+		sequence_tween.tween_method(_set_interior_lights_scale, 0.22, 0.92, 0.15)
+		sequence_tween.tween_interval(0.35)
+		sequence_tween.tween_method(_set_interior_lights_scale, 0.92, 0.0, 0.4)
 
 	sequence_tween.tween_callback(_execute_blackout)
 
@@ -200,11 +245,12 @@ func _execute_blackout() -> void:
 	current_state = SequenceState.BLACKOUT
 	blackout_triggered.emit()
 
+	_set_interior_lights_scale(0.0)
 	if dir_light:
 		dir_light.light_energy = 0.0
 
 	if world_env and world_env.environment:
-		world_env.environment.ambient_light_energy = 0.22
+		world_env.environment.ambient_light_energy = 0.16
 
 	if sequence_tween and sequence_tween.is_valid():
 		sequence_tween.kill()
@@ -227,6 +273,9 @@ func _activate_emergency_lighting() -> void:
 
 	if emergency_lights:
 		emergency_lights.visible = true
+	_set_interior_lights_scale(0.24)
+	if world_env and world_env.environment:
+		world_env.environment.ambient_light_energy = maxf(original_ambient_energy * 0.65, 0.45)
 
 	# Activate in-world Control Room monitor
 	if monitor_label:
@@ -307,6 +356,13 @@ func _on_narrative_sequence_complete() -> void:
 		player.set_player_control_enabled(true)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+	# Restore city exterior lighting & bring interior Reserve operational backup lighting back to readable strength
+	if dir_light:
+		dir_light.light_energy = original_directional_energy
+	if world_env and world_env.environment:
+		world_env.environment.ambient_light_energy = original_ambient_energy
+	_set_interior_lights_scale(0.82)
+
 	# 2. Update objective
 	var om = preload("res://scripts/narrative/objective_manager.gd").instance
 	if om:
@@ -363,6 +419,7 @@ func reset_state() -> void:
 		dir_light.light_energy = original_directional_energy
 	if world_env and world_env.environment:
 		world_env.environment.ambient_light_energy = original_ambient_energy
+	_set_interior_lights_scale(1.0)
 	if emergency_lights:
 		emergency_lights.visible = false
 	if monitor_label:

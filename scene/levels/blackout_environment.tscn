@@ -1947,6 +1947,29 @@ light_energy = 0.95
 omni_range = 14.0
 omni_attenuation = 1.2
 
+[node name="FacadeUplight_West" type="SpotLight3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance"]
+transform = Transform3D(1, 0, 0, 0, 0.766044, -0.642788, 0, 0.642788, 0.766044, -8.5, 0.45, 2.2)
+light_color = Color(0.95, 0.8, 0.56, 1)
+light_energy = 1.65
+shadow_enabled = false
+spot_range = 14.0
+spot_angle = 48.0
+
+[node name="FacadeUplight_East" type="SpotLight3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance"]
+transform = Transform3D(1, 0, 0, 0, 0.766044, -0.642788, 0, 0.642788, 0.766044, 8.5, 0.45, 2.2)
+light_color = Color(0.95, 0.8, 0.56, 1)
+light_energy = 1.65
+shadow_enabled = false
+spot_range = 14.0
+spot_angle = 48.0
+
+[node name="FacadeSignAccent" type="OmniLight3D" parent="Architecture/MainHall/VisualDressing/Portals/Portal_SouthEntrance"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 2.4)
+light_color = Color(0.98, 0.86, 0.64, 1)
+light_energy = 0.75
+omni_range = 7.5
+omni_attenuation = 1.4
+
 [node name="Portal_CorridorB" type="Node3D" parent="Architecture/MainHall/VisualDressing/Portals" unique_id=653434308]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.2)
 

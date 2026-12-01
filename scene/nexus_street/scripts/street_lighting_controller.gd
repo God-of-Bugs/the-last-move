@@ -6,7 +6,7 @@ extends Node
 
 enum Preset { DAY, SUNSET, NIGHT }
 
-@export var initial_preset: Preset = Preset.DAY
+@export var initial_preset: Preset = Preset.NIGHT
 @export var world_environment: WorldEnvironment
 @export var sun_light: DirectionalLight3D
 
@@ -98,6 +98,7 @@ func apply_preset(preset: Preset) -> void:
 				env.tonemap_white = 1.45
 				env.fog_light_color = Color(0.68, 0.75, 0.82)
 				env.fog_density = 0.0045
+				env.glow_enabled = false
 
 		Preset.SUNSET:
 			current_preset_name = "Sunset"
@@ -119,27 +120,37 @@ func apply_preset(preset: Preset) -> void:
 				env.tonemap_white = 1.0
 				env.fog_light_color = Color(0.62, 0.44, 0.36)
 				env.fog_density = 0.0065
+				env.glow_enabled = true
+				env.glow_intensity = 0.22
+				env.glow_strength = 0.72
+				env.glow_bloom = 0.04
+				env.glow_hdr_threshold = 1.1
 
 		Preset.NIGHT:
 			current_preset_name = "Night (Neo-Indian Noir)"
 			night_factor = 1.0
 			if sun_light:
 				sun_light.rotation_degrees = Vector3(-42.0, -35.0, 0.0)
-				sun_light.light_color = Color(0.60, 0.72, 0.94)
-				sun_light.light_energy = 0.38
+				sun_light.light_color = Color(0.62, 0.74, 0.96)
+				sun_light.light_energy = 0.44
 				sun_light.shadow_enabled = true
 			if sky_mat:
-				sky_mat.sky_top_color = Color(0.025, 0.035, 0.075)
-				sky_mat.sky_horizon_color = Color(0.07, 0.09, 0.16)
+				sky_mat.sky_top_color = Color(0.02, 0.03, 0.07)
+				sky_mat.sky_horizon_color = Color(0.065, 0.088, 0.155)
 				sky_mat.ground_bottom_color = Color(0.02, 0.02, 0.03)
-				sky_mat.ground_horizon_color = Color(0.05, 0.06, 0.10)
+				sky_mat.ground_horizon_color = Color(0.045, 0.055, 0.095)
 			if env:
-				env.ambient_light_sky_contribution = 0.45
-				env.ambient_light_energy = 0.78
-				env.tonemap_exposure = 1.0
-				env.tonemap_white = 1.0
-				env.fog_light_color = Color(0.06, 0.08, 0.14)
-				env.fog_density = 0.008
+				env.ambient_light_sky_contribution = 0.46
+				env.ambient_light_energy = 0.84
+				env.tonemap_exposure = 1.02
+				env.tonemap_white = 1.25
+				env.fog_light_color = Color(0.055, 0.08, 0.145)
+				env.fog_density = 0.0056
+				env.glow_enabled = true
+				env.glow_intensity = 0.36
+				env.glow_strength = 0.82
+				env.glow_bloom = 0.06
+				env.glow_hdr_threshold = 1.05
 
 	_update_lights_and_materials(night_factor)
 

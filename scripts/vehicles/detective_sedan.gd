@@ -45,7 +45,10 @@ const CAMERA_SPHERE_RADIUS := 0.22
 @onready var wheel_rl: Node3D = $ChassisVisual/Wheel_RL
 @onready var wheel_rr: Node3D = $ChassisVisual/Wheel_RR
 @onready var tail_light_mesh: MeshInstance3D = get_node_or_null("ChassisVisual/TailLightBar") as MeshInstance3D
+@onready var head_light_l_mesh: MeshInstance3D = get_node_or_null("ChassisVisual/Headlight_L") as MeshInstance3D
+@onready var head_light_r_mesh: MeshInstance3D = get_node_or_null("ChassisVisual/Headlight_R") as MeshInstance3D
 @onready var head_light_spot: SpotLight3D = get_node_or_null("ChassisVisual/HeadLightBeam") as SpotLight3D
+@onready var head_light_spot_r: SpotLight3D = get_node_or_null("ChassisVisual/HeadLightBeam_R") as SpotLight3D
 
 @onready var door_left: Interactable = $DoorInteractable_Left
 @onready var door_right: Interactable = $DoorInteractable_Right
@@ -513,8 +516,18 @@ func _update_visual_rig(delta: float, braking: bool) -> void:
 func _update_lights(braking: bool) -> void:
 	if _tail_mat:
 		_tail_mat.emission_energy_multiplier = 2.8 if (braking and is_occupied) else (1.1 if is_occupied else 0.3)
+	for hm in [head_light_l_mesh, head_light_r_mesh]:
+		if hm:
+			var hmat := hm.material_override as StandardMaterial3D
+			if not hmat and hm.get_active_material(0):
+				hmat = hm.get_active_material(0).duplicate() as StandardMaterial3D
+				hm.material_override = hmat
+			if hmat:
+				hmat.emission_energy_multiplier = 1.9 if is_occupied else 0.35
 	if head_light_spot:
 		head_light_spot.visible = is_occupied
+	if head_light_spot_r:
+		head_light_spot_r.visible = is_occupied
 
 
 func _update_camera(delta: float) -> void:
