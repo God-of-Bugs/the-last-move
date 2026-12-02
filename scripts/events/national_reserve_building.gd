@@ -112,15 +112,18 @@ func _mount_reserve_interior() -> void:
 	else:
 		add_child(bank)
 
-	# Keep CharacterBody3D guards at true 1:1 human scale & ensure South Gate guard stands cleanly on forecourt
+	# Keep CharacterBody3D guards at true 1:1 human scale & ensure South Gate / Inside guards stand cleanly on floor
 	var inv_scale := 1.0 / maxf(scale.x, 0.01)
-	for g_name in ["ExteriorGuard", "Guard"]:
+	for g_name in ["ExteriorGuard", "InsideGuard", "Guard"]:
 		var g := bank.get_node_or_null(g_name) as CharacterBody3D
 		if g:
 			g.scale = Vector3.ONE * inv_scale
 			g.velocity = Vector3.ZERO
 			if g_name == "ExteriorGuard":
-				g.position = Vector3(4.3, 0.02, 22.4)
+				g.position = Vector3(3.8, 0.05, 22.6)
+			elif g_name == "InsideGuard":
+				g.position = Vector3(-1.4, 0.05, 11.5)
+				g.rotation = Vector3(0.0, PI, 0.0)
 
 	# Only restore player camera if Aarav is actually active on foot (do not steal vehicle chase camera).
 	if _player and is_instance_valid(_player) and _player.visible and _player.control_enabled:

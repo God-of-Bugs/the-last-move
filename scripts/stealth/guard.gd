@@ -66,6 +66,8 @@ enum GuardState {
 
 ## Investigation friendly guard mode: greets the player upon sighting without hostile chase or teleport.
 @export var is_investigation_friendly: bool = true
+## Whether friendly guards automatically trigger a greeting line upon spotting the player.
+@export var auto_greet_on_sight: bool = false
 ## Optional custom security line for stationary checkpoints. If empty, uses get_time_based_greeting().
 @export var custom_greeting: String = ""
 ## In-game time string (e.g. "02:17", "14:30") or hour value. Defaults to "02:17" (canonical blackout lore).
@@ -96,6 +98,13 @@ var _grace_timer: float = 0.0
 var _spawn_local_pos: Vector3 = Vector3.ZERO
 var _spawn_local_rot: Vector3 = Vector3.ZERO
 var _anim_phase: float = 0.0
+var _scripted_move_active: bool = false
+var _scripted_target_world: Vector3 = Vector3.ZERO
+var _scripted_speed: float = 2.2
+var _scripted_arrival_dist: float = 0.25
+var _scripted_has_face_target: bool = false
+var _scripted_face_world: Vector3 = Vector3.ZERO
+var _scripted_on_arrived: Callable = Callable()
 @onready var _left_leg: Node3D = get_node_or_null("Model/LeftLeg") as Node3D
 @onready var _right_leg: Node3D = get_node_or_null("Model/RightLeg") as Node3D
 @onready var _left_arm: Node3D = get_node_or_null("Model/LeftArm") as Node3D
@@ -176,6 +185,23 @@ func _resolve_player() -> void:
 
 func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
+
+	if _scripted_move_active:
+		_process_scripted_movement(delta)
+		_update_patrol_animation(delta)
+		_update_flashlight_feedback()
+		move_and_slide()
+		return
+
+	if _scripted_has_face_target and is_investigation_friendly:
+		var face_dir := (_scripted_face_world - global_position)
+		face_dir.y = 0.0
+		if face_dir.length_squared() > 0.001:
+			_rotate_toward_dir(face_dir.normalized(), delta * 1.8)
+			var cur_fwd := -global_transform.basis.z
+			cur_fwd.y = 0.0
+			if cur_fwd.length_squared() > 0.001 and cur_fwd.normalized().angle_to(face_dir.normalized()) < 0.04:
+				_scripted_has_face_target = false
 
 	if not stealth_active and not is_investigation_friendly:
 		velocity.x = 0.0
@@ -322,7 +348,7 @@ func _update_detection(delta: float) -> void:
 	var can_see := _can_see_player()
 
 	if is_investigation_friendly:
-		if can_see and not has_greeted:
+		if auto_greet_on_sight and can_see and not has_greeted:
 			has_greeted = true
 			_trigger_greeting()
 		detection_meter = 0.0
@@ -482,6 +508,69 @@ func _rotate_toward_dir(dir: Vector3, delta: float) -> void:
 	var target_basis := Basis.looking_at(flat_dir, Vector3.UP)
 	global_transform.basis = global_transform.basis.slerp(target_basis, rotation_speed * delta)
 
+func _process_scripted_movement(delta: float) -> void:
+	var flat_delta := Vector3(_scripted_target_world.x - global_position.x, 0.0, _scripted_target_world.z - global_position.z)
+	var dist := flat_delta.length()
+	if dist <= _scripted_arrival_dist:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		_scripted_move_active = false
+		var cb := _scripted_on_arrived
+		_scripted_on_arrived = Callable()
+		if cb.is_valid():
+			cb.call()
+		return
+
+	var dir := flat_delta / dist
+	_rotate_toward_dir(dir, delta * 1.6)
+	var eff_speed := _scripted_speed
+	if dist < 0.45:
+		eff_speed = lerpf(0.85, _scripted_speed, clampf(dist / 0.45, 0.0, 1.0))
+	velocity.x = dir.x * eff_speed
+	velocity.z = dir.z * eff_speed
+
+
+## Moves a friendly/cinematic guard smoothly along the floor to a world target.
+func move_to_world_position(
+	target_world: Vector3,
+	speed: float = 2.2,
+	arrival_dist: float = 0.25,
+	face_after_world: Vector3 = Vector3.INF,
+	on_arrived: Callable = Callable()
+) -> void:
+	_scripted_target_world = target_world
+	_scripted_speed = maxf(speed, 0.5)
+	_scripted_arrival_dist = maxf(arrival_dist, 0.08)
+	_scripted_has_face_target = face_after_world.is_finite()
+	_scripted_face_world = face_after_world if _scripted_has_face_target else Vector3.ZERO
+	_scripted_on_arrived = on_arrived
+	_scripted_move_active = true
+
+
+## Smoothly rotates the guard toward a world position while stationary.
+func set_face_world_target(target_world: Vector3) -> void:
+	_scripted_has_face_target = true
+	_scripted_face_world = target_world
+
+
+## Stops any active scripted walk without affecting normal patrol state.
+func cancel_scripted_movement() -> void:
+	_scripted_move_active = false
+	_scripted_has_face_target = false
+	_scripted_on_arrived = Callable()
+	velocity.x = 0.0
+	velocity.z = 0.0
+
+
+## Enables or disables the guard's Interactable prompt area cleanly.
+func set_interaction_enabled(enabled: bool) -> void:
+	var interactable := get_node_or_null("InteractionArea") as Interactable
+	if interactable:
+		interactable.set_deferred("monitoring", enabled)
+		interactable.set_deferred("monitorable", enabled)
+		interactable.prompt_text = "Speak with Security Officer" if enabled else ""
+
+
 # ─── External API ────────────────────────────────────────────────────────────
 
 func set_stealth_active(active: bool) -> void:
@@ -615,14 +704,6 @@ func _trigger_greeting() -> void:
 func interact(_by: Node = null) -> void:
 	if not is_investigation_friendly:
 		return
-	var p := get_parent()
-	if p:
-		var entrance_trig := p.get_node_or_null("EntranceGuardTrigger")
-		var south_door := p.find_child("SouthEntranceSecurityDoor", true, false)
-		if entrance_trig and not bool(entrance_trig.get("has_triggered")) and south_door and bool(south_door.get("is_open")):
-			if entrance_trig.has_method("trigger_entrance_dialogue"):
-				entrance_trig.trigger_entrance_dialogue(_by if _by else player_ref)
-				return
 	_trigger_greeting()
 
 

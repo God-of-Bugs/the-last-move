@@ -175,7 +175,7 @@ size = Vector3(3, 3, 4)
 size = Vector3(6, 3, 2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_entrance_guard"]
-size = Vector3(8.5, 3, 3)
+size = Vector3(5.6, 3, 4.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_stealth_checkpoint"]
 size = Vector3(5, 3, 1.5)
@@ -579,11 +579,19 @@ patrol_waypoints = [Vector3(-16, 1, -6.9), Vector3(-2, 1, -6.9), Vector3(4, 1, -
 is_investigation_friendly = false
 
 [node name="ExteriorGuard" parent="." unique_id=1544475599 instance=ExtResource("30_guard")]
-transform = Transform3D(-0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.939693, 3.6, 0, 21.4)
+transform = Transform3D(-0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.939693, 3.8, 0.05, 22.6)
+auto_greet_on_sight = false
 custom_greeting = "Good evening, Detective. The building is in blackout lockdown. Please verify your biometrics at the terminal."
 
+[node name="InsideGuard" parent="." unique_id=1544475601 instance=ExtResource("30_guard")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, -1.4, 0.05, 11.5)
+stealth_active = false
+is_investigation_friendly = true
+auto_greet_on_sight = false
+custom_greeting = "Welcome, Detective. Please, go ahead — the main hall is clear for your investigation."
+
 [node name="EntranceGuardTrigger" type="Area3D" parent="." unique_id=284373823]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 17.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 18.2)
 collision_layer = 0
 script = ExtResource("39_entrance_guard")
 
