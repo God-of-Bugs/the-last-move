@@ -14,12 +14,18 @@ var _player: CharacterBody3D = null
 var _objective_manager = null
 
 var _stealth_complete: bool = false
+var _stealth_activated: bool = false
 var _checkpoint_active: bool = false
 var _checkpoint_reset_world_pos: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
 	_checkpoint_reset_world_pos = to_global(checkpoint_reset_position)
+	_resolve_references()
+	_connect_signals()
+
+
+func resolve_scene_references() -> void:
 	_resolve_references()
 	_connect_signals()
 
@@ -38,7 +44,7 @@ func _resolve_references() -> void:
 		_stealth_hud = get_tree().current_scene.get_node_or_null("UI/StealthHUD") as CanvasLayer
 	_objective_manager = preload("res://scripts/narrative/objective_manager.gd").instance
 
-	if _guard and not _stealth_complete:
+	if _guard and not _stealth_complete and not _stealth_activated:
 		_guard.visible = false
 		if _guard.has_method("set_stealth_active"):
 			_guard.set_stealth_active(false)
@@ -46,30 +52,34 @@ func _resolve_references() -> void:
 
 func _connect_signals() -> void:
 	if _guard:
-		_guard.detection_meter_changed.connect(_on_detection_meter_changed)
-		_guard.player_detected.connect(_on_player_detected)
-		if _guard.has_signal("player_caught"):
+		if not _guard.detection_meter_changed.is_connected(_on_detection_meter_changed):
+			_guard.detection_meter_changed.connect(_on_detection_meter_changed)
+		if not _guard.player_detected.is_connected(_on_player_detected):
+			_guard.player_detected.connect(_on_player_detected)
+		if _guard.has_signal("player_caught") and not _guard.player_caught.is_connected(_on_player_caught):
 			_guard.player_caught.connect(_on_player_caught)
-		_guard.player_lost.connect(_on_player_lost)
-		_guard.guard_state_changed.connect(_on_guard_state_changed)
-		if _guard.has_signal("player_greeted"):
+		if not _guard.player_lost.is_connected(_on_player_lost):
+			_guard.player_lost.connect(_on_player_lost)
+		if not _guard.guard_state_changed.is_connected(_on_guard_state_changed):
+			_guard.guard_state_changed.connect(_on_guard_state_changed)
+		if _guard.has_signal("player_greeted") and not _guard.player_greeted.is_connected(_on_player_greeted):
 			_guard.player_greeted.connect(_on_player_greeted)
 
 	# Connect service_access_reached from ControlRoomTerminal
 	var root_playable := get_parent()
 	if root_playable:
 		var terminal := root_playable.get_node_or_null("TerminalInteractable")
-		if terminal and terminal.has_signal("service_access_reached"):
+		if terminal and terminal.has_signal("service_access_reached") and not terminal.service_access_reached.is_connected(_on_service_access_reached):
 			terminal.service_access_reached.connect(_on_service_access_reached)
 
 	# Checkpoint entry trigger
 	var checkpoint_trigger := root_playable.get_node_or_null("StealthCheckpointTrigger") if root_playable else null
-	if checkpoint_trigger:
+	if checkpoint_trigger and not checkpoint_trigger.body_entered.is_connected(_on_checkpoint_trigger_entered):
 		checkpoint_trigger.body_entered.connect(_on_checkpoint_trigger_entered)
 
 	# Stealth exit trigger
 	var exit_trigger := root_playable.get_node_or_null("StealthExitTrigger") if root_playable else null
-	if exit_trigger:
+	if exit_trigger and not exit_trigger.body_entered.is_connected(_on_stealth_exit_entered):
 		exit_trigger.body_entered.connect(_on_stealth_exit_entered)
 
 
@@ -124,6 +134,7 @@ func _on_guard_state_changed(state_name: String) -> void:
 
 
 func _on_service_access_reached() -> void:
+	_stealth_activated = true
 	# Guard becomes active only after the player enters the service access area.
 	if _guard:
 		_guard.visible = true

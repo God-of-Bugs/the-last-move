@@ -19,12 +19,12 @@ enum SequencePhase {
 }
 
 const CONVERSATION_DIST_M: float = 1.85
-const APPROACH_SPEED_MPS: float = 2.35
-const STEP_ASIDE_SPEED_MPS: float = 2.10
-const LEAVE_SPEED_MPS: float = 2.35
-const APPROACH_TIMEOUT_SEC: float = 4.5
-const STEP_ASIDE_TIMEOUT_SEC: float = 2.5
-const LEAVE_EXIT_TIMEOUT_SEC: float = 1.8
+const APPROACH_SPEED_MPS: float = 2.95
+const STEP_ASIDE_SPEED_MPS: float = 2.65
+const LEAVE_SPEED_MPS: float = 2.80
+const APPROACH_TIMEOUT_SEC: float = 3.2
+const STEP_ASIDE_TIMEOUT_SEC: float = 1.8
+const LEAVE_EXIT_TIMEOUT_SEC: float = 1.1
 
 var has_triggered: bool = false
 var _in_progress: bool = false
@@ -50,6 +50,10 @@ func _ready() -> void:
 	call_deferred("_resolve_scene_refs")
 
 
+func resolve_scene_references() -> void:
+	_resolve_scene_refs()
+
+
 func _resolve_scene_refs() -> void:
 	var reserve_root := get_parent()
 	if not reserve_root:
@@ -67,6 +71,11 @@ func _is_gate_visibly_open() -> bool:
 	_resolve_scene_refs()
 	if not _south_door:
 		return false
+	var reserve_root := get_parent()
+	if reserve_root:
+		var ext_cp := reserve_root.get_node_or_null("ExteriorCheckpointTrigger")
+		if ext_cp and ext_cp.has_method("is_in_progress") and ext_cp.is_in_progress():
+			return false
 	return bool(_south_door.get("is_open")) and not bool(_south_door.get("is_animating"))
 
 
@@ -192,7 +201,7 @@ func _process(delta: float) -> void:
 				if _inside_guard and is_instance_valid(_inside_guard) and reserve_root:
 					var g_local := reserve_root.to_local(_inside_guard.global_position)
 					var dist_p := _inside_guard.global_position.distance_to(_player_node.global_position) if (_player_node and is_instance_valid(_player_node)) else 99.0
-					if g_local.z <= 13.0 and dist_p >= 3.0:
+					if g_local.z <= 14.5 and dist_p >= 2.3:
 						exited_area = true
 				else:
 					exited_area = true
@@ -222,7 +231,7 @@ func _on_inside_guard_arrived() -> void:
 	var cutscene := get_tree().root.find_child("CutsceneController", true, false) if is_inside_tree() and get_tree().root else null
 	if cutscene and cutscene.has_method("begin_dialogue_framing") and _player_node and _inside_guard:
 		var cam_xform := _compute_two_shot_transform(reserve_root, _player_node, _inside_guard)
-		cutscene.begin_dialogue_framing("reserve_entrance_guard", cam_xform, 0.55, 52.0, "NATIONAL RESERVE // MAIN HALL")
+		cutscene.begin_dialogue_framing("reserve_entrance_guard", cam_xform, 0.38, 52.0, "NATIONAL RESERVE // MAIN HALL")
 
 	var dm = DialogueManagerScript.instance
 	var lines: Array = [
@@ -319,7 +328,7 @@ func _begin_camera_restore() -> void:
 
 	var cutscene := get_tree().root.find_child("CutsceneController", true, false) if is_inside_tree() and get_tree().root else null
 	if cutscene and cutscene.has_method("end_dialogue_framing"):
-		cutscene.end_dialogue_framing(0.55, _complete_sequence)
+		cutscene.end_dialogue_framing(0.38, _complete_sequence)
 	else:
 		_complete_sequence()
 

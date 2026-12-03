@@ -30,6 +30,11 @@ var _waypoint_active: bool = false
 var _waypoint_pos: Vector3 = Vector3.ZERO
 var _waypoint_label: String = ""
 var _om = null
+var _cached_player: CharacterBody3D = null
+var _last_drawn_heading: float = -99.0
+var _last_drawn_bearing: float = -99.0
+var _last_drawn_dist_int: int = -1
+var _last_drawn_wp_active: int = -1
 
 const COMPASS_FOV_DEG := 140.0
 const MAP_WORLD_HALF := 160.0 # 5x5 chunks * 64m / 2 = 160m
@@ -137,16 +142,26 @@ func close_map() -> void:
 func _process(_delta: float) -> void:
 	_update_navigation_math()
 	if compass_canvas:
-		compass_canvas.queue_redraw()
+		var dist_int := int(roundf(_target_distance_m))
+		var wp_int := 1 if _waypoint_active else 0
+		if absf(_heading_rad - _last_drawn_heading) > 0.002 or absf(_target_bearing_rad - _last_drawn_bearing) > 0.002 or dist_int != _last_drawn_dist_int or wp_int != _last_drawn_wp_active:
+			_last_drawn_heading = _heading_rad
+			_last_drawn_bearing = _target_bearing_rad
+			_last_drawn_dist_int = dist_int
+			_last_drawn_wp_active = wp_int
+			compass_canvas.queue_redraw()
 	_update_projected_waypoint()
 	if is_map_open and map_canvas:
 		map_canvas.queue_redraw()
 
 
 func _get_player() -> CharacterBody3D:
+	if _cached_player and is_instance_valid(_cached_player):
+		return _cached_player
 	if not is_inside_tree():
 		return null
-	return get_tree().get_first_node_in_group("player") as CharacterBody3D
+	_cached_player = get_tree().get_first_node_in_group("player") as CharacterBody3D
+	return _cached_player
 
 
 func _get_active_camera() -> Camera3D:

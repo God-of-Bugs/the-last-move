@@ -27,6 +27,26 @@ func _ready() -> void:
 	_dm = DeductionManagerScript.instance
 	_om = ObjectiveManagerScript.instance
 
+	resolve_scene_references()
+
+	# Only initialize standalone entrance objective when blackout_playable.tscn is the root scene
+	var root_playable := get_parent()
+	var is_standalone := is_inside_tree() and get_tree().current_scene == root_playable
+	if _om and is_standalone:
+		if _om.get_current_objective().is_empty():
+			_om.set_objective("NATIONAL RESERVE // VERIFY BIOMETRICS AT SOUTH ENTRANCE")
+		if _ext_scanner is Node3D:
+			_om.set_waypoint((_ext_scanner as Node3D).global_position + Vector3(0.0, 0.7, 0.0), "SOUTH ENTRANCE")
+
+
+func resolve_scene_references() -> void:
+	if _im == null:
+		_im = InvestigationManagerScript.instance
+	if _dm == null:
+		_dm = DeductionManagerScript.instance
+	if _om == null:
+		_om = ObjectiveManagerScript.instance
+
 	var root_playable := get_parent()
 	if root_playable:
 		_ext_scanner = root_playable.find_child("ExteriorBiometricReader", true, false)
@@ -41,19 +61,19 @@ func _ready() -> void:
 		_ledger_core = root_playable.get_node_or_null("BlackLedgerCore")
 		_ledger_interact = root_playable.find_child("BlackLedgerInteractable", true, false)
 
-	if _ext_scanner and _ext_scanner.has_signal("access_granted"):
+	if _ext_scanner and _ext_scanner.has_signal("access_granted") and not _ext_scanner.access_granted.is_connected(_on_exterior_access_granted):
 		_ext_scanner.access_granted.connect(_on_exterior_access_granted)
-	if _vault_door and _vault_door.has_signal("door_opened"):
+	if _vault_door and _vault_door.has_signal("door_opened") and not _vault_door.door_opened.is_connected(_on_vault_door_opened):
 		_vault_door.door_opened.connect(_on_vault_door_opened)
-	if _zfc and _zfc.has_signal("sequence_completed"):
+	if _zfc and _zfc.has_signal("sequence_completed") and not _zfc.sequence_completed.is_connected(_on_zero_sequence_completed):
 		_zfc.sequence_completed.connect(_on_zero_sequence_completed)
-	if _terminal and _terminal.has_signal("terminal_investigation_completed"):
+	if _terminal and _terminal.has_signal("terminal_investigation_completed") and not _terminal.terminal_investigation_completed.is_connected(_on_terminal_completed):
 		_terminal.terminal_investigation_completed.connect(_on_terminal_completed)
-	if _terminal and _terminal.has_signal("service_access_reached"):
+	if _terminal and _terminal.has_signal("service_access_reached") and not _terminal.service_access_reached.is_connected(_on_service_access_reached):
 		_terminal.service_access_reached.connect(_on_service_access_reached)
-	if _guard_mgr and _guard_mgr.has_signal("stealth_section_completed"):
+	if _guard_mgr and _guard_mgr.has_signal("stealth_section_completed") and not _guard_mgr.stealth_section_completed.is_connected(_on_stealth_completed):
 		_guard_mgr.stealth_section_completed.connect(_on_stealth_completed)
-	if _ledger_interact and _ledger_interact.has_signal("interacted"):
+	if _ledger_interact and _ledger_interact.has_signal("interacted") and not _ledger_interact.interacted.is_connected(_on_black_ledger_inspected):
 		_ledger_interact.interacted.connect(_on_black_ledger_inspected)
 
 	if _im:
@@ -61,14 +81,6 @@ func _ready() -> void:
 			_im.evidence_discovered.connect(_on_evidence_discovered)
 		if not _im.all_evidence_collected.is_connected(_on_all_evidence_collected):
 			_im.all_evidence_collected.connect(_on_all_evidence_collected)
-
-	# Only initialize standalone entrance objective when blackout_playable.tscn is the root scene
-	var is_standalone := is_inside_tree() and get_tree().current_scene == root_playable
-	if _om and is_standalone:
-		if _om.get_current_objective().is_empty():
-			_om.set_objective("NATIONAL RESERVE // VERIFY BIOMETRICS AT SOUTH ENTRANCE")
-		if _ext_scanner is Node3D:
-			_om.set_waypoint((_ext_scanner as Node3D).global_position + Vector3(0.0, 0.7, 0.0), "SOUTH ENTRANCE")
 
 
 func _exit_tree() -> void:

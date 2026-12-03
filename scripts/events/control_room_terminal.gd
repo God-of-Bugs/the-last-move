@@ -26,6 +26,10 @@ func _ready() -> void:
 	_resolve_references()
 
 
+func resolve_scene_references() -> void:
+	_resolve_references()
+
+
 func _resolve_references() -> void:
 	var root_playable := get_parent()
 	if not root_playable:
@@ -38,7 +42,7 @@ func _resolve_references() -> void:
 	monitor_label = root_playable.get_node_or_null("ZeroMonitor/Label3D") as Label3D
 	service_trigger = root_playable.get_node_or_null("ServiceAccessTrigger") as Area3D
 
-	if service_trigger:
+	if service_trigger and not service_trigger.body_entered.is_connected(_on_service_access_entered):
 		service_trigger.body_entered.connect(_on_service_access_entered)
 
 

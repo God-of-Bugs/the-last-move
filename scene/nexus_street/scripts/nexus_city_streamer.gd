@@ -20,6 +20,9 @@ var _player_chunk: Vector2i = Vector2i(9999, 9999)
 var _player_node: Node3D = null
 var _light_cull_timer: float = 0.0
 var _last_load_ms: float = 0.0
+var _pending_chunks: Array[Vector2i] = []
+var _pending_unload_chunks: Array[Node3D] = []
+var _pending_unload_by_coord: Dictionary = {} # Vector2i -> Node3D (removed from tree, awaiting 1/frame free)
 
 
 func _ready() -> void:
@@ -81,21 +84,63 @@ func _process(delta: float) -> void:
 		var new_chunk := Layout.world_to_chunk(pos)
 		if new_chunk != _player_chunk:
 			_player_chunk = new_chunk
-			_sync_chunks_around(_player_chunk)
+			_sync_chunks_around(_player_chunk, true)
+
+	if not _pending_unload_chunks.is_empty():
+		var old_node: Node3D = _pending_unload_chunks.pop_front()
+		_erase_pending_unload_ref(old_node)
+		if is_instance_valid(old_node):
+			old_node.queue_free()
+	elif not _pending_chunks.is_empty():
+		var next_c: Vector2i = _pending_chunks.pop_front()
+		if not _loaded_chunks.has(next_c):
+			_spawn_chunk(next_c)
 
 	_light_cull_timer += delta
-	if _light_cull_timer >= 0.35:
+	if _light_cull_timer >= 0.25:
 		_light_cull_timer = 0.0
 		_cull_distant_streetlights(pos)
 
 
 func force_update_streaming(pos: Vector3) -> void:
+	_pending_chunks.clear()
+	for old_node in _pending_unload_chunks:
+		if is_instance_valid(old_node):
+			if old_node.get_parent() == self:
+				remove_child(old_node)
+			old_node.queue_free()
+	_pending_unload_chunks.clear()
+	_pending_unload_by_coord.clear()
 	_player_chunk = Layout.world_to_chunk(pos)
-	_sync_chunks_around(_player_chunk)
+	_sync_chunks_around(_player_chunk, false)
 	_cull_distant_streetlights(pos)
 
 
-func _sync_chunks_around(center_chunk: Vector2i) -> void:
+func _erase_pending_unload_ref(node: Node3D) -> void:
+	for k in _pending_unload_by_coord.keys():
+		if _pending_unload_by_coord[k] == node:
+			_pending_unload_by_coord.erase(k)
+			break
+
+
+func _restore_pending_unload_chunk(coords: Vector2i) -> bool:
+	if not _pending_unload_by_coord.has(coords):
+		return false
+	var reused: Node3D = _pending_unload_by_coord[coords]
+	_pending_unload_by_coord.erase(coords)
+	_pending_unload_chunks.erase(reused)
+	if not is_instance_valid(reused):
+		return false
+	reused.visible = true
+	if reused.get_parent() != self:
+		add_child(reused)
+	_loaded_chunks[coords] = reused
+	if lighting_controller and lighting_controller.has_method("sync_chunk_lights"):
+		lighting_controller.sync_chunk_lights(reused)
+	return true
+
+
+func _sync_chunks_around(center_chunk: Vector2i, staggered: bool = false) -> void:
 	var wanted := {}
 	for dz in range(-streaming_radius, streaming_radius + 1):
 		for dx in range(-streaming_radius, streaming_radius + 1):
@@ -107,14 +152,44 @@ func _sync_chunks_around(center_chunk: Vector2i) -> void:
 			var old_node: Node3D = _loaded_chunks[existing]
 			_loaded_chunks.erase(existing)
 			if is_instance_valid(old_node):
-				old_node.queue_free()
+				# Remove from SceneTree immediately so StaticBody3D colliders and
+				# "street_lights" group membership do not linger while awaiting free.
+				if old_node.get_parent() == self:
+					remove_child(old_node)
+				if staggered:
+					old_node.visible = false
+					_pending_unload_chunks.append(old_node)
+					_pending_unload_by_coord[existing] = old_node
+				else:
+					old_node.queue_free()
 
+	for idx in range(_pending_chunks.size() - 1, -1, -1):
+		if not wanted.has(_pending_chunks[idx]):
+			_pending_chunks.remove_at(idx)
+
+	var to_spawn: Array[Vector2i] = []
 	for c in wanted.keys():
-		if not _loaded_chunks.has(c):
-			_spawn_chunk(c)
+		if not _loaded_chunks.has(c) and not _pending_chunks.has(c):
+			if not _restore_pending_unload_chunk(c):
+				to_spawn.append(c)
+
+	if not to_spawn.is_empty():
+		to_spawn.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			var da := (a - center_chunk).length_squared()
+			var db := (b - center_chunk).length_squared()
+			return da < db
+		)
+		if staggered:
+			for i in range(to_spawn.size()):
+				_pending_chunks.append(to_spawn[i])
+		else:
+			for c in to_spawn:
+				_spawn_chunk(c)
 
 
 func _spawn_chunk(coords: Vector2i) -> void:
+	if _loaded_chunks.has(coords) or _restore_pending_unload_chunk(coords):
+		return
 	var t0 := Time.get_ticks_usec()
 	var chunk := Node3D.new()
 	chunk.name = "CityChunk_%d_%d" % [coords.x, coords.y]
@@ -171,7 +246,7 @@ func _place(parent: Node3D, scene_key: String, pos: Vector3, rot_y: float = 0.0,
 func _apply_mesh_lod_culling(node: Node, scene_key: String) -> void:
 	var is_small_prop := scene_key in ["stall", "bench", "shelter", "lamp", "tree"]
 	var vis_end := 115.0 if is_small_prop else 165.0
-	var no_shadow_prop := scene_key in ["stall", "bench", "shelter", "hero_rear"]
+	var no_shadow_prop := scene_key in ["stall", "bench", "shelter", "hero_rear", "lamp"]
 	for c in node.get_children():
 		if c is MeshInstance3D:
 			var mi := c as MeshInstance3D
@@ -408,7 +483,7 @@ func _cull_distant_streetlights(player_pos: Vector3) -> void:
 	if night_factor <= 0.02:
 		return
 
-	var max_dist_sq := 56.0 * 56.0
+	var max_dist_sq := 38.0 * 38.0
 	for node in get_tree().get_nodes_in_group("street_lights"):
 		if node is Node3D and is_instance_valid(node):
 			var n3d := node as Node3D
@@ -417,6 +492,15 @@ func _cull_distant_streetlights(player_pos: Vector3) -> void:
 
 
 func _exit_tree() -> void:
+	for old_node in _pending_unload_chunks:
+		if is_instance_valid(old_node):
+			if old_node.is_inside_tree():
+				old_node.queue_free()
+			else:
+				old_node.free()
+	_pending_unload_chunks.clear()
+	_pending_unload_by_coord.clear()
+	_pending_chunks.clear()
 	_loaded_chunks.clear()
 	_scenes.clear()
 	_player_node = null

@@ -47,6 +47,11 @@ var sequence_tween: Tween = null
 var _interior_lights: Array[Dictionary] = []
 
 
+func resolve_scene_references() -> void:
+	_resolve_scene_nodes()
+	_connect_signals()
+
+
 func _ready() -> void:
 	_resolve_scene_nodes()
 	_connect_signals()
@@ -95,11 +100,13 @@ func _resolve_scene_nodes() -> void:
 	if not world_env and is_inside_tree() and get_tree().current_scene:
 		world_env = get_tree().current_scene.get_node_or_null("WorldEnvironment") as WorldEnvironment
 
-	if dir_light:
-		original_directional_energy = dir_light.light_energy
-	if world_env and world_env.environment:
-		original_ambient_energy = world_env.environment.ambient_light_energy
-	_collect_interior_lights(root_playable)
+	if current_state == SequenceState.IDLE:
+		if dir_light:
+			original_directional_energy = dir_light.light_energy
+		if world_env and world_env.environment:
+			original_ambient_energy = world_env.environment.ambient_light_energy
+	if _interior_lights.is_empty():
+		_collect_interior_lights(root_playable)
 
 
 func _collect_interior_lights(root_playable: Node) -> void:
@@ -136,16 +143,18 @@ func _set_interior_lights_scale(scale_val: float) -> void:
 func _connect_signals() -> void:
 	var dm = preload("res://scripts/investigation/deduction_manager.gd").instance
 	if dm:
-		dm.master_deduction_completed.connect(_on_master_deduction_completed)
-		dm.board_toggled.connect(_on_board_toggled)
+		if not dm.master_deduction_completed.is_connected(_on_master_deduction_completed):
+			dm.master_deduction_completed.connect(_on_master_deduction_completed)
+		if not dm.board_toggled.is_connected(_on_board_toggled):
+			dm.board_toggled.connect(_on_board_toggled)
 
-	if control_trigger:
+	if control_trigger and not control_trigger.body_entered.is_connected(_on_control_room_entered):
 		control_trigger.body_entered.connect(_on_control_room_entered)
 
-	if tension_trigger1:
+	if tension_trigger1 and not tension_trigger1.body_entered.is_connected(_on_tension_beat1_entered):
 		tension_trigger1.body_entered.connect(_on_tension_beat1_entered)
 
-	if tension_trigger2:
+	if tension_trigger2 and not tension_trigger2.body_entered.is_connected(_on_tension_beat2_entered):
 		tension_trigger2.body_entered.connect(_on_tension_beat2_entered)
 
 

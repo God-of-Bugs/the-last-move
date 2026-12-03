@@ -32,6 +32,10 @@ var _direction_code: String = "D"
 var _handbrake_active: bool = false
 var _gear_style: StyleBoxFlat = null
 var _hb_style: StyleBoxFlat = null
+var _last_speed_kmh: int = -1
+var _last_direction_code: String = ""
+var _last_handbrake_active: int = -1
+var _last_can_exit: int = -1
 
 
 func _ready() -> void:
@@ -69,30 +73,39 @@ func update_telemetry(horizontal_velocity: Vector3, is_reverse: bool, handbrake_
 
 
 func _apply_visual_state(can_exit: bool) -> void:
-	if speed_value_label:
+	if speed_value_label and _speed_kmh != _last_speed_kmh:
+		_last_speed_kmh = _speed_kmh
 		speed_value_label.text = str(_speed_kmh)
 
-	if gear_label:
-		gear_label.text = _direction_code
-		gear_label.add_theme_color_override("font_color", COL_REVERSE if _direction_code == "R" else COL_DRIVE)
-	if _gear_style:
-		_gear_style.bg_color = COL_REVERSE_BG if _direction_code == "R" else COL_DRIVE_BG
-		_gear_style.border_color = COL_REVERSE_BORDER if _direction_code == "R" else COL_DRIVE_BORDER
+	if _direction_code != _last_direction_code:
+		_last_direction_code = _direction_code
+		if gear_label:
+			gear_label.text = _direction_code
+			gear_label.add_theme_color_override("font_color", COL_REVERSE if _direction_code == "R" else COL_DRIVE)
+		if _gear_style:
+			_gear_style.bg_color = COL_REVERSE_BG if _direction_code == "R" else COL_DRIVE_BG
+			_gear_style.border_color = COL_REVERSE_BORDER if _direction_code == "R" else COL_DRIVE_BORDER
 
-	if handbrake_label:
-		handbrake_label.text = "HANDBRAKE"
-		handbrake_label.add_theme_color_override("font_color", COL_HB_ON_TEXT if _handbrake_active else COL_HB_OFF_TEXT)
-	if _hb_style:
-		_hb_style.bg_color = COL_HB_ON_BG if _handbrake_active else COL_HB_OFF_BG
-		_hb_style.border_color = COL_HB_ON_BORDER if _handbrake_active else COL_HB_OFF_BORDER
+	var hb_int := 1 if _handbrake_active else 0
+	if hb_int != _last_handbrake_active:
+		_last_handbrake_active = hb_int
+		if handbrake_label:
+			handbrake_label.text = "HANDBRAKE"
+			handbrake_label.add_theme_color_override("font_color", COL_HB_ON_TEXT if _handbrake_active else COL_HB_OFF_TEXT)
+		if _hb_style:
+			_hb_style.bg_color = COL_HB_ON_BG if _handbrake_active else COL_HB_OFF_BG
+			_hb_style.border_color = COL_HB_ON_BORDER if _handbrake_active else COL_HB_OFF_BORDER
 
-	if exit_hint_label:
-		if can_exit:
-			exit_hint_label.text = "[E] Exit Vehicle"
-			exit_hint_label.add_theme_color_override("font_color", Color(0.76, 0.84, 0.90, 0.88))
-		else:
-			exit_hint_label.text = "[SPACE] Brake to Exit"
-			exit_hint_label.add_theme_color_override("font_color", Color(0.58, 0.66, 0.74, 0.72))
+	var exit_int := 1 if can_exit else 0
+	if exit_int != _last_can_exit:
+		_last_can_exit = exit_int
+		if exit_hint_label:
+			if can_exit:
+				exit_hint_label.text = "[E] Exit Vehicle"
+				exit_hint_label.add_theme_color_override("font_color", Color(0.76, 0.84, 0.90, 0.88))
+			else:
+				exit_hint_label.text = "[SPACE] Brake to Exit"
+				exit_hint_label.add_theme_color_override("font_color", Color(0.58, 0.66, 0.74, 0.72))
 
 
 func get_speed_kmh() -> int:

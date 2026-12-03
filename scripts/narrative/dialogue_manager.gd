@@ -79,14 +79,14 @@ func _advance_line() -> void:
 
 	line_changed.emit(speaker, text, color)
 
-	var guard_time: float = 0.7 # minimum readability guard
+	var guard_time: float = 0.45 # minimum readability guard
 	if voice_stream and voice_player:
 		voice_player.stop()
 		voice_player.stream = voice_stream
 		voice_player.play()
 		var stream_len: float = voice_stream.get_length()
 		if stream_len > 0:
-			guard_time = max(stream_len + 0.2, 0.7)
+			guard_time = max(stream_len + 0.2, 0.45)
 
 	if advance_tween and advance_tween.is_valid():
 		advance_tween.kill()

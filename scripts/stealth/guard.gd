@@ -119,6 +119,8 @@ func _ready() -> void:
 	_setup_vision_raycast()
 	_setup_speech_label()
 	_setup_interaction()
+	if is_investigation_friendly and _flashlight:
+		_flashlight.shadow_enabled = false
 	_resolve_player()
 	_set_state(GuardState.PATROL)
 
@@ -197,7 +199,7 @@ func _physics_process(delta: float) -> void:
 		var face_dir := (_scripted_face_world - global_position)
 		face_dir.y = 0.0
 		if face_dir.length_squared() > 0.001:
-			_rotate_toward_dir(face_dir.normalized(), delta * 1.8)
+			_rotate_toward_dir(face_dir.normalized(), delta * 2.8)
 			var cur_fwd := -global_transform.basis.z
 			cur_fwd.y = 0.0
 			if cur_fwd.length_squared() > 0.001 and cur_fwd.normalized().angle_to(face_dir.normalized()) < 0.04:
@@ -506,7 +508,9 @@ func _rotate_toward_dir(dir: Vector3, delta: float) -> void:
 	if flat_dir.length_squared() < 0.001:
 		return
 	var target_basis := Basis.looking_at(flat_dir, Vector3.UP)
-	global_transform.basis = global_transform.basis.slerp(target_basis, rotation_speed * delta)
+	var cur_scale := global_transform.basis.get_scale()
+	var ortho_cur := global_transform.basis.orthonormalized()
+	global_transform.basis = ortho_cur.slerp(target_basis, clampf(rotation_speed * delta, 0.0, 1.0)).scaled(cur_scale)
 
 func _process_scripted_movement(delta: float) -> void:
 	var flat_delta := Vector3(_scripted_target_world.x - global_position.x, 0.0, _scripted_target_world.z - global_position.z)

@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://scene/ui/navigation_hud.tscn" id="37_navhud"]
 [ext_resource type="Script" uid="uid://cw5ofbk1elkqi" path="res://scripts/events/rana_dossier_interactable.gd" id="38_rana_dossier"]
 [ext_resource type="Script" uid="uid://ce6uor83vwkk4" path="res://scripts/events/entrance_guard_trigger.gd" id="39_entrance_guard"]
+[ext_resource type="Script" path="res://scripts/events/exterior_checkpoint_trigger.gd" id="40_exterior_checkpoint"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8swas"]
 size = Vector3(92, 4, 1)
@@ -176,6 +177,9 @@ size = Vector3(6, 3, 2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_entrance_guard"]
 size = Vector3(5.6, 3, 4.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_exterior_checkpoint"]
+size = Vector3(8.4, 3, 4.0)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_stealth_checkpoint"]
 size = Vector3(5, 3, 1.5)
@@ -584,11 +588,19 @@ auto_greet_on_sight = false
 custom_greeting = "Good evening, Detective. The building is in blackout lockdown. Please verify your biometrics at the terminal."
 
 [node name="InsideGuard" parent="." unique_id=1544475601 instance=ExtResource("30_guard")]
-transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, -1.4, 0.05, 11.5)
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, -0.8, 0.05, 14.2)
 stealth_active = false
 is_investigation_friendly = true
 auto_greet_on_sight = false
 custom_greeting = "Welcome, Detective. Please, go ahead — the main hall is clear for your investigation."
+
+[node name="ExteriorCheckpointTrigger" type="Area3D" parent="." unique_id=284373824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 23.8)
+collision_layer = 0
+script = ExtResource("40_exterior_checkpoint")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExteriorCheckpointTrigger" unique_id=1628025230]
+shape = SubResource("BoxShape3D_exterior_checkpoint")
 
 [node name="EntranceGuardTrigger" type="Area3D" parent="." unique_id=284373823]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 18.2)

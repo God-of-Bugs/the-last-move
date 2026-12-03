@@ -242,6 +242,7 @@ func set_vehicle_mode(in_vehicle: bool) -> void:
 	var col := get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if in_vehicle:
 		set_physics_process(false)
+		set_process(false)
 		if col:
 			col.disabled = true
 	else:
@@ -262,6 +263,7 @@ func set_vehicle_mode(in_vehicle: bool) -> void:
 		if col:
 			col.set_deferred("disabled", false)
 		set_physics_process.call_deferred(true)
+		set_process.call_deferred(true)
 
 
 func _physics_process(delta: float) -> void:

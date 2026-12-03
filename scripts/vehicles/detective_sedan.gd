@@ -78,6 +78,20 @@ var _mouse_look_idle_time: float = 99.0
 var _last_toggle_time: float = -10.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var _tail_mat: StandardMaterial3D = null
+var _headlight_mats: Array[StandardMaterial3D] = []
+var _last_lights_occupied: int = -1
+var _last_lights_braking: int = -1
+var _ground_ray_query: PhysicsRayQueryParameters3D = null
+var _cam_ray_query: PhysicsRayQueryParameters3D = null
+var _ray_excl: Array[RID] = []
+
+
+func _exit_tree() -> void:
+	_ground_ray_query = null
+	_cam_ray_query = null
+	_ray_excl.clear()
+	_headlight_mats.clear()
+	_tail_mat = null
 
 
 func _ready() -> void:
@@ -109,6 +123,24 @@ func _ready() -> void:
 		if mat:
 			_tail_mat = mat.duplicate()
 			tail_light_mesh.material_override = _tail_mat
+
+	_headlight_mats.clear()
+	for hm in [head_light_l_mesh, head_light_r_mesh]:
+		if hm:
+			var hmat := hm.material_override as StandardMaterial3D
+			if not hmat and hm.get_active_material(0):
+				hmat = hm.get_active_material(0).duplicate() as StandardMaterial3D
+				hm.material_override = hmat
+			if hmat:
+				_headlight_mats.append(hmat)
+
+	_ray_excl = [get_rid()]
+	_ground_ray_query = PhysicsRayQueryParameters3D.new()
+	_ground_ray_query.collision_mask = 1
+	_ground_ray_query.exclude = _ray_excl
+	_cam_ray_query = PhysicsRayQueryParameters3D.new()
+	_cam_ray_query.collision_mask = 1
+	_cam_ray_query.exclude = _ray_excl
 
 	_update_driving_hud()
 	_update_lights(false)
@@ -192,6 +224,13 @@ func enter_vehicle(player: CharacterBody3D) -> void:
 	if cam_spring and _driver:
 		cam_spring.add_excluded_object(_driver.get_rid())
 		cam_spring.spring_length = BASE_SPRING_LENGTH
+	_ray_excl = [get_rid()]
+	if _driver:
+		_ray_excl.append(_driver.get_rid())
+	if _cam_ray_query:
+		_cam_ray_query.exclude = _ray_excl
+	if _ground_ray_query:
+		_ground_ray_query.exclude = _ray_excl
 
 	if _driver.has_method("set_vehicle_mode"):
 		_driver.set_vehicle_mode(true)
@@ -240,6 +279,11 @@ func _exit_vehicle_at(exit_xform: Transform3D) -> void:
 
 	var driver := _driver
 	_driver = null
+	_ray_excl = [get_rid()]
+	if _cam_ray_query:
+		_cam_ray_query.exclude = _ray_excl
+	if _ground_ray_query:
+		_ground_ray_query.exclude = _ray_excl
 
 	if driver:
 		add_collision_exception_with(driver)
@@ -455,13 +499,13 @@ func _apply_grounding_gravity(delta: float) -> void:
 	# Guard against chunk seam micro-gaps & thin road-slab pass-throughs
 	if is_inside_tree() and get_world_3d():
 		var space := get_world_3d().direct_space_state
-		var q := PhysicsRayQueryParameters3D.create(
-			global_position + Vector3(0.0, 0.8, 0.0),
-			global_position + Vector3(0.0, -3.0, 0.0)
-		)
-		q.collision_mask = 1
-		q.exclude = [get_rid()]
-		var hit := space.intersect_ray(q)
+		if _ground_ray_query == null:
+			_ground_ray_query = PhysicsRayQueryParameters3D.new()
+			_ground_ray_query.collision_mask = 1
+			_ground_ray_query.exclude = _ray_excl
+		_ground_ray_query.from = global_position + Vector3(0.0, 0.8, 0.0)
+		_ground_ray_query.to = global_position + Vector3(0.0, -3.0, 0.0)
+		var hit := space.intersect_ray(_ground_ray_query)
 		if hit.is_empty():
 			velocity.y = 0.0
 			return
@@ -479,8 +523,7 @@ func _try_curb_step_up(delta: float) -> void:
 	if not is_on_floor() or horiz.length_squared() < 0.02:
 		return
 	var step_dist := horiz * delta
-	var col := KinematicCollision3D.new()
-	if test_move(global_transform, step_dist, col):
+	if test_move(global_transform, step_dist):
 		var up_xf := global_transform.translated(Vector3(0.0, CURB_STEP_HEIGHT, 0.0))
 		if not test_move(up_xf, step_dist):
 			var down_col := KinematicCollision3D.new()
@@ -514,16 +557,17 @@ func _update_visual_rig(delta: float, braking: bool) -> void:
 
 
 func _update_lights(braking: bool) -> void:
+	var occ_int := 1 if is_occupied else 0
+	var brk_int := 1 if braking else 0
+	if occ_int == _last_lights_occupied and brk_int == _last_lights_braking:
+		return
+	_last_lights_occupied = occ_int
+	_last_lights_braking = brk_int
+
 	if _tail_mat:
 		_tail_mat.emission_energy_multiplier = 2.8 if (braking and is_occupied) else (1.1 if is_occupied else 0.3)
-	for hm in [head_light_l_mesh, head_light_r_mesh]:
-		if hm:
-			var hmat := hm.material_override as StandardMaterial3D
-			if not hmat and hm.get_active_material(0):
-				hmat = hm.get_active_material(0).duplicate() as StandardMaterial3D
-				hm.material_override = hmat
-			if hmat:
-				hmat.emission_energy_multiplier = 1.9 if is_occupied else 0.35
+	for hmat in _headlight_mats:
+		hmat.emission_energy_multiplier = 1.9 if is_occupied else 0.35
 	if head_light_spot:
 		head_light_spot.visible = is_occupied
 	if head_light_spot_r:
@@ -565,15 +609,15 @@ func _update_camera_obstruction(delta: float) -> void:
 	var space := get_world_3d().direct_space_state
 	var origin := cam_pivot.global_position
 	var back_dir := cam_pivot.global_transform.basis.z.normalized()
-	var q := PhysicsRayQueryParameters3D.create(origin, origin + back_dir * BASE_SPRING_LENGTH)
-	q.collision_mask = 1
-	var excl: Array[RID] = [get_rid()]
-	if _driver and is_instance_valid(_driver):
-		excl.append(_driver.get_rid())
-	q.exclude = excl
+	if _cam_ray_query == null:
+		_cam_ray_query = PhysicsRayQueryParameters3D.new()
+		_cam_ray_query.collision_mask = 1
+		_cam_ray_query.exclude = _ray_excl
+	_cam_ray_query.from = origin
+	_cam_ray_query.to = origin + back_dir * BASE_SPRING_LENGTH
 
 	var target_len := BASE_SPRING_LENGTH
-	var hit := space.intersect_ray(q)
+	var hit := space.intersect_ray(_cam_ray_query)
 	if not hit.is_empty():
 		var hit_dist := origin.distance_to(hit.position as Vector3)
 		target_len = clampf(hit_dist - CAMERA_SPHERE_RADIUS, MIN_SPRING_LENGTH, BASE_SPRING_LENGTH)
