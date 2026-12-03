@@ -40,7 +40,7 @@ size = Vector3(0.65, 0.18, 0.65)
 
 [sub_resource type="BoxMesh" id="BoxMesh_south_flank"]
 material = ExtResource("2_sandstone")
-size = Vector3(11.8, 6.0, 0.24)
+size = Vector3(11.8, 5.94, 0.24)
 
 [sub_resource type="BoxMesh" id="BoxMesh_upper_main"]
 material = ExtResource("4_cream")
@@ -64,11 +64,11 @@ size = Vector3(22.8, 0.45, 16.9)
 
 [sub_resource type="BoxMesh" id="BoxMesh_vault_west_skin"]
 material = ExtResource("2_sandstone")
-size = Vector3(0.24, 6.0, 16.8)
+size = Vector3(0.24, 5.94, 16.8)
 
 [sub_resource type="BoxMesh" id="BoxMesh_vault_south_skin"]
 material = ExtResource("2_sandstone")
-size = Vector3(22.6, 6.0, 0.24)
+size = Vector3(22.6, 5.94, 0.24)
 
 [sub_resource type="BoxMesh" id="BoxMesh_back_roof"]
 material = ExtResource("3_granite")
@@ -76,19 +76,19 @@ size = Vector3(63.4, 0.45, 28.0)
 
 [sub_resource type="BoxMesh" id="BoxMesh_east_skin"]
 material = ExtResource("2_sandstone")
-size = Vector3(0.24, 6.0, 29.8)
+size = Vector3(0.24, 5.94, 29.8)
 
 [sub_resource type="BoxMesh" id="BoxMesh_north_skin"]
 material = ExtResource("2_sandstone")
-size = Vector3(20.0, 6.0, 0.24)
+size = Vector3(20.0, 5.94, 0.24)
 
 [sub_resource type="BoxMesh" id="BoxMesh_service_roof"]
 material = ExtResource("3_granite")
-size = Vector3(22.6, 0.45, 14.5)
+size = Vector3(22.6, 0.45, 14.22)
 
 [sub_resource type="BoxMesh" id="BoxMesh_service_south_skin"]
 material = ExtResource("2_sandstone")
-size = Vector3(18.2, 6.0, 0.24)
+size = Vector3(18.2, 5.94, 0.24)
 
 [sub_resource type="BoxMesh" id="BoxMesh_spire"]
 material = SubResource("StandardMaterial3D_spire_beacon")
@@ -162,11 +162,11 @@ mesh = SubResource("BoxMesh_bollard")
 shape = SubResource("BoxShape3D_bollard")
 
 [node name="SouthFacade_West" type="MeshInstance3D" parent="ExteriorShell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.7, 3.0, 20.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.7, 3.01, 20.46)
 mesh = SubResource("BoxMesh_south_flank")
 
 [node name="SouthFacade_East" type="MeshInstance3D" parent="ExteriorShell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 3.0, 20.42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 3.01, 20.46)
 mesh = SubResource("BoxMesh_south_flank")
 
 [node name="UpperStoryBody" type="StaticBody3D" parent="ExteriorShell"]
@@ -224,15 +224,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 6.25, 8.0)
 mesh = SubResource("BoxMesh_vault_roof")
 
 [node name="VaultWingWestSkin" type="MeshInstance3D" parent="ExteriorShell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.92, 3.0, 8.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.94, 3.01, 8.0)
 mesh = SubResource("BoxMesh_vault_west_skin")
 
 [node name="VaultWingSouthSkin" type="MeshInstance3D" parent="ExteriorShell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 3.0, 16.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 3.01, 16.47)
 mesh = SubResource("BoxMesh_vault_south_skin")
 
 [node name="VaultWingNorthSkin" type="MeshInstance3D" parent="ExteriorShell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 3.0, -0.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 3.01, -0.47)
 mesh = SubResource("BoxMesh_vault_south_skin")
 
 [node name="BackWingsRoof" type="MeshInstance3D" parent="ExteriorShell"]
@@ -240,19 +240,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 6.25, -18.0)
 mesh = SubResource("BoxMesh_back_roof")
 
 [node name="EastCompoundSkin" type="MeshInstance3D" parent="ExteriorShell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.55, 3.0, -5.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.57, 3.01, -5.0)
 mesh = SubResource("BoxMesh_east_skin")
 
 [node name="ControlNorthSkin" type="MeshInstance3D" parent="ExteriorShell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -31.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.01, -31.87)
 mesh = SubResource("BoxMesh_north_skin")
 
 [node name="ServiceWingRoof" type="MeshInstance3D" parent="ExteriorShell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 6.25, 3.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 6.25, 3.13)
 mesh = SubResource("BoxMesh_service_roof")
 
 [node name="ServiceWingSouthSkin" type="MeshInstance3D" parent="ExteriorShell"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 3.0, 10.12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 3.01, 10.14)
 mesh = SubResource("BoxMesh_service_south_skin")
 
 [node name="RoofBeaconSpire" type="MeshInstance3D" parent="ExteriorShell"]

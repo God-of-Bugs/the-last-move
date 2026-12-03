@@ -38,7 +38,7 @@ size = Vector3(0.2, 0.22, 0.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_hair"]
 material = SubResource("StandardMaterial3D_coat")
-size = Vector3(0.22, 0.08, 0.22)
+size = Vector3(0.214, 0.084, 0.218)
 
 [sub_resource type="BoxMesh" id="BoxMesh_arm"]
 material = SubResource("StandardMaterial3D_coat")
@@ -50,7 +50,7 @@ size = Vector3(0.14, 0.78, 0.14)
 
 [sub_resource type="BoxMesh" id="BoxMesh_shoe"]
 material = SubResource("StandardMaterial3D_coat")
-size = Vector3(0.14, 0.1, 0.22)
+size = Vector3(0.148, 0.1, 0.228)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_4encw"]
 radius = 1.2
@@ -107,7 +107,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
 mesh = SubResource("BoxMesh_head")
 
 [node name="Hair" type="MeshInstance3D" parent="Model/Mannequin/Spine/Neck/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.01)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.002)
 mesh = SubResource("BoxMesh_hair")
 
 [node name="ShoulderL" type="Node3D" parent="Model/Mannequin/Spine"]
@@ -136,7 +136,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.39, 0)
 mesh = SubResource("BoxMesh_leg")
 
 [node name="LeftShoe" type="MeshInstance3D" parent="Model/Mannequin/HipL/LeftLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, -0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, -0.036)
 mesh = SubResource("BoxMesh_shoe")
 
 [node name="HipR" type="Node3D" parent="Model/Mannequin"]
@@ -147,7 +147,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.39, 0)
 mesh = SubResource("BoxMesh_leg")
 
 [node name="RightShoe" type="MeshInstance3D" parent="Model/Mannequin/HipR/RightLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, -0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, -0.036)
 mesh = SubResource("BoxMesh_shoe")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Model"]
@@ -170,6 +170,8 @@ spring_length = 2.6
 margin = 0.15
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
+near = 0.08
+far = 650.0
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 
