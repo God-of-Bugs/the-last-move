@@ -17,6 +17,9 @@ func interact(by: Node) -> void:
 	interacted.emit(by)
 	# If this is a generic inspectable prop without custom interaction handlers,
 	# present legitimate player-facing feedback via the HUD dialogue box.
+	if interacted.get_connections().is_empty():
+		if by and by.has_method("play_interaction_anim"):
+			by.play_interaction_anim("inspect")
 	if show_narrative_feedback and not inspect_text.is_empty():
 		if interacted.get_connections().is_empty():
 			_show_player_feedback()

@@ -160,6 +160,8 @@ func interact(_by: Node = null) -> void:
 		return
 
 	# Start dedicated scanning sequence
+	if _by and _by.has_method("play_interaction_anim"):
+		_by.play_interaction_anim("biometric")
 	start_scanning_sequence()
 
 

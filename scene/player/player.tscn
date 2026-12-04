@@ -1,81 +1,13 @@
 [gd_scene format=3 uid="uid://uqxpnlmbofgw"]
 
 [ext_resource type="Script" uid="uid://bbewkrn2kkxqb" path="res://scripts/player.gd" id="1_vlfc1"]
+[ext_resource type="PackedScene" path="res://assets/characters/aarav/aarav_detective.glb" id="2_aarav_rig"]
+[ext_resource type="Script" path="res://scripts/player_animation_controller.gd" id="3_anim_ctrl"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_4encw"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_suit"]
-albedo_color = Color(0.18, 0.2, 0.22, 1)
-roughness = 0.75
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shirt"]
-albedo_color = Color(0.35, 0.38, 0.42, 1)
-roughness = 0.6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_skin"]
-albedo_color = Color(0.72, 0.58, 0.48, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_coat"]
-albedo_color = Color(0.12, 0.14, 0.16, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_torso"]
-material = SubResource("StandardMaterial3D_suit")
-size = Vector3(0.38, 0.44, 0.22)
-
-[sub_resource type="BoxMesh" id="BoxMesh_chest"]
-material = SubResource("StandardMaterial3D_coat")
-size = Vector3(0.44, 0.22, 0.25)
-
-[sub_resource type="BoxMesh" id="BoxMesh_pelvis"]
-material = SubResource("StandardMaterial3D_suit")
-size = Vector3(0.34, 0.16, 0.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_head"]
-material = SubResource("StandardMaterial3D_skin")
-size = Vector3(0.2, 0.22, 0.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_hair"]
-material = SubResource("StandardMaterial3D_coat")
-size = Vector3(0.214, 0.084, 0.218)
-
-[sub_resource type="BoxMesh" id="BoxMesh_arm"]
-material = SubResource("StandardMaterial3D_coat")
-size = Vector3(0.1, 0.58, 0.1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_leg"]
-material = SubResource("StandardMaterial3D_suit")
-size = Vector3(0.14, 0.78, 0.14)
-
-[sub_resource type="BoxMesh" id="BoxMesh_shoe"]
-material = SubResource("StandardMaterial3D_coat")
-size = Vector3(0.148, 0.1, 0.228)
-
 [sub_resource type="SphereShape3D" id="SphereShape3D_4encw"]
 radius = 1.2
-
-[sub_resource type="Animation" id="Animation_idle"]
-resource_name = "idle"
-length = 2.8
-loop_mode = 1
-
-[sub_resource type="Animation" id="Animation_walk"]
-resource_name = "walk"
-length = 0.75
-loop_mode = 1
-
-[sub_resource type="Animation" id="Animation_run"]
-resource_name = "run"
-length = 0.6
-loop_mode = 1
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_locomotion"]
-_data = {
-&"idle": SubResource("Animation_idle"),
-&"run": SubResource("Animation_run"),
-&"walk": SubResource("Animation_walk")
-}
 
 [node name="player" type="CharacterBody3D"]
 script = ExtResource("1_vlfc1")
@@ -86,80 +18,17 @@ shape = SubResource("CapsuleShape3D_4encw")
 
 [node name="Model" type="Node3D" parent="."]
 
-[node name="Mannequin" type="Node3D" parent="Model"]
-
-[node name="Spine" type="Node3D" parent="Model/Mannequin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
-
-[node name="Torso" type="MeshInstance3D" parent="Model/Mannequin/Spine"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
-mesh = SubResource("BoxMesh_torso")
-
-[node name="Chest" type="MeshInstance3D" parent="Model/Mannequin/Spine"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, 0)
-mesh = SubResource("BoxMesh_chest")
-
-[node name="Neck" type="Node3D" parent="Model/Mannequin/Spine"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
-
-[node name="Head" type="MeshInstance3D" parent="Model/Mannequin/Spine/Neck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
-mesh = SubResource("BoxMesh_head")
-
-[node name="Hair" type="MeshInstance3D" parent="Model/Mannequin/Spine/Neck/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.002)
-mesh = SubResource("BoxMesh_hair")
-
-[node name="ShoulderL" type="Node3D" parent="Model/Mannequin/Spine"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27, 0.38, 0)
-
-[node name="LeftArm" type="MeshInstance3D" parent="Model/Mannequin/Spine/ShoulderL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
-mesh = SubResource("BoxMesh_arm")
-
-[node name="ShoulderR" type="Node3D" parent="Model/Mannequin/Spine"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 0.38, 0)
-
-[node name="RightArm" type="MeshInstance3D" parent="Model/Mannequin/Spine/ShoulderR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
-mesh = SubResource("BoxMesh_arm")
-
-[node name="Pelvis" type="MeshInstance3D" parent="Model/Mannequin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0)
-mesh = SubResource("BoxMesh_pelvis")
-
-[node name="HipL" type="Node3D" parent="Model/Mannequin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, -0.13, 0)
-
-[node name="LeftLeg" type="MeshInstance3D" parent="Model/Mannequin/HipL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.39, 0)
-mesh = SubResource("BoxMesh_leg")
-
-[node name="LeftShoe" type="MeshInstance3D" parent="Model/Mannequin/HipL/LeftLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, -0.036)
-mesh = SubResource("BoxMesh_shoe")
-
-[node name="HipR" type="Node3D" parent="Model/Mannequin"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, -0.13, 0)
-
-[node name="RightLeg" type="MeshInstance3D" parent="Model/Mannequin/HipR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.39, 0)
-mesh = SubResource("BoxMesh_leg")
-
-[node name="RightShoe" type="MeshInstance3D" parent="Model/Mannequin/HipR/RightLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, -0.036)
-mesh = SubResource("BoxMesh_shoe")
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="Model"]
-libraries = {
-&"": SubResource("AnimationLibrary_locomotion")
-}
+[node name="AaravRig" parent="Model" instance=ExtResource("2_aarav_rig")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 0)
 
 [node name="InteractArea" type="Area3D" parent="Model"]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Model/InteractArea"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.8)
 shape = SubResource("SphereShape3D_4encw")
+
+[node name="AnimationController" type="Node" parent="."]
+script = ExtResource("3_anim_ctrl")
 
 [node name="CameraPivot" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)

@@ -86,6 +86,8 @@ func interact(by: Node) -> void:
 						return  # Obstructed by wall, abort
 
 	# Look for InspectionModal in the scene
+	if by and by.has_method("play_interaction_anim"):
+		by.play_interaction_anim("examine")
 	var root := get_tree().current_scene
 	var modal = root.get_node_or_null("UI/InspectionModal") if root else null
 

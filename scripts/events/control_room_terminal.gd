@@ -75,6 +75,8 @@ func interact(by: Node) -> void:
 
 	is_investigated = true
 	prompt_text = ""
+	if by and by.has_method("play_interaction_anim"):
+		by.play_interaction_anim("terminal")
 	terminal_investigation_started.emit()
 
 	# Lock player control during the short discovery exchange

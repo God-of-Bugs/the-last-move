@@ -21,16 +21,8 @@ const SPRINT_FOV := 73.5
 @onready var model: Node3D = $Model
 @onready var interact_area: Area3D = $Model/InteractArea
 @onready var prompt_label: Label = $CanvasLayer/PromptLabel
-
-# Limb Rig Nodes for Procedural & Rigged Locomotion Animation
-@onready var spine: Node3D = get_node_or_null("Model/Mannequin/Spine") as Node3D
-@onready var chest: MeshInstance3D = get_node_or_null("Model/Mannequin/Spine/Chest") as MeshInstance3D
-@onready var neck: Node3D = get_node_or_null("Model/Mannequin/Spine/Neck") as Node3D
-@onready var shoulder_l: Node3D = get_node_or_null("Model/Mannequin/Spine/ShoulderL") as Node3D
-@onready var shoulder_r: Node3D = get_node_or_null("Model/Mannequin/Spine/ShoulderR") as Node3D
-@onready var hip_l: Node3D = get_node_or_null("Model/Mannequin/HipL") as Node3D
-@onready var hip_r: Node3D = get_node_or_null("Model/Mannequin/HipR") as Node3D
-@onready var anim_player: AnimationPlayer = get_node_or_null("Model/AnimationPlayer") as AnimationPlayer
+@onready var anim_controller: PlayerAnimationController = get_node_or_null("AnimationController") as PlayerAnimationController
+@onready var aarav_rig: Node3D = get_node_or_null("Model/AaravRig") as Node3D
 
 var current_interactable: Interactable = null
 var control_enabled: bool = true
@@ -45,18 +37,14 @@ var _target_pitch: float = 0.0
 var _last_applied_rot: Vector3 = Vector3.ZERO
 var _base_pivot_y: float = 0.6
 var _prev_global_y: float = 0.0
-var _current_spring_len: float = BASE_SPRING_LENGTH
 var _current_shoulder_x: float = BASE_SHOULDER_X
-var _current_move_speed: float = 2.7
+var _sprint_weight: float = 0.0  # Smooth camera FOV factor derived from real horizontal sprint speed
 
-# Animation state variables
-var _locomotion_phase: float = 0.0
-var _move_weight: float = 0.0        # 0.0 = idle, 1.0 = moving
-var _sprint_weight: float = 0.0      # 0.0 = walk, 1.0 = sprint
-var _idle_time: float = 0.0
+# Animation & interaction facing state (character motion visuals are delegated to PlayerAnimationController)
 var _prev_model_rotation_y: float = 0.0
 var _angular_velocity_y: float = 0.0
-var _base_spine_pos_y: float = 0.05
+var _interact_face_pos: Vector3 = Vector3.ZERO
+var _interact_turn_timer: float = 0.0
 
 var is_crouching: bool = false
 var _crouch_weight: float = 0.0
@@ -64,7 +52,15 @@ var _standing_pivot_y: float = 0.6
 var _standing_capsule_height: float = 2.0
 var _standing_capsule_y: float = 0.0
 @onready var body_col: CollisionShape3D = get_node_or_null("CollisionShape3D") as CollisionShape3D
-@onready var mannequin: Node3D = get_node_or_null("Model/Mannequin") as Node3D
+@onready var mannequin: Node3D = get_node_or_null("Model/AaravRig") as Node3D
+
+# Pre-allocated physics helpers to avoid per-frame GC allocations
+var _ray_exclude: Array[RID] = []
+var _crouch_ray_query: PhysicsRayQueryParameters3D = null
+var _shoulder_ray_query: PhysicsRayQueryParameters3D = null
+var _los_ray_query: PhysicsRayQueryParameters3D = null
+var _step_col: KinematicCollision3D = null
+var _step_down_col: KinematicCollision3D = null
 
 
 func _ready() -> void:
@@ -106,13 +102,26 @@ func _ready() -> void:
 	_target_yaw = pivot.rotation.y
 	pivot.rotation.x = _target_pitch
 	_last_applied_rot = pivot.rotation
-	_current_move_speed = walk_speed
+	_prev_model_rotation_y = model.rotation.y if model else 0.0
 
-	if spine:
-		_base_spine_pos_y = spine.position.y
+	_ray_exclude = [get_rid()]
+	_crouch_ray_query = PhysicsRayQueryParameters3D.new()
+	_crouch_ray_query.collision_mask = 1
+	_crouch_ray_query.exclude = _ray_exclude
+	_shoulder_ray_query = PhysicsRayQueryParameters3D.new()
+	_shoulder_ray_query.collision_mask = 1
+	_shoulder_ray_query.exclude = _ray_exclude
+	_los_ray_query = PhysicsRayQueryParameters3D.new()
+	_los_ray_query.collision_mask = 1
+	_los_ray_query.exclude = _ray_exclude
+	_step_col = KinematicCollision3D.new()
+	_step_down_col = KinematicCollision3D.new()
 
-	if anim_player and anim_player.has_animation("idle"):
-		anim_player.play("idle")
+	if anim_controller:
+		anim_controller.walk_clip_speed = walk_speed
+		anim_controller.sprint_clip_speed = sprint_speed
+		anim_controller.crouch_walk_clip_speed = crouch_speed
+		anim_controller.setup()
 
 
 func _setup_inputs() -> void:
@@ -175,6 +184,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if now - _last_interact_time >= INTERACTION_COOLDOWN:
 			if _has_line_of_sight(current_interactable):
 				_last_interact_time = now
+				_interact_face_pos = current_interactable.global_position
+				_interact_turn_timer = 0.28
 				current_interactable.interact(self)
 
 	if event.is_action_pressed("ui_cancel"):  # Esc = mouse free/capture
@@ -198,13 +209,13 @@ func _can_stand_up() -> bool:
 	if not is_inside_tree() or not get_world_3d():
 		return true
 	var space := get_world_3d().direct_space_state
-	var q := PhysicsRayQueryParameters3D.create(
-		global_position + Vector3(0.0, 0.15, 0.0),
-		global_position + Vector3(0.0, 0.92, 0.0)
-	)
-	q.collision_mask = 1
-	q.exclude = [get_rid()]
-	return space.intersect_ray(q).is_empty()
+	if not _crouch_ray_query:
+		_crouch_ray_query = PhysicsRayQueryParameters3D.new()
+		_crouch_ray_query.collision_mask = 1
+		_crouch_ray_query.exclude = [get_rid()]
+	_crouch_ray_query.from = global_position + Vector3(0.0, 0.15, 0.0)
+	_crouch_ray_query.to = global_position + Vector3(0.0, 0.92, 0.0)
+	return space.intersect_ray(_crouch_ray_query).is_empty()
 
 
 func _update_crouch_state(delta: float) -> void:
@@ -225,9 +236,16 @@ func set_player_control_enabled(enable: bool) -> void:
 	if not enable:
 		velocity.x = 0.0
 		velocity.z = 0.0
+		_sprint_weight = 0.0
+		_interact_turn_timer = 0.0
 		current_interactable = null
 		if prompt_label:
 			prompt_label.text = ""
+
+
+func play_interaction_anim(kind: String = "examine") -> void:
+	if anim_controller:
+		anim_controller.play_interaction_anim(kind)
 
 
 func set_vehicle_mode(in_vehicle: bool) -> void:
@@ -236,9 +254,10 @@ func set_vehicle_mode(in_vehicle: bool) -> void:
 		is_crouching = false
 		_crouch_weight = 0.0
 		_update_crouch_state(1.0)
+		if anim_controller:
+			anim_controller.set_active_evaluation(false)
 	visible = not in_vehicle
 	velocity = Vector3.ZERO
-	_current_move_speed = walk_speed
 	var col := get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if in_vehicle:
 		set_physics_process(false)
@@ -248,8 +267,9 @@ func set_vehicle_mode(in_vehicle: bool) -> void:
 	else:
 		# Sync camera smoothing baselines immediately to vehicle exit transform
 		_prev_global_y = global_position.y
-		_current_spring_len = BASE_SPRING_LENGTH
 		_current_shoulder_x = BASE_SHOULDER_X
+		_sprint_weight = 0.0
+		_prev_model_rotation_y = model.rotation.y if model else 0.0
 		if pivot:
 			pivot.position.y = _base_pivot_y
 			_target_pitch = clampf(pivot.rotation.x, MIN_PITCH_RAD, MAX_PITCH_RAD)
@@ -259,6 +279,9 @@ func set_vehicle_mode(in_vehicle: bool) -> void:
 		if spring:
 			spring.spring_length = BASE_SPRING_LENGTH
 			spring.position.x = BASE_SHOULDER_X
+		if anim_controller:
+			anim_controller.set_active_evaluation(true)
+			anim_controller.reset_state()
 		# Defer collision re-enable 1 frame so Jolt syncs new exit position before waking capsule
 		if col:
 			col.set_deferred("disabled", false)
@@ -270,13 +293,14 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
+	_update_crouch_state(delta)
+
 	if not control_enabled:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		move_and_slide()
 		return
 
-	_update_crouch_state(delta)
 	if Input.is_action_pressed("sprint") and is_crouching:
 		set_crouching(false)
 
@@ -284,13 +308,12 @@ func _physics_process(delta: float) -> void:
 	var dir := (Basis(Vector3.UP, pivot.global_rotation.y) * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 
 	var target_speed := crouch_speed if is_crouching else (sprint_speed if Input.is_action_pressed("sprint") else walk_speed)
-	var speed_blend := 1.0 - exp(-9.0 * delta)
-	_current_move_speed = lerpf(_current_move_speed, target_speed, speed_blend)
 
 	if dir != Vector3.ZERO:
+		_interact_turn_timer = 0.0
 		var accel_t := 1.0 - exp(-accel * delta)
-		velocity.x = lerpf(velocity.x, dir.x * _current_move_speed, accel_t)
-		velocity.z = lerpf(velocity.z, dir.z * _current_move_speed, accel_t)
+		velocity.x = lerpf(velocity.x, dir.x * target_speed, accel_t)
+		velocity.z = lerpf(velocity.z, dir.z * target_speed, accel_t)
 		var desired_yaw := atan2(-dir.x, -dir.z)
 		var yaw_gap := absf(angle_difference(model.rotation.y, desired_yaw))
 		var eff_turn := turn_speed * (1.3 if yaw_gap > PI * 0.55 else 1.0)
@@ -303,18 +326,20 @@ func _physics_process(delta: float) -> void:
 			velocity.x = 0.0
 			velocity.z = 0.0
 
-	# Low curb / step-up handling (up to 0.25m curbs/daises)
+	# Low curb / step-up handling (up to 0.25m curbs/daises, using cached KinematicCollision3D)
 	var horiz_vel := Vector3(velocity.x, 0.0, velocity.z)
 	if is_on_floor() and horiz_vel.length_squared() > 0.01:
 		var step_check_dist := horiz_vel * delta
-		var col := KinematicCollision3D.new()
-		if test_move(global_transform, step_check_dist, col):
+		if _step_col == null:
+			_step_col = KinematicCollision3D.new()
+		if test_move(global_transform, step_check_dist, _step_col):
 			var step_height := 0.25
 			var up_trans := global_transform.translated(Vector3(0, step_height, 0))
 			if not test_move(up_trans, step_check_dist):
-				var down_col := KinematicCollision3D.new()
-				if test_move(up_trans.translated(step_check_dist), Vector3(0, -step_height, 0), down_col):
-					var new_y := up_trans.origin.y + down_col.get_travel().y
+				if _step_down_col == null:
+					_step_down_col = KinematicCollision3D.new()
+				if test_move(up_trans.translated(step_check_dist), Vector3(0, -step_height, 0), _step_down_col):
+					var new_y := up_trans.origin.y + _step_down_col.get_travel().y
 					if new_y > global_position.y:
 						global_position.y = new_y
 
@@ -322,6 +347,14 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if _interact_turn_timer > 0.0 and model:
+		_interact_turn_timer = maxf(0.0, _interact_turn_timer - delta)
+		var to_obj := _interact_face_pos - global_position
+		to_obj.y = 0.0
+		if to_obj.length_squared() > 0.0025:
+			var face_yaw := atan2(-to_obj.x, -to_obj.z)
+			model.rotation.y = lerp_angle(model.rotation.y, face_yaw, 1.0 - exp(-12.0 * delta))
+
 	if control_enabled:
 		_update_interactable()
 		_update_camera(delta)
@@ -363,6 +396,10 @@ func _update_camera(delta: float) -> void:
 
 	var cam := spring.get_node_or_null("Camera3D") as Camera3D if spring else null
 	if cam:
+		var horiz_speed := Vector2(velocity.x, velocity.z).length()
+		var sprinting_now := control_enabled and not is_crouching and is_on_floor() and horiz_speed > walk_speed + 0.15
+		var target_sprint := clampf((horiz_speed - walk_speed) / maxf(sprint_speed - walk_speed, 0.1), 0.0, 1.0) if sprinting_now else 0.0
+		_sprint_weight = lerpf(_sprint_weight, target_sprint, 1.0 - exp(-8.5 * delta))
 		var target_fov := lerpf(BASE_FOV, SPRINT_FOV, _sprint_weight)
 		cam.fov = lerpf(cam.fov, target_fov, 1.0 - exp(-6.0 * delta))
 
@@ -371,133 +408,45 @@ func _update_camera_obstruction(delta: float) -> void:
 	if not spring or not pivot or not is_inside_tree() or not get_world_3d():
 		return
 	var space := get_world_3d().direct_space_state
-	var excl: Array[RID] = [get_rid()]
+	if not _shoulder_ray_query:
+		_shoulder_ray_query = PhysicsRayQueryParameters3D.new()
+		_shoulder_ray_query.collision_mask = 1
+		_shoulder_ray_query.exclude = [get_rid()]
 
-	# Keep shoulder offset clear of right-hand walls in narrow corridors
+	# Keep shoulder offset clear of right-hand walls in narrow corridors.
+	# Let SpringArm3D act as the single authoritative boom collision solver so length never fights itself.
 	var p_origin := pivot.global_position
 	var right_dir := pivot.global_transform.basis.x.normalized()
-	var q_shoulder := PhysicsRayQueryParameters3D.create(p_origin, p_origin + right_dir * (BASE_SHOULDER_X + 0.25))
-	q_shoulder.collision_mask = 1
-	q_shoulder.exclude = excl
+	_shoulder_ray_query.from = p_origin
+	_shoulder_ray_query.to = p_origin + right_dir * (BASE_SHOULDER_X + 0.25)
 	var target_shoulder_x := BASE_SHOULDER_X
-	var hit_s := space.intersect_ray(q_shoulder)
+	var hit_s := space.intersect_ray(_shoulder_ray_query)
 	if not hit_s.is_empty():
 		var dist_s := p_origin.distance_to(hit_s.position as Vector3)
 		target_shoulder_x = clampf(dist_s - 0.24, 0.12, BASE_SHOULDER_X)
 	_current_shoulder_x = lerpf(_current_shoulder_x, target_shoulder_x, 1.0 - exp(-16.0 * delta))
 	spring.position.x = _current_shoulder_x
-
-	# Smooth boom obstruction pull-in and recovery
-	var s_origin := spring.global_position
-	var back_dir := spring.global_transform.basis.z.normalized()
-	var q_boom := PhysicsRayQueryParameters3D.create(s_origin, s_origin + back_dir * BASE_SPRING_LENGTH)
-	q_boom.collision_mask = 1
-	q_boom.exclude = excl
-	var target_len := BASE_SPRING_LENGTH
-	var hit_b := space.intersect_ray(q_boom)
-	if not hit_b.is_empty():
-		var dist_b := s_origin.distance_to(hit_b.position as Vector3)
-		target_len = clampf(dist_b - 0.18, MIN_SPRING_LENGTH, BASE_SPRING_LENGTH)
-	var rate := 22.0 if target_len < _current_spring_len else 7.5
-	_current_spring_len = lerpf(_current_spring_len, target_len, 1.0 - exp(-rate * delta))
-	spring.spring_length = _current_spring_len
+	if not is_equal_approx(spring.spring_length, BASE_SPRING_LENGTH):
+		spring.spring_length = lerpf(spring.spring_length, BASE_SPRING_LENGTH, 1.0 - exp(-10.0 * delta))
 
 
-## Comprehensive Locomotion & Character Animation System
 func _update_character_animation(delta: float) -> void:
-	if not spine or not hip_l or not hip_r or not shoulder_l or not shoulder_r:
-		return
-
-	var horiz_speed := Vector2(velocity.x, velocity.z).length()
-	var is_moving := is_on_floor() and horiz_speed > 0.15 and control_enabled
-	var target_move_weight := clampf(horiz_speed / maxf(walk_speed, 0.1), 0.0, 1.0) if is_moving else 0.0
-	var target_sprint_weight := clampf((horiz_speed - walk_speed) / maxf(sprint_speed - walk_speed, 0.1), 0.0, 1.0) if is_moving else 0.0
-
-	# Smooth transition blending (frame-rate independent, no snapping)
-	_move_weight = lerpf(_move_weight, target_move_weight, 1.0 - exp(-12.0 * delta))
-	_sprint_weight = lerpf(_sprint_weight, target_sprint_weight, 1.0 - exp(-8.5 * delta))
-
-	# Angular velocity & Turn banking
-	var current_rot_y := model.rotation.y
+	var current_rot_y := model.rotation.y if model else 0.0
 	var delta_rot := wrapf(current_rot_y - _prev_model_rotation_y, -PI, PI)
-	_angular_velocity_y = lerpf(_angular_velocity_y, delta_rot / maxf(delta, 0.001), 10.0 * delta)
+	_angular_velocity_y = lerpf(_angular_velocity_y, delta_rot / maxf(delta, 0.001), clampf(10.0 * delta, 0.0, 1.0))
 	_prev_model_rotation_y = current_rot_y
-	var turn_bank := clampf(-_angular_velocity_y * 0.03, -0.10, 0.10) * _move_weight
 
-	# Locomotion cadence & Phase accumulator
-	if is_moving:
-		var stride_length := lerpf(1.85, 2.55, _sprint_weight)
-		var cycle_speed := (horiz_speed / stride_length) * TAU
-		_locomotion_phase = wrapf(_locomotion_phase + cycle_speed * delta, 0.0, TAU)
-	else:
-		_locomotion_phase = lerp_angle(_locomotion_phase, 0.0, 5.0 * delta)
-
-	var sin_phase := sin(_locomotion_phase)
-	var cos_phase := cos(_locomotion_phase)
-
-	# 1. Lower Body: Leg Swings & Controlled Stride
-	var leg_swing_amp := lerpf(0.26, 0.44, _sprint_weight) * _move_weight
-	var crouch_hip_bias := -0.18 * _crouch_weight
-	hip_l.rotation.x = sin_phase * leg_swing_amp + crouch_hip_bias
-	hip_r.rotation.x = -sin_phase * leg_swing_amp - crouch_hip_bias * 0.5
-	hip_l.rotation.z = -0.015 * (1.0 - _move_weight)
-	hip_r.rotation.z = 0.015 * (1.0 - _move_weight)
-
-	if mannequin:
-		mannequin.position.y = lerpf(0.0, -0.32, _crouch_weight)
-		mannequin.scale.y = lerpf(1.0, 0.78, _crouch_weight)
-
-	# 2. Upper Body: Arm Swings & Natural Posture
-	# Right arm forward when left leg forward
-	var arm_swing_amp := lerpf(0.18, 0.38, _sprint_weight) * _move_weight
-	var resting_arm_x := lerpf(0.05, 0.16, _sprint_weight)
-	var resting_arm_z_l := -0.04
-	var resting_arm_z_r := 0.04
-
-	shoulder_l.rotation.x = -sin_phase * arm_swing_amp + resting_arm_x
-	shoulder_r.rotation.x = sin_phase * arm_swing_amp + resting_arm_x
-
-	# Natural elbow bend during forward swing
-	shoulder_l.rotation.y = sin_phase * 0.03 * _move_weight
-	shoulder_r.rotation.y = -sin_phase * 0.03 * _move_weight
-	shoulder_l.rotation.z = resting_arm_z_l + cos_phase * 0.02 * _move_weight
-	shoulder_r.rotation.z = resting_arm_z_r - cos_phase * 0.02 * _move_weight
-
-	# 3. Torso, Spine & Respiration
-	_idle_time += delta
-	var breath_cycle := sin(_idle_time * 1.5)
-
-	if chest:
-		chest.scale = Vector3(
-			1.0 + breath_cycle * 0.008 * (1.0 - _move_weight),
-			1.0 + breath_cycle * 0.012 * (1.0 - _move_weight),
-			1.0 + breath_cycle * 0.020 * (1.0 - _move_weight)
-		)
-
-	var forward_lean := lerpf(-0.02, -0.11, _sprint_weight) * _move_weight - (0.22 * _crouch_weight)
-	var spine_yaw := sin_phase * 0.025 * _move_weight
-	var vertical_bounce := -absf(sin_phase) * lerpf(0.014, 0.032, _sprint_weight) * _move_weight
-	var idle_bob := breath_cycle * 0.003 * (1.0 - _move_weight)
-	spine.position.y = _base_spine_pos_y + vertical_bounce + idle_bob
-
-	var idle_sway := sin(_idle_time * 0.7) * 0.005 * (1.0 - _move_weight)
-	spine.rotation = Vector3(forward_lean, spine_yaw, turn_bank + idle_sway)
-
-	# 4. Head & Neck: Lead in Turns & Idle Environmental Gaze
-	if neck:
-		var head_turn_lead := clampf(-_angular_velocity_y * 0.04, -0.15, 0.15) * _move_weight
-		var idle_head_yaw := sin(_idle_time * 0.35) * 0.035 * (1.0 - _move_weight)
-		var idle_head_pitch := sin(_idle_time * 0.6) * 0.012 * (1.0 - _move_weight)
-
-		neck.rotation.y = head_turn_lead + idle_head_yaw
-		neck.rotation.x = idle_head_pitch
-		neck.rotation.z = -turn_bank * 0.5  # Stabilize horizon
-
-	# 5. AnimationPlayer Sync
-	if anim_player:
-		var target_anim := "run" if _sprint_weight > 0.5 else ("walk" if _move_weight > 0.1 else "idle")
-		if anim_player.current_animation != target_anim:
-			anim_player.play(target_anim)
+	if not anim_controller:
+		return
+	var horiz_speed := Vector2(velocity.x, velocity.z).length()
+	anim_controller.update_locomotion(
+		horiz_speed,
+		is_crouching,
+		is_on_floor(),
+		control_enabled,
+		_angular_velocity_y,
+		delta
+	)
 
 
 func _update_interactable() -> void:
@@ -529,11 +478,14 @@ func _has_line_of_sight(target: Interactable) -> bool:
 	if col:
 		to_pos = col.global_position
 
-	var query := PhysicsRayQueryParameters3D.create(from_pos, to_pos)
-	query.collision_mask = 1  # Solid world geometry (layer 1)
-	query.exclude = [get_rid()]
+	if not _los_ray_query:
+		_los_ray_query = PhysicsRayQueryParameters3D.new()
+		_los_ray_query.collision_mask = 1
+		_los_ray_query.exclude = [get_rid()]
+	_los_ray_query.from = from_pos
+	_los_ray_query.to = to_pos
 
-	var hit := space.intersect_ray(query)
+	var hit := space.intersect_ray(_los_ray_query)
 	if hit.is_empty():
 		return true
 
