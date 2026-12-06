@@ -9,10 +9,12 @@ enum Preset { DAY, SUNSET, NIGHT }
 @export var initial_preset: Preset = Preset.NIGHT
 @export var world_environment: WorldEnvironment
 @export var sun_light: DirectionalLight3D
+@export var allow_debug_hotkeys: bool = false
 
 var current_preset: Preset = Preset.DAY
 var current_preset_name: String = "Daylight"
 var current_night_factor: float = 0.0
+var _debug_hotkeys_active: bool = false
 
 const MAT_DIR := "res://scene/nexus_street/materials/"
 
@@ -46,9 +48,13 @@ func _ready() -> void:
 			_sign_mats.append(load(sp))
 
 	apply_preset(initial_preset)
+	var all_args := OS.get_cmdline_args() + OS.get_cmdline_user_args()
+	_debug_hotkeys_active = OS.is_debug_build() and (allow_debug_hotkeys or "--debug-lighting" in all_args or "--smoke-test" in all_args)
 
 
 func _input(event: InputEvent) -> void:
+	if not _debug_hotkeys_active:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_2:

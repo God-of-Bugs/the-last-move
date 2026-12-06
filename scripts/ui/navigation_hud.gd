@@ -108,7 +108,10 @@ func open_map() -> void:
 	if mf and mf.has_method("is_transitioning") and mf.is_transitioning():
 		return
 	var player := _get_player()
-	if player and "control_enabled" in player and not player.control_enabled:
+	if not _is_driving_vehicle():
+		if player and "control_enabled" in player and not player.control_enabled:
+			return
+	elif _is_blocked_by_overlay_ui():
 		return
 
 	var clog := get_node_or_null("../CaseLog")
@@ -153,6 +156,35 @@ func _process(_delta: float) -> void:
 	_update_projected_waypoint()
 	if is_map_open and map_canvas:
 		map_canvas.queue_redraw()
+
+
+func _is_driving_vehicle() -> bool:
+	if not is_inside_tree():
+		return false
+	for v in get_tree().get_nodes_in_group("vehicle"):
+		if is_instance_valid(v) and "is_occupied" in v and v.is_occupied:
+			return true
+	var cur := get_tree().current_scene
+	var sedan := cur.get_node_or_null("DetectiveSedan") if cur else null
+	return sedan != null and "is_occupied" in sedan and sedan.is_occupied
+
+
+func _is_blocked_by_overlay_ui() -> bool:
+	var root := get_tree().root if is_inside_tree() else null
+	if not root:
+		return false
+	for node_name in ["TitleBriefingUI", "PauseMenu", "BlackLedgerPuzzle", "EndingChoiceUI", "EndingScreen", "CutsceneController", "InspectionModal"]:
+		var n := root.find_child(node_name, true, false)
+		if n and n.has_method("is_blocking_gameplay") and n.is_blocking_gameplay():
+			return true
+		if n and "is_open" in n and n.is_open:
+			return true
+		if n and "is_active" in n and n.is_active:
+			return true
+	var dm_script := preload("res://scripts/narrative/dialogue_manager.gd")
+	if dm_script and dm_script.instance and dm_script.instance.has_method("is_dialogue_active") and dm_script.instance.is_dialogue_active():
+		return true
+	return false
 
 
 func _get_player() -> CharacterBody3D:
@@ -206,7 +238,7 @@ func _update_navigation_math() -> void:
 			if _waypoint_active:
 				map_target_label.text = "%s: %.0f m" % [_waypoint_label if not _waypoint_label.is_empty() else "Target", _target_distance_m]
 			else:
-				map_target_label.text = "Reserve Entrance: (0, -1)"
+				map_target_label.text = "Reserve Entrance: (0, -2)"
 
 
 func _update_projected_waypoint() -> void:

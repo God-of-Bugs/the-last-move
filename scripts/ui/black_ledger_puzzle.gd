@@ -89,7 +89,7 @@ func abort_puzzle() -> void:
 	if _player_ref and is_instance_valid(_player_ref) and _player_ref.has_method("set_player_control_enabled"):
 		_player_ref.set_player_control_enabled(true)
 	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Input.mouse_mode = _prev_mouse_mode
 	puzzle_aborted.emit()
 
 
@@ -157,7 +157,7 @@ func _complete_decryption() -> void:
 	if _player_ref and is_instance_valid(_player_ref) and _player_ref.has_method("set_player_control_enabled"):
 		_player_ref.set_player_control_enabled(true)
 	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Input.mouse_mode = _prev_mouse_mode
 	puzzle_completed.emit()
 
 

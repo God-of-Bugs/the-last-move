@@ -54,8 +54,10 @@ func get_missing_prerequisites() -> Array[String]:
 		if guard and "current_state" in guard and "GuardState" in guard:
 			in_alert = (guard.current_state == guard.GuardState.ALERT)
 
-		if not stealth_ok and not service_ok:
+		if not service_ok:
 			missing.append("Cross Control Room East door into Service Wing")
+		elif not stealth_ok:
+			missing.append("Complete Service Wing stealth route to Server Wing access")
 		elif in_alert:
 			missing.append("Shake off active Security Pursuit before accessing Ledger")
 
@@ -81,14 +83,6 @@ func interact(by: Node) -> void:
 				4.2
 			)
 		return
-
-	# If player navigated silently via South Server doorway after entering Service Access, finalize stealth section
-	var reserve_root := _find_reserve_root()
-	if reserve_root:
-		var guard_mgr := reserve_root.get_node_or_null("GuardManager")
-		if guard_mgr and not bool(guard_mgr.get("_stealth_complete")):
-			if guard_mgr.has_method("_on_stealth_exit_entered"):
-				guard_mgr._on_stealth_exit_entered(by)
 
 	if _decrypted:
 		_trigger_climax(by)

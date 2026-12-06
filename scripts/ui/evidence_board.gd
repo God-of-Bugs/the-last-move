@@ -59,7 +59,10 @@ func open_board() -> void:
 	if is_open:
 		return
 	var player = get_tree().get_first_node_in_group("player")
-	if player and "control_enabled" in player and not player.control_enabled:
+	if not _is_driving_vehicle():
+		if player and "control_enabled" in player and not player.control_enabled:
+			return
+	elif _is_blocked_by_overlay_ui():
 		return
 
 	# Ensure CaseLog and NavigationHUD map are closed if currently open
@@ -83,6 +86,35 @@ func open_board() -> void:
 	var dm = DeductionManagerScript.instance
 	if dm:
 		dm.board_toggled.emit(true)
+
+
+func _is_driving_vehicle() -> bool:
+	if not is_inside_tree():
+		return false
+	for v in get_tree().get_nodes_in_group("vehicle"):
+		if is_instance_valid(v) and "is_occupied" in v and v.is_occupied:
+			return true
+	var cur := get_tree().current_scene
+	var sedan := cur.get_node_or_null("DetectiveSedan") if cur else null
+	return sedan != null and "is_occupied" in sedan and sedan.is_occupied
+
+
+func _is_blocked_by_overlay_ui() -> bool:
+	var root := get_tree().root if is_inside_tree() else null
+	if not root:
+		return false
+	for node_name in ["TitleBriefingUI", "PauseMenu", "BlackLedgerPuzzle", "EndingChoiceUI", "EndingScreen", "CutsceneController", "InspectionModal"]:
+		var n := root.find_child(node_name, true, false)
+		if n and n.has_method("is_blocking_gameplay") and n.is_blocking_gameplay():
+			return true
+		if n and "is_open" in n and n.is_open:
+			return true
+		if n and "is_active" in n and n.is_active:
+			return true
+	var dm_script := preload("res://scripts/narrative/dialogue_manager.gd")
+	if dm_script and dm_script.instance and dm_script.instance.has_method("is_dialogue_active") and dm_script.instance.is_dialogue_active():
+		return true
+	return false
 
 
 func close_board() -> void:

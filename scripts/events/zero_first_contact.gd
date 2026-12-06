@@ -91,14 +91,14 @@ func _resolve_scene_nodes() -> void:
 	if zero_mon:
 		monitor_glow = zero_mon.get_node_or_null("OmniLight3D") as OmniLight3D
 
+	var is_standalone := is_inside_tree() and get_tree().current_scene == root_playable
 	var env_node := root_playable.get_node_or_null("Environment")
-	if env_node:
+	if is_standalone and env_node:
 		dir_light = env_node.get_node_or_null("Lighting/DirectionalLight3D") as DirectionalLight3D
 		world_env = env_node.get_node_or_null("Environment/WorldEnvironment") as WorldEnvironment
-	if not dir_light and is_inside_tree() and get_tree().current_scene:
-		dir_light = get_tree().current_scene.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
-	if not world_env and is_inside_tree() and get_tree().current_scene:
-		world_env = get_tree().current_scene.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	else:
+		dir_light = null
+		world_env = null
 
 	if current_state == SequenceState.IDLE:
 		if dir_light:
@@ -365,12 +365,12 @@ func _on_narrative_sequence_complete() -> void:
 		player.set_player_control_enabled(true)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-	# Restore city exterior lighting & bring interior Reserve operational backup lighting back to readable strength
+	# Restore interior lighting (and standalone Reserve directional/ambient if standalone)
 	if dir_light:
 		dir_light.light_energy = original_directional_energy
 	if world_env and world_env.environment:
 		world_env.environment.ambient_light_energy = original_ambient_energy
-	_set_interior_lights_scale(0.82)
+	_set_interior_lights_scale(1.0)
 
 	# 2. Update objective
 	var om = preload("res://scripts/narrative/objective_manager.gd").instance

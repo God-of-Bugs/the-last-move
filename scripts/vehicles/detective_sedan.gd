@@ -95,6 +95,7 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
+	add_to_group("vehicle")
 	_setup_inputs()
 	floor_snap_length = 0.35
 	floor_max_angle = deg_to_rad(30.0)
@@ -198,6 +199,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 	if event.is_action_pressed("ui_cancel"):
+		var pause_menu := get_tree().root.find_child("PauseMenu", true, false)
+		if pause_menu and pause_menu.has_method("open_pause"):
+			# Leave ui_cancel unhandled so PauseMenu can open while driving.
+			return
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		else:

@@ -18,6 +18,7 @@ var current_evidence_id: String = ""
 var can_close: bool = false
 var close_tween: Tween = null
 var player_ref: CharacterBody3D = null
+var _prev_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_CAPTURED
 
 
 func _ready() -> void:
@@ -37,6 +38,7 @@ func open_inspection(
 	can_close = false
 	current_evidence_id = evidence_id
 	player_ref = player
+	_prev_mouse_mode = Input.mouse_mode
 
 	if player_ref and player_ref.has_method("set_player_control_enabled"):
 		player_ref.set_player_control_enabled(false)
@@ -89,7 +91,7 @@ func close_inspection() -> void:
 			player_ref._last_interact_time = Time.get_ticks_msec() / 1000.0
 		if player_ref.has_method("set_player_control_enabled"):
 			player_ref.call_deferred("set_player_control_enabled", true)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode = _prev_mouse_mode
 
 	visible = false
 	continue_prompt.visible = false
