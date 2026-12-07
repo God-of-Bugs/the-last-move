@@ -5,8 +5,11 @@ extends Node
 
 const SCENE_NEXUS_CITY := "res://scene/levels/nexus_city.tscn"
 const SCENE_NATIONAL_RESERVE := "res://scene/levels/blackout_playable.tscn"
+const SaveManagerScript := preload("res://scripts/persistence/save_manager.gd")
 
 static var instance = null
+
+var _applying_saved_settings: bool = false
 
 var entered_from_city: bool = false
 var city_onboarding_shown: bool = false
@@ -48,7 +51,36 @@ func _ready() -> void:
 	_cue_player.bus = "Master"
 	_cue_player.volume_db = -10.0
 	add_child(_cue_player)
-	set_audio_volume_db(master_volume_db)
+	apply_saved_settings()
+
+
+func apply_saved_settings() -> void:
+	var sm = SaveManagerScript.instance
+	if sm and sm.auto_persist_settings and sm.has_method("load_settings"):
+		var loaded: Dictionary = sm.load_settings()
+		_applying_saved_settings = true
+		set_audio_volume_db(float(loaded.get("master_volume_db", 0.0)))
+		set_mouse_sensitivity_scale(float(loaded.get("mouse_sensitivity_scale", 1.0)))
+		set_fullscreen_enabled(bool(loaded.get("fullscreen_enabled", false)))
+		_applying_saved_settings = false
+	else:
+		_applying_saved_settings = true
+		set_audio_volume_db(master_volume_db)
+		set_mouse_sensitivity_scale(mouse_sensitivity_scale)
+		set_fullscreen_enabled(fullscreen_enabled)
+		_applying_saved_settings = false
+
+
+func _persist_settings_if_ready() -> void:
+	if _applying_saved_settings:
+		return
+	var sm = SaveManagerScript.instance
+	if sm and sm.has_method("save_settings_if_enabled"):
+		sm.save_settings_if_enabled({
+			"master_volume_db": master_volume_db,
+			"mouse_sensitivity_scale": mouse_sensitivity_scale,
+			"fullscreen_enabled": fullscreen_enabled,
+		})
 
 
 func _build_transition_overlay() -> void:
@@ -180,10 +212,12 @@ func set_audio_volume_db(db: float) -> void:
 	if AudioServer.bus_count > 0:
 		AudioServer.set_bus_volume_db(0, master_volume_db)
 		AudioServer.set_bus_mute(0, master_volume_db <= -29.5)
+	_persist_settings_if_ready()
 
 
 func set_mouse_sensitivity_scale(scale_val: float) -> void:
 	mouse_sensitivity_scale = clampf(scale_val, 0.4, 2.0)
+	_persist_settings_if_ready()
 
 
 func get_effective_mouse_sens(base_sens: float) -> float:
@@ -192,6 +226,7 @@ func get_effective_mouse_sens(base_sens: float) -> float:
 
 func set_fullscreen_enabled(enabled: bool) -> void:
 	fullscreen_enabled = enabled
+	_persist_settings_if_ready()
 	if DisplayServer.get_name() == "headless":
 		return
 	var target_mode := DisplayServer.WINDOW_MODE_FULLSCREEN if enabled else DisplayServer.WINDOW_MODE_WINDOWED

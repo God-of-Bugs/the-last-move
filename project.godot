@@ -21,6 +21,7 @@ InvestigationManager="*res://scripts/investigation/investigation_manager.gd"
 DeductionManager="*res://scripts/investigation/deduction_manager.gd"
 ObjectiveManager="*res://scripts/narrative/objective_manager.gd"
 DialogueManager="*res://scripts/narrative/dialogue_manager.gd"
+SaveManager="*res://scripts/persistence/save_manager.gd"
 MissionFlow="*res://scripts/narrative/mission_flow.gd"
 
 [display]
